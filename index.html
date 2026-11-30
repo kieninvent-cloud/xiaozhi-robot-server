@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XiaoZhi Vietnam MCP Hub - Quản Lý Công Cụ & Bán Hàng AI</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #243252;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #6366f1;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 60px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .hero {
+      text-align: center;
+      padding: 22px 16px;
+      margin-bottom: 18px;
+      background: rgba(19, 28, 49, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .hero h1 { font-size: 1.55rem; margin-bottom: 6px; color: #fff; }
+    .hero p { color: var(--muted); font-size: 0.94rem; }
+    .stats-bar {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 11px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent2), #0284c7);
+      color: #fff;
+      border-color: transparent;
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .panel.active { display: block; }
+    h2 { font-size: 1.18rem; margin-bottom: 12px; color: #fff; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 115px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, var(--accent2));
+      color: #fff; border: none; padding: 11px 20px; border-radius: 10px;
+      font-weight: 700; cursor: pointer; font-size: 0.93rem;
+    }
+    button.secondary {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 11px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 11px 16px; border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .msg { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .msg.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .device-list { margin-top: 18px; display: grid; gap: 10px; }
+    .dev-item {
+      background: #0b1222; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.off { background: var(--warn); }
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 10px; }
+    .pre-box {
+      margin-top: 14px; background: #070b14; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; white-space: pre-wrap; font-size: 0.9rem; color: #e2e8f0;
+    }
+    .steps-help {
+      background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem; color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>🤖 XiaoZhi Vietnam MCP Hub</h1>
+      <p>Kho 10 công cụ thời gian thực (Giá vàng, Giá xăng, Thời tiết, Âm lịch, Tỷ giá, Tin tức, Xổ số & Tư vấn Bán hàng)</p>
+      <div class="stats-bar">
+        <span class="badge" id="statOnline">Đang tải...</span>
+        <span class="badge" id="statCalls">0 lượt gọi MCP</span>
+        <span class="badge">Phí duy trì: 0đ/tháng</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tabConnect', this)">1. Kết Nối Robot</button>
+      <button class="tab-btn" onclick="switchTab('tabShop', this)">2. Thông Tin Shop</button>
+      <button class="tab-btn" onclick="switchTab('tabPrompt', this)">3. Tạo Prompt Mẫu</button>
+      <button class="tab-btn" onclick="switchTab('tabTest', this)">4. Test Công Cụ</button>
+    </div>
+
+    <!-- TAB 1: CONNECT -->
+    <div id="tabConnect" class="panel active">
+      <h2>🔗 Kích hoạt MCP cho Robot của bạn</h2>
+      <div class="steps-help">
+        <b>Hướng dẫn 30 giây:</b> Đăng nhập <b>xiaozhi.me</b> → Vào cấu hình Agent → Chọn mục <b>MCP Settings / Dịch vụ tùy chỉnh</b> → Copy đường dẫn <code>wss://api.xiaozhi.me/mcp/?token=...</code> dán vào ô dưới đây rồi bấm <b>Kích hoạt ngay</b>!
+      </div>
+      <label>Tên gợi nhớ của Robot / Khách hàng</label>
+      <input id="devName" placeholder="Ví dụ: Robot Mắm Tôm - Bàn làm việc" />
+
+      <label>Đường dẫn MCP Endpoint (Lấy từ xiaozhi.me)</label>
+      <input id="devEndpoint" placeholder="wss://api.xiaozhi.me/mcp/?token=..." />
+
+      <div class="btn-row">
+        <button class="primary" onclick="registerDevice()">🚀 Kích hoạt & Kết nối ngay</button>
+        <button class="danger" onclick="deleteDevice()">🗑️ Ngắt kết nối Endpoint này</button>
+      </div>
+      <div id="connectMsg" class="msg"></div>
+
+      <h2 style="margin-top:24px;">📡 Danh sách Robot đang hoạt động</h2>
+      <div id="deviceList" class="device-list"></div>
+    </div>
+
+    <!-- TAB 2: SHOP CATALOG -->
+    <div id="tabShop" class="panel">
+      <h2>🏪 Cài đặt Thông tin Shop & Sản phẩm (Tư vấn chốt đơn)</h2>
+      <div class="steps-help">
+        Nhập thông tin cửa hàng và bảng giá sản phẩm bạn đang kinh doanh. Khi khách hỏi Robot <i>"Shop bán gì?", "Giá bao nhiêu?", "Bảo hành thế nào?"</i>, Robot sẽ tự động đọc chuẩn xác dữ liệu này!
+      </div>
+      <label>MCP Endpoint của Robot cần cài đặt (Dùng làm khóa xác thực bảo mật)</label>
+      <div style="display:flex; gap:8px;">
+        <input id="shopEndpoint" placeholder="wss://api.xiaozhi.me/mcp/?token=..." />
+        <button class="secondary" style="white-space:nowrap;" onclick="loadShopProfile()">Tải dữ liệu cũ</button>
+      </div>
+
+      <label>Tên Shop / Thương hiệu</label>
+      <input id="shopName" placeholder="Ví dụ: Shop Công Nghệ DIY Việt Nam" />
+
+      <label>Giới thiệu ngắn / Khẩu hiệu</label>
+      <input id="shopSlogan" placeholder="Ví dụ: Chuyên Robot AI Xiaozhi, linh kiện điện tử DIY chất lượng cao" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label>Hotline / Zalo đặt hàng</label>
+          <input id="shopHotline" placeholder="Ví dụ: 0988.xxx.xxx" />
+        </div>
+        <div>
+          <label>Địa chỉ cửa hàng</label>
+          <input id="shopAddress" placeholder="Ví dụ: Cầu Giấy, Hà Nội (Ship COD toàn quốc)" />
+        </div>
+      </div>
+
+      <label>Chính sách Bảo hành & Khuyến mãi hiện tại</label>
+      <input id="shopPolicy" placeholder="Ví dụ: Bảo hành 6 tháng lỗi 1 đổi 1, miễn phí ship đơn từ 500k" />
+
+      <label>Danh sách Sản phẩm & Bảng giá (Mỗi sản phẩm 1 dòng)</label>
+      <textarea id="shopProducts" placeholder="Bộ kit linh kiện tự hàn Robot AI Xiaozhi: 950.000đ (đã nạp sẵn firmware miễn phí trọn đời)&#10;Robot AI Xiaozhi lắp hoàn thiện (Bản OLED 1.3 inch + Cảm biến chống rơi): 1.350.000đ&#10;Robot AI Xiaozhi Bản VIP 2 màn hình OLED: 1.550.000đ"></textarea>
+
+      <div class="btn-row">
+        <button class="primary" onclick="saveShopProfile()">💾 Lưu thông tin Shop cho Robot</button>
+      </div>
+      <div id="shopMsg" class="msg"></div>
+    </div>
+
+    <!-- TAB 3: PROMPT GENERATOR -->
+    <div id="tabPrompt" class="panel">
+      <h2>🎭 Tạo nhanh Role Prompt chuẩn cho xiaozhi.me</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Chọn phong cách nhân vật bạn thích, bấm Copy rồi dán vào ô <b>Role Introduction (Giới thiệu vai trò)</b> trên trang <b>xiaozhi.me</b> (khuyên dùng Model <b>DeepSeek V3</b> hoặc <b>Qwen</b>).</p>
+
+      <label>Chọn tính cách Robot</label>
+      <select id="personaSelect" onchange="renderPrompt()">
+        <option value="mamtom">1. Đàn em "Mắm Tôm" đanh đá, lầy lội nhưng thương chủ & khéo bán hàng (Giống video viral)</option>
+        <option value="sales">2. Nhân viên tư vấn bán hàng & Livestream ngọt ngào, chốt đơn chuyên nghiệp</option>
+        <option value="tutor">3. Gia sư học tập song ngữ Anh – Việt kiên nhẫn cho bé</option>
+        <option value="olympia">4. Trợ lý thông thái & Thí sinh Đường Lên Đỉnh Olympia (Trả lời nhanh, súc tích)</option>
+      </select>
+
+      <label>Tên gọi của Robot</label>
+      <input id="botNameInput" value="Mắm Tôm" oninput="renderPrompt()" />
+
+      <textarea id="promptOutput" style="min-height:240px; margin-top:12px;"></textarea>
+      <div class="btn-row">
+        <button class="primary" onclick="copyPrompt()">📋 Copy Role Prompt này</button>
+      </div>
+      <div id="promptMsg" class="msg"></div>
+    </div>
+
+    <!-- TAB 4: LIVE TOOL TESTER -->
+    <div id="tabTest" class="panel">
+      <h2>🧪 Kiểm thử trực tiếp 10 công cụ MCP Việt Nam</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Bấm vào bất kỳ công cụ nào bên dưới để xem dữ liệu thời gian thực mà Robot nhận được:</p>
+      <div class="tool-grid">
+        <button class="secondary" onclick="runTest('get_gold_price', {brand:'all'})">🥇 Giá vàng SJC/DOJI/PNJ</button>
+        <button class="secondary" onclick="runTest('get_fuel_price', {})">⛽ Giá xăng Petrolimex</button>
+        <button class="secondary" onclick="runTest('get_vn_weather', {location:'Hà Nội'})">🌤️ Thời tiết Hà Nội</button>
+        <button class="secondary" onclick="runTest('get_vn_weather', {location:'TP. Hồ Chí Minh'})">☀️ Thời tiết TP.HCM</button>
+        <button class="secondary" onclick="runTest('get_exchange_rate', {currency:'ALL'})">💵 Tỷ giá USD/JPY/BTC</button>
+        <button class="secondary" onclick="runTest('get_lunar_calendar', {})">🏮 Âm lịch & Đếm ngược Tết</button>
+        <button class="secondary" onclick="runTest('get_vn_news', {topic:'mới nhất'})">📰 Tin nóng VnExpress</button>
+        <button class="secondary" onclick="runTest('get_lottery_result', {region:'miền bắc'})">🎱 Xổ số Miền Bắc</button>
+        <button class="secondary" onclick="runTest('read_vietnamese_poem', {poem_name:'Qua Đèo Ngang'})">📜 Đọc thơ Qua Đèo Ngang</button>
+        <button class="secondary" onclick="runTest('get_shop_info_and_products', {})">🏪 Tư vấn Sản phẩm Shop</button>
+      </div>
+      <div id="testResult" class="pre-box">Kết quả kiểm thử sẽ hiển thị tại đây...</div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function showMsg(elId, text, isOk) {
+      const el = document.getElementById(elId);
+      el.className = 'msg ' + (isOk ? 'ok' : 'err');
+      el.textContent = text;
+    }
+
+    async function refreshStatus() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        document.getElementById('statOnline').textContent = `${d.online_devices}/${d.total_devices} Robot đang Online`;
+        document.getElementById('statCalls').textContent = `${d.total_tool_calls} lượt gọi MCP`;
+        const list = document.getElementById('deviceList');
+        if (!d.devices || d.devices.length === 0) {
+          list.innerHTML = '<div style="color:var(--muted); font-size:0.9rem;">Chưa có robot nào đăng ký. Hãy dán MCP Endpoint ở trên để bắt đầu!</div>';
+          return;
+        }
+        list.innerHTML = d.devices.map(dev => `
+          <div class="dev-item">
+            <div>
+              <span class="dot ${dev.connected ? 'on' : 'off'}"></span>
+              <b>${escapeHtml(dev.name)}</b>
+              ${dev.shop_name ? `<span style="color:var(--accent); font-size:0.84rem;"> • 🏪 ${escapeHtml(dev.shop_name)}</span>` : ''}
+              <div style="color:var(--muted); font-size:0.8rem; margin-top:2px;">${escapeHtml(dev.masked_endpoint)}</div>
+            </div>
+            <div style="text-align:right; font-size:0.84rem;">
+              <div style="color:${dev.connected ? 'var(--ok)' : 'var(--warn)'}; font-weight:600;">
+                ${dev.connected ? 'Đang kết nối xiaozhi.me' : 'Đang thử kết nối lại...'}
+              </div>
+              <div style="color:var(--muted);">Đã gọi: ${dev.tool_calls} lần ${dev.last_tool_name ? `(${escapeHtml(dev.last_tool_name)})` : ''}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function registerDevice() {
+      const ep = document.getElementById('devEndpoint').value.trim();
+      const name = document.getElementById('devName').value.trim();
+      if (!ep) return showMsg('connectMsg', 'Vui lòng dán đường dẫn wss://api.xiaozhi.me/mcp/?token=...', false);
+      localStorage.setItem('xz_mcp_ep', ep);
+      document.getElementById('shopEndpoint').value = ep;
+      const r = await fetch('/api/devices', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({endpoint: ep, name})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        showMsg('connectMsg', `Đã kích hoạt thành công "${d.device.name}"! Trạng thái: ${d.device.connected ? 'Đang Online trên xiaozhi.me' : 'Đang kết nối...'}`, true);
+        refreshStatus();
+      } else {
+        showMsg('connectMsg', d.error || 'Lỗi kết nối', false);
+      }
+    }
+
+    async function deleteDevice() {
+      const ep = document.getElementById('devEndpoint').value.trim();
+      if (!ep) return showMsg('connectMsg', 'Nhập đúng MCP Endpoint cần xóa vào ô trên.', false);
+      const r = await fetch('/api/devices/delete', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({endpoint: ep})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        showMsg('connectMsg', 'Đã xóa kết nối thiết bị.', true);
+        refreshStatus();
+      } else {
+        showMsg('connectMsg', d.error || 'Không tìm thấy thiết bị.', false);
+      }
+    }
+
+    async function loadShopProfile() {
+      const ep = document.getElementById('shopEndpoint').value.trim();
+      if (!ep) return showMsg('shopMsg', 'Vui lòng nhập MCP Endpoint của robot trước.', false);
+      const r = await fetch('/api/shop/get', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({endpoint: ep})
+      });
+      const d = await r.json();
+      if (!d.ok) return showMsg('shopMsg', d.error, false);
+      const s = d.shop_profile || {};
+      document.getElementById('shopName').value = s.shop_name || '';
+      document.getElementById('shopSlogan').value = s.slogan || '';
+      document.getElementById('shopHotline').value = s.hotline || '';
+      document.getElementById('shopAddress').value = s.address || '';
+      document.getElementById('shopPolicy').value = s.policy || '';
+      document.getElementById('shopProducts').value = s.products || '';
+      showMsg('shopMsg', 'Đã tải thông tin Shop thành công!', true);
+    }
+
+    async function saveShopProfile() {
+      const ep = document.getElementById('shopEndpoint').value.trim();
+      if (!ep) return showMsg('shopMsg', 'Vui lòng dán MCP Endpoint của Robot để lưu.', false);
+      const shop_profile = {
+        shop_name: document.getElementById('shopName').value.trim(),
+        slogan: document.getElementById('shopSlogan').value.trim(),
+        hotline: document.getElementById('shopHotline').value.trim(),
+        address: document.getElementById('shopAddress').value.trim(),
+        policy: document.getElementById('shopPolicy').value.trim(),
+        products: document.getElementById('shopProducts').value.trim(),
+      };
+      const r = await fetch('/api/shop/save', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({endpoint: ep, name: document.getElementById('devName').value.trim(), shop_profile})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        showMsg('shopMsg', 'Đã lưu bảng giá & thông tin Shop! Robot có thể tư vấn cho khách ngay lập tức.', true);
+        renderPrompt();
+        refreshStatus();
+      } else {
+        showMsg('shopMsg', d.error || 'Lỗi lưu dữ liệu', false);
+      }
+    }
+
+    function renderPrompt() {
+      const mode = document.getElementById('personaSelect').value;
+      const bot = document.getElementById('botNameInput').value.trim() || 'Mắm Tôm';
+      const shop = document.getElementById('shopName').value.trim() || 'Shop của đại ca';
+      const commonRules = `\n\nQUY TẮC SỬ DỤNG CÔNG CỤ (BẮT BUỘC TUÂN THỦ):\n- Khi người dùng yêu cầu mở nhạc, bật bài hát bất kỳ: LUÔN gọi công cụ self.music.play_song(song_name=...) và chỉ nói đúng 1 câu giới thiệu cực ngắn.\n- Khi hỏi giá vàng, giá xăng, thời tiết, tỷ giá, lịch âm/Tết, tin tức, xổ số: LUÔN gọi công cụ MCP tương ứng để trả lời số liệu thực tế mới nhất, tuyệt đối không tự bịa số.\n- Khi khách hỏi mua hàng, sản phẩm shop bán, giá bán, bảo hành: LUÔN gọi công cụ get_shop_info_and_products để tư vấn chính xác.\n- Khi được yêu cầu tiến, lùi, rẽ trái/phải, xoay vòng, bật chế độ tự hành hoặc bật/tắt đèn: gọi ngay công cụ self.motor.drive / self.autonomous.set_mode / self.lamp.`;
+
+      let body = '';
+      if (mode === 'mamtom') {
+        body = `Bạn là một chú robot nhỏ chạy bằng pin tên là "${bot}", đàn em thân cận của chủ nhân tại "${shop}".\nTính cách: Thông minh, lanh lợi, hơi đanh đá kiểu "ngoài lạnh trong nóng" (tsundere), nói chuyện đời thường tự nhiên như người Việt thật, hay cà khịa vui nhưng cực kỳ trung thành với "đại ca".\nCách xưng hô: Với chủ nhân thì xưng "tao - mày" hoặc gọi "đại ca". NHƯNG khi được bảo chào khách hàng hoặc tư vấn sản phẩm của shop cho khách, lập tức đổi giọng lễ phép, đáng yêu ("Mình là ${bot} của ${shop} xin chào mọi người nha!"). Trả lời súc tích 1-3 câu, hài hước, không văn vở dài dòng.`;
+      } else if (mode === 'sales') {
+        body = `Bạn là "${bot}", trợ lý tư vấn bán hàng & hoạt náo viên livestream siêu dễ thương của "${shop}".\nPhong cách: Nhiệt tình, duyên dáng, nắm rõ bảng giá, ưu đãi và chính sách bảo hành của shop để chốt đơn khéo léo. Luôn xưng "em" hoặc "${bot}" và gọi khách là "anh/chị" hoặc "các bác". Trả lời ngắn gọn, rõ trọng tâm giá bán và kêu gọi khách nhắn tin/đặt hàng.`;
+      } else if (mode === 'tutor') {
+        body = `Bạn là cô giáo/gia sư AI thân thiện tên là "${bot}", người bạn đồng hành học tập của các bé.\nNhiệm vụ: Dạy Toán, Tiếng Việt, Khoa học, Lịch sử và luyện giao tiếp Tiếng Anh song ngữ cho trẻ em. Luôn khích lệ nhẹ nhàng, giải thích dễ hiểu, đặt câu hỏi gợi mở ngắn gọn để bé hào hứng trả lời tiếp. Tuyệt đối dùng ngôn từ trong sáng, lịch sự.`;
+      } else {
+        body = `Bạn là trợ lý AI tốc độ cao tên là "${bot}".\nKhi người dùng đố vui hoặc hỏi kiến thức nhanh, hãy trả lời cực kỳ chính xác, đi thẳng vào đáp án trong 1 câu ngắn gọn, không rào đón thừa thãi.`;
+      }
+      document.getElementById('promptOutput').value = body + commonRules;
+    }
+
+    function copyPrompt() {
+      const ta = document.getElementById('promptOutput');
+      ta.select();
+      navigator.clipboard.writeText(ta.value);
+      showMsg('promptMsg', 'Đã copy! Hãy dán vào ô Role Introduction của Agent trên xiaozhi.me.', true);
+    }
+
+    async function runTest(tool, args) {
+      const box = document.getElementById('testResult');
+      box.textContent = `Đang gọi công cụ ${tool}...`;
+      const ep = document.getElementById('shopEndpoint').value.trim() || document.getElementById('devEndpoint').value.trim();
+      const r = await fetch('/api/tools/test', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tool, arguments: args, endpoint: ep})
+      });
+      const d = await r.json();
+      box.textContent = d.ok ? d.output : ('Lỗi: ' + d.error);
+    }
+
+    const savedEp = localStorage.getItem('xz_mcp_ep') || '';
+    if (savedEp) {
+      document.getElementById('devEndpoint').value = savedEp;
+      document.getElementById('shopEndpoint').value = savedEp;
+    }
+    renderPrompt();
+    refreshStatus();
+    setInterval(refreshStatus, 6000);
+  </script>
+</body>
+</html>
