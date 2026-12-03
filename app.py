@@ -358,6 +358,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 async def handle_index(request: web.Request) -> web.Response:
     html_file = STATIC_DIR / "index.html"
+    if not html_file.exists():
+        html_file = Path(__file__).parent / "index.html"
     return web.FileResponse(html_file)
 
 
@@ -444,8 +446,20 @@ async def on_cleanup(app: web.Application):
         await w.stop()
 
 
+@web.middleware
+async def cors_middleware(request: web.Request, handler):
+    if request.method == "OPTIONS":
+        resp = web.Response(status=204)
+    else:
+        resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    return resp
+
+
 def create_app() -> web.Application:
-    app = web.Application()
+    app = web.Application(middlewares=[cors_middleware])
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
 

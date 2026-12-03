@@ -51,11 +51,11 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-bottom: 18px;
     }
-    @media (max-width: 680px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
     .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
@@ -147,6 +147,7 @@
       <button class="tab-btn" onclick="switchTab('tabShop', this)">2. Thông Tin Shop</button>
       <button class="tab-btn" onclick="switchTab('tabPrompt', this)">3. Tạo Prompt Mẫu</button>
       <button class="tab-btn" onclick="switchTab('tabTest', this)">4. Test Công Cụ</button>
+      <button class="tab-btn" onclick="switchTab('tabControl', this)">5. Web Điều Khiển & QR</button>
     </div>
 
     <!-- TAB 1: CONNECT -->
@@ -252,6 +253,21 @@
         <button class="secondary" onclick="runTest('get_shop_info_and_products', {})">🏪 Tư vấn Sản phẩm Shop</button>
       </div>
       <div id="testResult" class="pre-box">Kết quả kiểm thử sẽ hiển thị tại đây...</div>
+    </div>
+
+    <!-- TAB 5: UNIFIED ROBOT CONTROL & QR -->
+    <div id="tabControl" class="panel">
+      <h2>🎮 Mở Trung Tâm Điều Khiển Robot Hợp Nhất (LAN & Mã QR OLED)</h2>
+      <div class="steps-help">
+        <b>Đã hợp nhất 2 trang Web thành 1 ngay trên Robot!</b><br/>
+        • <b>Cách 1 (Quét mã QR bằng điện thoại):</b> Nói với Robot câu <i>"Mở mã QR điều khiển"</i> → Màn hình OLED của Robot sẽ hiện ngay <b>Mã QR + Địa chỉ IP</b>. Đưa camera điện thoại quét là mở thẳng giao diện hợp nhất (gồm cả Lái xe, Vũ đạo, Tinh chỉnh góc quay/quãng đường, Đôi mắt, Nhạc ZingMP3 & toàn bộ MCP Hub/Shop)!<br/>
+        • <b>Cách 2 (Mở trên máy tính):</b> Nhập địa chỉ IP đang hiện trên màn hình OLED của Robot vào ô bên dưới rồi bấm <b>Mở Trung Tâm Điều Khiển</b>.
+      </div>
+      <label>Địa chỉ IP Wi-Fi của Robot (hiển thị cạnh mã QR trên màn hình OLED)</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="lanRobotIp" value="192.168.62.106" placeholder="Ví dụ: 192.168.62.106" style="flex:1; min-width:220px;" />
+        <button class="primary" onclick="openRobotWeb()">🚀 Mở Trung Tâm Điều Khiển Hợp Nhất</button>
+      </div>
     </div>
   </div>
 
@@ -386,7 +402,7 @@
       const mode = document.getElementById('personaSelect').value;
       const bot = document.getElementById('botNameInput').value.trim() || 'Mắm Tôm';
       const shop = document.getElementById('shopName').value.trim() || 'Shop của đại ca';
-      const commonRules = `\n\nQUY TẮC SỬ DỤNG CÔNG CỤ (BẮT BUỘC TUÂN THỦ):\n- Khi người dùng yêu cầu mở nhạc, bật bài hát bất kỳ: LUÔN gọi công cụ self.music.play_song(song_name=...) và chỉ nói đúng 1 câu giới thiệu cực ngắn.\n- Khi hỏi giá vàng, giá xăng, thời tiết, tỷ giá, lịch âm/Tết, tin tức, xổ số: LUÔN gọi công cụ MCP tương ứng để trả lời số liệu thực tế mới nhất, tuyệt đối không tự bịa số.\n- Khi khách hỏi mua hàng, sản phẩm shop bán, giá bán, bảo hành: LUÔN gọi công cụ get_shop_info_and_products để tư vấn chính xác.\n- Khi được yêu cầu tiến, lùi, rẽ trái/phải, xoay vòng, bật chế độ tự hành hoặc bật/tắt đèn: gọi ngay công cụ self.motor.drive / self.autonomous.set_mode / self.lamp.`;
+      const commonRules = `\n\nQUY TẮC SỬ DỤNG CÔNG CỤ (BẮT BUỘC TUÂN THỦ):\n- Khi người dùng bảo mở mã QR, hiện mã QR, mở web điều khiển hoặc hỏi địa chỉ IP web của robot: LUÔN gọi ngay công cụ self.web_ui.show_qr(show=true) để hiện mã QR & địa chỉ IP lên màn hình OLED, đồng thời đọc ngắn gọn địa chỉ IP cho người dùng.\n- Khi bảo tắt/đóng mã QR trên màn hình: gọi self.web_ui.show_qr(show=false).\n- Khi người dùng yêu cầu mở nhạc, bật bài hát bất kỳ: LUÔN gọi công cụ self.music.play_song(song_name=...) và chỉ nói đúng 1 câu giới thiệu cực ngắn.\n- Khi hỏi giá vàng, giá xăng, thời tiết, tỷ giá, lịch âm/Tết, tin tức, xổ số: LUÔN gọi công cụ MCP tương ứng để trả lời số liệu thực tế mới nhất, tuyệt đối không tự bịa số.\n- Khi khách hỏi mua hàng, sản phẩm shop bán, giá bán, bảo hành: LUÔN gọi công cụ get_shop_info_and_products để tư vấn chính xác.\n- Khi được yêu cầu tiến, lùi (theo cm), rẽ trái/phải, quay đầu (theo độ), xoay vòng, bật chế độ tự hành hoặc bật/tắt đèn: gọi ngay công cụ self.motor.drive / self.autonomous.set_mode / self.lamp.`;
 
       let body = '';
       if (mode === 'mamtom') {
@@ -420,6 +436,16 @@
       box.textContent = d.ok ? d.output : ('Lỗi: ' + d.error);
     }
 
+    function openRobotWeb() {
+      let ip = document.getElementById('lanRobotIp').value.trim();
+      if (!ip) return;
+      localStorage.setItem('xz_robot_ip', ip);
+      if (!ip.startsWith('http://') && !ip.startsWith('https://')) ip = 'http://' + ip;
+      window.open(ip, '_blank');
+    }
+
+    const savedIp = localStorage.getItem('xz_robot_ip') || '';
+    if (savedIp) document.getElementById('lanRobotIp').value = savedIp;
     const savedEp = localStorage.getItem('xz_mcp_ep') || '';
     if (savedEp) {
       document.getElementById('devEndpoint').value = savedEp;
