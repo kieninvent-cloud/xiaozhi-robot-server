@@ -1,21 +1,21 @@
 """
-XiaoZhi Vietnam MCP Hub (Multi-Tenant Cloud Bridge + Shop Assistant + Web Portal)
-- Chi phí duy trì: 0đ/tháng (Tương thích HuggingFace Spaces Free 2vCPU/16GB & Render Free + GitHub Keep-Alive)
-- Phục vụ đồng thời hàng trăm Robot ESP32 qua giao thức wss://api.xiaozhi.me/mcp/?token=...
-- Bảo mật đa người dùng: Token của từng khách được mã hóa ẩn trên giao diện công khai; chỉ ai có đúng MCP Endpoint mới sửa được thông tin Shop của mình.
-- Lưu trữ bền vững: File JSON cục bộ + Biến môi trường DEFAULT_MCP_ENDPOINTS + Tự động đồng bộ GitHub Gist miễn phí (nếu cấu hình GITHUB_GIST_TOKEN & GITHUB_GIST_ID).
+XiaoZhi Vietnam Private Admin MCP Hub (21 Real-Time Tools - Owner Only)
+- Bảo mật riêng tư tuyệt đối: Toàn bộ trang quản trị & API được khóa bằng mật khẩu Admin (chỉ chủ shop mới đăng nhập và kích hoạt MCP Endpoint cho khách mua robot).
+- Kho 21 công cụ MCP thực tế (Thời tiết, AQI, Vàng, Xăng, Tỷ giá, Quy đổi tiền, Lãi suất NH, Crypto, Fear & Greed, Chứng khoán VN/TG, Hàng hóa, Tài chính, Thời sự, Thể thao, Xổ số, Âm lịch, Biển số xe, Mã vùng, Tra số ĐT, Bách khoa & Thơ Việt Nam).
+- Tách biệt hoàn toàn khỏi Web điều khiển QR nội bộ của Robot; đã gỡ bỏ hoàn toàn phần Shop trên Hub.
 """
 
 import asyncio
 import hashlib
+import hmac
 import json
 import logging
 import os
+import secrets
 import time
 from pathlib import Path
 from typing import Any
 
-import aiohttp
 from aiohttp import web
 import httpx
 import websockets
@@ -32,9 +32,11 @@ PORT = int(os.environ.get("PORT", "7860"))
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") and os.access("/data", os.W_OK) else "./data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STORE_PATH = DATA_DIR / "tenants.json"
+ADMIN_PATH = DATA_DIR / "admin.json"
 
 GIST_TOKEN = os.environ.get("GITHUB_GIST_TOKEN", "").strip()
 GIST_ID = os.environ.get("GITHUB_GIST_ID", "").strip()
+DEFAULT_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin8888").strip() or "admin8888"
 
 
 def tenant_id_from_endpoint(endpoint: str) -> str:
@@ -54,8 +56,8 @@ class TenantWorker:
         self.hub = hub
         self.endpoint = endpoint.strip()
         self.tid = tenant_id_from_endpoint(self.endpoint)
-        self.name: str = meta.get("name") or f"Robot-{self.tid[:6]}"
-        self.shop_profile: dict[str, Any] = meta.get("shop_profile") or {}
+        self.name: str = meta.get("name") or f"Khách-{self.tid[:6]}"
+        self.note: str = meta.get("note") or ""
         self.created_at: float = meta.get("created_at") or time.time()
 
         self.connected: bool = False
@@ -71,22 +73,23 @@ class TenantWorker:
         return {
             "endpoint": self.endpoint,
             "name": self.name,
-            "shop_profile": self.shop_profile,
+            "note": self.note,
             "created_at": self.created_at,
             "tool_calls": self.tool_calls,
         }
 
-    def to_public_dict(self) -> dict[str, Any]:
+    def to_admin_dict(self) -> dict[str, Any]:
         return {
             "id": self.tid,
             "name": self.name,
+            "note": self.note,
+            "endpoint": self.endpoint,
             "masked_endpoint": mask_endpoint(self.endpoint),
             "connected": self.connected,
             "tool_calls": self.tool_calls,
             "last_tool_name": self.last_tool_name,
             "last_error": self.last_error,
-            "shop_name": self.shop_profile.get("shop_name", ""),
-            "has_shop": bool(self.shop_profile.get("shop_name") or self.shop_profile.get("products")),
+            "created_at": self.created_at,
         }
 
     def start(self):
@@ -108,14 +111,6 @@ class TenantWorker:
             except (asyncio.CancelledError, Exception):
                 pass
 
-    async def notify_tools_changed(self):
-        if self._ws is not None and self.connected:
-            try:
-                msg = {"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}
-                await self._ws.send(json.dumps(msg, ensure_ascii=False))
-            except Exception:
-                pass
-
     async def _handle_jsonrpc(self, raw_msg: str) -> str | None:
         try:
             req = json.loads(raw_msg)
@@ -126,7 +121,6 @@ class TenantWorker:
         msg_id = req.get("id")
         params = req.get("params") or {}
 
-        # Notifications (no id) require no response
         if msg_id is None:
             return None
 
@@ -135,7 +129,7 @@ class TenantWorker:
             res = {
                 "protocolVersion": client_proto,
                 "capabilities": {"tools": {"listChanged": True}},
-                "serverInfo": {"name": "xiaozhi-vn-mcp-hub", "version": "2.0.0"},
+                "serverInfo": {"name": "xiaozhi-vn-mcp-hub", "version": "3.0.0"},
             }
             return json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": res}, ensure_ascii=False)
 
@@ -143,7 +137,7 @@ class TenantWorker:
             return json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {}}, ensure_ascii=False)
 
         if method == "tools/list":
-            tools = build_mcp_tools_schema(self.shop_profile)
+            tools = build_mcp_tools_schema()
             return json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {"tools": tools}}, ensure_ascii=False)
 
         if method == "tools/call":
@@ -153,7 +147,7 @@ class TenantWorker:
             self.last_tool_name = t_name
             logger.info("[%s | %s] Calling tool '%s' args=%s", self.name, self.tid[:6], t_name, t_args)
             try:
-                output_text = await execute_mcp_tool(t_name, t_args, self.shop_profile)
+                output_text = await execute_mcp_tool(t_name, t_args)
                 return json.dumps(
                     {
                         "jsonrpc": "2.0",
@@ -179,7 +173,6 @@ class TenantWorker:
                     ensure_ascii=False,
                 )
 
-        # Fallback for unsupported methods (resources/list, prompts/list, etc.)
         if method in ("resources/list", "resources/templates/list"):
             return json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": {"resources": []}}, ensure_ascii=False)
         if method == "prompts/list":
@@ -211,12 +204,11 @@ class TenantWorker:
                     self.last_error = ""
                     self.last_connected_at = time.time()
                     backoff = 2
-                    logger.info("[%s] Connected LIVE to xiaozhi.me MCP!", self.name)
+                    logger.info("[%s] Connected LIVE to xiaozhi.me MCP (21 tools active)!", self.name)
 
                     async for raw in ws:
                         if isinstance(raw, bytes):
                             raw = raw.decode("utf-8", "ignore")
-                        # Handle concurrently so slow external HTTP doesn't block WebSocket pings
                         asyncio.create_task(self._dispatch_and_reply(ws, raw))
 
             except asyncio.CancelledError:
@@ -248,11 +240,41 @@ class McpHubManager:
         self.workers: dict[str, TenantWorker] = {}
         self.started_at = time.time()
         self._save_lock = asyncio.Lock()
+        self.admin_password: str = DEFAULT_ADMIN_PASSWORD
+        self.token_secret: str = secrets.token_hex(32)
+
+    def make_auth_token(self) -> str:
+        sig = hmac.new(
+            self.token_secret.encode("utf-8"),
+            f"admin:{self.admin_password}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return sig
+
+    def verify_auth_token(self, token: str) -> bool:
+        if not token:
+            return False
+        expected = self.make_auth_token()
+        return hmac.compare_digest(token.strip(), expected)
+
+    def verify_password(self, pwd: str) -> bool:
+        return bool(pwd) and hmac.compare_digest(pwd.strip(), self.admin_password)
 
     async def initialize(self):
         records: list[dict[str, Any]] = []
 
-        # 1. Try restoring from GitHub Gist if configured (survives ephemeral free cloud restarts!)
+        # Load local admin config if saved
+        if ADMIN_PATH.exists():
+            try:
+                adm = json.loads(ADMIN_PATH.read_text(encoding="utf-8"))
+                if adm.get("admin_password") and not os.environ.get("ADMIN_PASSWORD"):
+                    self.admin_password = adm["admin_password"]
+                if adm.get("token_secret"):
+                    self.token_secret = adm["token_secret"]
+            except Exception:
+                pass
+
+        # 1. Restore from GitHub Gist if configured
         if GIST_TOKEN and GIST_ID:
             try:
                 async with httpx.AsyncClient(timeout=8.0) as client:
@@ -264,7 +286,11 @@ class McpHubManager:
                         files = (r.json() or {}).get("files") or {}
                         if "tenants.json" in files and files["tenants.json"].get("content"):
                             records = json.loads(files["tenants.json"]["content"])
-                            logger.info("Restored %d tenants from GitHub Gist backup", len(records))
+                            logger.info("Restored %d customer devices from GitHub Gist", len(records))
+                        if "admin.json" in files and files["admin.json"].get("content") and not os.environ.get("ADMIN_PASSWORD"):
+                            adm_g = json.loads(files["admin.json"]["content"])
+                            if adm_g.get("admin_password"):
+                                self.admin_password = adm_g["admin_password"]
             except Exception as e:
                 logger.warning("GitHub Gist restore skipped: %s", e)
 
@@ -272,7 +298,7 @@ class McpHubManager:
         if not records and STORE_PATH.exists():
             try:
                 records = json.loads(STORE_PATH.read_text(encoding="utf-8"))
-                logger.info("Loaded %d tenants from %s", len(records), STORE_PATH)
+                logger.info("Loaded %d customer devices from %s", len(records), STORE_PATH)
             except Exception as e:
                 logger.warning("Local store load error: %s", e)
 
@@ -283,7 +309,7 @@ class McpHubManager:
                 self.workers[w.tid] = w
                 w.start()
 
-        # 3. Auto-register any DEFAULT_MCP_ENDPOINTS from environment variable
+        # 3. Auto-register DEFAULT_MCP_ENDPOINTS from environment variable
         env_eps = os.environ.get("DEFAULT_MCP_ENDPOINTS", "") or os.environ.get("MCP_ENDPOINT", "")
         for idx, raw_ep in enumerate(env_eps.split(",")):
             ep = raw_ep.strip()
@@ -294,53 +320,63 @@ class McpHubManager:
                     self.workers[tid] = w
                     w.start()
 
+        await self.save_admin()
         if self.workers:
             await self.save()
+
+    async def save_admin(self):
+        txt = json.dumps({"admin_password": self.admin_password, "token_secret": self.token_secret}, ensure_ascii=False, indent=2)
+        ADMIN_PATH.write_text(txt, encoding="utf-8")
+        if GIST_TOKEN and GIST_ID:
+            asyncio.create_task(self._sync_to_gist({"admin.json": {"content": txt}}))
 
     async def save(self):
         async with self._save_lock:
             payload = [w.to_storage_dict() for w in self.workers.values()]
             txt = json.dumps(payload, ensure_ascii=False, indent=2)
             STORE_PATH.write_text(txt, encoding="utf-8")
-
             if GIST_TOKEN and GIST_ID:
-                asyncio.create_task(self._sync_to_gist(txt))
+                asyncio.create_task(self._sync_to_gist({"tenants.json": {"content": txt}}))
 
-    async def _sync_to_gist(self, txt: str):
+    async def _sync_to_gist(self, files_dict: dict[str, Any]):
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
                 await client.patch(
                     f"https://api.github.com/gists/{GIST_ID}",
                     headers={"Authorization": f"Bearer {GIST_TOKEN}", "Accept": "application/vnd.github+json"},
-                    json={"files": {"tenants.json": {"content": txt}}},
+                    json={"files": files_dict},
                 )
         except Exception as e:
             logger.warning("GitHub Gist sync warning: %s", e)
 
-    async def upsert_device(self, endpoint: str, name: str, shop_profile: dict[str, Any] | None = None) -> TenantWorker:
+    async def upsert_device(self, endpoint: str, name: str, note: str = "") -> TenantWorker:
         ep = endpoint.strip()
         if not (ep.startswith("wss://") or ep.startswith("ws://")):
-            raise ValueError("MCP Endpoint phải bắt đầu bằng wss:// hoặc ws:// (lấy trên xiaozhi.me)")
+            raise ValueError("MCP Endpoint phải bắt đầu bằng wss:// hoặc ws:// (copy từ xiaozhi.me)")
         tid = tenant_id_from_endpoint(ep)
         existing = self.workers.get(tid)
         if existing:
             if name.strip():
                 existing.name = name.strip()
-            if shop_profile is not None:
-                existing.shop_profile = shop_profile
-                await existing.notify_tools_changed()
+            if note.strip():
+                existing.note = note.strip()
             existing.start()
             await self.save()
             return existing
 
-        w = TenantWorker(self, ep, {"name": name.strip() or f"Robot-{tid[:6]}", "shop_profile": shop_profile or {}})
+        w = TenantWorker(
+            self,
+            ep,
+            {"name": name.strip() or f"Khách-{tid[:6]}", "note": note.strip()},
+        )
         self.workers[tid] = w
         w.start()
         await self.save()
         return w
 
-    async def remove_device(self, endpoint: str) -> bool:
-        tid = tenant_id_from_endpoint(endpoint.strip())
+    async def remove_device_by_id_or_ep(self, target: str) -> bool:
+        t = target.strip()
+        tid = t if t in self.workers else tenant_id_from_endpoint(t)
         w = self.workers.pop(tid, None)
         if not w:
             return False
@@ -348,12 +384,19 @@ class McpHubManager:
         await self.save()
         return True
 
-    def get_by_endpoint(self, endpoint: str) -> TenantWorker | None:
-        return self.workers.get(tenant_id_from_endpoint(endpoint.strip()))
-
 
 hub = McpHubManager()
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+def _require_admin(request: web.Request) -> None:
+    auth = request.headers.get("Authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not hub.verify_auth_token(token):
+        raise web.HTTPUnauthorized(
+            text=json.dumps({"ok": False, "error": "Chưa đăng nhập quyền Quản trị Admin."}, ensure_ascii=False),
+            content_type="application/json",
+        )
 
 
 async def handle_index(request: web.Request) -> web.Response:
@@ -363,75 +406,86 @@ async def handle_index(request: web.Request) -> web.Response:
     return web.FileResponse(html_file)
 
 
+async def handle_health(request: web.Request) -> web.Response:
+    # Public keep-alive endpoint — exposes NO device or tenant information
+    return web.json_response({"ok": True, "service": "XiaoZhi Private MCP Hub", "tools_count": len(build_mcp_tools_schema())})
+
+
+async def handle_login(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+        pwd = (body.get("password") or "").strip()
+        if not hub.verify_password(pwd):
+            return web.json_response({"ok": False, "error": "Mật khẩu Admin không chính xác!"}, status=401)
+        return web.json_response({"ok": True, "token": hub.make_auth_token()})
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=400)
+
+
+async def handle_change_password(request: web.Request) -> web.Response:
+    _require_admin(request)
+    body = await request.json()
+    new_pwd = (body.get("new_password") or "").strip()
+    if len(new_pwd) < 4:
+        return web.json_response({"ok": False, "error": "Mật khẩu mới phải từ 4 ký tự trở lên."}, status=400)
+    hub.admin_password = new_pwd
+    await hub.save_admin()
+    return web.json_response({"ok": True, "token": hub.make_auth_token()})
+
+
 async def handle_status(request: web.Request) -> web.Response:
-    devices = [w.to_public_dict() for w in hub.workers.values()]
+    _require_admin(request)
+    devices = [w.to_admin_dict() for w in hub.workers.values()]
+    devices.sort(key=lambda d: d["created_at"], reverse=True)
     online_count = sum(1 for d in devices if d["connected"])
     total_calls = sum(d["tool_calls"] for d in devices)
+    tools = [{"name": t["name"], "description": t["description"]} for t in build_mcp_tools_schema()]
     return web.json_response(
         {
             "ok": True,
-            "service": "XiaoZhi Vietnam MCP Hub",
+            "service": "XiaoZhi Private Admin MCP Hub",
             "uptime_sec": int(time.time() - hub.started_at),
             "total_devices": len(devices),
             "online_devices": online_count,
             "total_tool_calls": total_calls,
             "gist_backup_enabled": bool(GIST_TOKEN and GIST_ID),
+            "tools": tools,
             "devices": devices,
         }
     )
 
 
 async def handle_register_device(request: web.Request) -> web.Response:
+    _require_admin(request)
     try:
         body = await request.json()
         ep = (body.get("endpoint") or "").strip()
         name = (body.get("name") or "").strip()
-        w = await hub.upsert_device(ep, name)
-        await asyncio.sleep(0.8)  # Give WebSocket handshake a moment to complete
-        return web.json_response({"ok": True, "device": w.to_public_dict(), "shop_profile": w.shop_profile})
-    except Exception as e:
-        return web.json_response({"ok": False, "error": str(e)}, status=400)
-
-
-async def handle_get_shop(request: web.Request) -> web.Response:
-    body = await request.json()
-    ep = (body.get("endpoint") or "").strip()
-    w = hub.get_by_endpoint(ep)
-    if not w:
-        return web.json_response({"ok": False, "error": "Endpoint này chưa được đăng ký trên hệ thống."}, status=404)
-    return web.json_response({"ok": True, "name": w.name, "shop_profile": w.shop_profile})
-
-
-async def handle_save_shop(request: web.Request) -> web.Response:
-    try:
-        body = await request.json()
-        ep = (body.get("endpoint") or "").strip()
-        name = (body.get("name") or "").strip()
-        shop_profile = body.get("shop_profile") or {}
-        w = await hub.upsert_device(ep, name, shop_profile=shop_profile)
-        return web.json_response({"ok": True, "device": w.to_public_dict(), "shop_profile": w.shop_profile})
+        note = (body.get("note") or "").strip()
+        w = await hub.upsert_device(ep, name, note)
+        await asyncio.sleep(0.9)
+        return web.json_response({"ok": True, "device": w.to_admin_dict()})
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
 
 async def handle_delete_device(request: web.Request) -> web.Response:
+    _require_admin(request)
     body = await request.json()
-    ep = (body.get("endpoint") or "").strip()
-    removed = await hub.remove_device(ep)
+    target = (body.get("id") or body.get("endpoint") or "").strip()
+    removed = await hub.remove_device_by_id_or_ep(target)
     if not removed:
-        return web.json_response({"ok": False, "error": "Không tìm thấy thiết bị với Endpoint này."}, status=404)
+        return web.json_response({"ok": False, "error": "Không tìm thấy thiết bị cần xóa."}, status=404)
     return web.json_response({"ok": True})
 
 
 async def handle_test_tool(request: web.Request) -> web.Response:
+    _require_admin(request)
     try:
         body = await request.json()
-        tool_name = body.get("tool") or "get_gold_price"
+        tool_name = body.get("tool") or "gold_price"
         args = body.get("arguments") or {}
-        ep = (body.get("endpoint") or "").strip()
-        w = hub.get_by_endpoint(ep) if ep else None
-        shop = w.shop_profile if w else (body.get("shop_profile") or {})
-        out = await execute_mcp_tool(tool_name, args, shop)
+        out = await execute_mcp_tool(tool_name, args)
         return web.json_response({"ok": True, "tool": tool_name, "output": out})
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
@@ -451,7 +505,10 @@ async def cors_middleware(request: web.Request, handler):
     if request.method == "OPTIONS":
         resp = web.Response(status=204)
     else:
-        resp = await handler(request)
+        try:
+            resp = await handler(request)
+        except web.HTTPException as ex:
+            resp = ex
     resp.headers["Access-Control-Allow-Origin"] = "*"
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
@@ -464,16 +521,16 @@ def create_app() -> web.Application:
     app.on_cleanup.append(on_cleanup)
 
     app.router.add_get("/", handle_index)
-    app.router.add_get("/health", handle_status)
+    app.router.add_get("/health", handle_health)
+    app.router.add_post("/api/auth/login", handle_login)
+    app.router.add_post("/api/admin/password", handle_change_password)
     app.router.add_get("/api/status", handle_status)
     app.router.add_post("/api/devices", handle_register_device)
     app.router.add_post("/api/devices/delete", handle_delete_device)
-    app.router.add_post("/api/shop/get", handle_get_shop)
-    app.router.add_post("/api/shop/save", handle_save_shop)
     app.router.add_post("/api/tools/test", handle_test_tool)
     return app
 
 
 if __name__ == "__main__":
-    logger.info("Starting XiaoZhi Vietnam MCP Hub on 0.0.0.0:%d", PORT)
+    logger.info("Starting XiaoZhi Private Admin MCP Hub on 0.0.0.0:%d", PORT)
     web.run_app(create_app(), host="0.0.0.0", port=PORT, access_log=None)
