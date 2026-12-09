@@ -126,6 +126,7 @@
       <div class="stats-bar">
         <span class="badge" id="statOnline">0/0 Online</span>
         <span class="badge" id="statCalls">0 lượt gọi</span>
+        <span class="badge" id="statGist">Kiểm tra Backup...</span>
         <span class="badge">21 Dịch vụ bật</span>
         <button class="secondary" onclick="logout()">Đăng xuất</button>
       </div>
@@ -281,6 +282,22 @@
         const d = await api('/api/status');
         document.getElementById('statOnline').textContent = `${d.online_devices}/${d.total_devices} Robot Online`;
         document.getElementById('statCalls').textContent = `${d.total_tool_calls} lượt gọi MCP`;
+        const gistEl = document.getElementById('statGist');
+        if (gistEl) {
+          if (d.gist_backup_enabled && !d.gist_sync_error) {
+            gistEl.textContent = '☁️ Gist Backup: Bật';
+            gistEl.style.color = '#86efac';
+            gistEl.style.borderColor = 'rgba(34,197,94,.45)';
+          } else if (d.gist_backup_enabled && d.gist_sync_error) {
+            gistEl.textContent = `⚠️ Gist lỗi (${d.gist_sync_error})`;
+            gistEl.style.color = '#fca5a5';
+            gistEl.style.borderColor = 'rgba(239,68,68,.45)';
+          } else {
+            gistEl.textContent = '⚠️ Chưa bật Gist Backup';
+            gistEl.style.color = '#fcd34d';
+            gistEl.style.borderColor = 'rgba(245,158,11,.45)';
+          }
+        }
 
         if (d.tools) {
           document.getElementById('chipList').innerHTML = d.tools.map(t => `<span class="chip">${esc(t.name)}</span>`).join('');

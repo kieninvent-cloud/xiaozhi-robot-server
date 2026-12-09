@@ -11,4 +11,4 @@ jobs:
     steps:
       - name: Ping Render MCP Hub
         run: |
-          curl -fsS --max-time 30 -H "User-Agent: GitHubKeepAlive/2.0" https://xiaozhi-robot-server.onrender.com/api/status || true
+          curl -fsS --max-time 30 -H "User-Agent: GitHubKeepAlive/2.0" https://xiaozhi-robot-server.onrender.com/health || true

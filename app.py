@@ -92,10 +92,10 @@ class TenantWorker:
             "created_at": self.created_at,
         }
 
-    def start(self):
+    def start(self, delay_sec: float = 0.0):
         if self._task is None or self._task.done():
             self._stop_event.clear()
-            self._task = asyncio.create_task(self._run_loop(), name=f"mcp-{self.tid}")
+            self._task = asyncio.create_task(self._run_loop(delay_sec=delay_sec), name=f"mcp-{self.tid}")
 
     async def stop(self):
         self._stop_event.set()
@@ -187,7 +187,13 @@ class TenantWorker:
             ensure_ascii=False,
         )
 
-    async def _run_loop(self):
+    async def _run_loop(self, delay_sec: float = 0.0):
+        if delay_sec > 0:
+            try:
+                await asyncio.wait_for(self._stop_event.wait(), timeout=delay_sec)
+                return
+            except asyncio.TimeoutError:
+                pass
         backoff = 2
         while not self._stop_event.is_set():
             try:
@@ -242,6 +248,7 @@ class McpHubManager:
         self._save_lock = asyncio.Lock()
         self.admin_password: str = DEFAULT_ADMIN_PASSWORD
         self.token_secret: str = secrets.token_hex(32)
+        self.gist_sync_error: str = ""
 
     def make_auth_token(self) -> str:
         sig = hmac.new(
@@ -287,11 +294,18 @@ class McpHubManager:
                         if "tenants.json" in files and files["tenants.json"].get("content"):
                             records = json.loads(files["tenants.json"]["content"])
                             logger.info("Restored %d customer devices from GitHub Gist", len(records))
-                        if "admin.json" in files and files["admin.json"].get("content") and not os.environ.get("ADMIN_PASSWORD"):
+                        if "admin.json" in files and files["admin.json"].get("content"):
                             adm_g = json.loads(files["admin.json"]["content"])
-                            if adm_g.get("admin_password"):
+                            if adm_g.get("admin_password") and not os.environ.get("ADMIN_PASSWORD"):
                                 self.admin_password = adm_g["admin_password"]
+                            if adm_g.get("token_secret"):
+                                self.token_secret = adm_g["token_secret"]
+                        self.gist_sync_error = ""
+                    else:
+                        self.gist_sync_error = f"HTTP {r.status_code}"
+                        logger.warning("GitHub Gist restore HTTP %d: %s", r.status_code, r.text[:160])
             except Exception as e:
+                self.gist_sync_error = str(e)[:80]
                 logger.warning("GitHub Gist restore skipped: %s", e)
 
         # 2. Fallback to local disk JSON
@@ -302,12 +316,13 @@ class McpHubManager:
             except Exception as e:
                 logger.warning("Local store load error: %s", e)
 
-        for item in records:
+        for idx, item in enumerate(records):
             ep = (item.get("endpoint") or "").strip()
             if ep.startswith("ws://") or ep.startswith("wss://"):
                 w = TenantWorker(self, ep, item)
                 self.workers[w.tid] = w
-                w.start()
+                # Stagger startup slightly when managing many devices (avoid connection spike)
+                w.start(delay_sec=min(idx * 0.05, 10.0))
 
         # 3. Auto-register DEFAULT_MCP_ENDPOINTS from environment variable
         env_eps = os.environ.get("DEFAULT_MCP_ENDPOINTS", "") or os.environ.get("MCP_ENDPOINT", "")
@@ -336,17 +351,23 @@ class McpHubManager:
             txt = json.dumps(payload, ensure_ascii=False, indent=2)
             STORE_PATH.write_text(txt, encoding="utf-8")
             if GIST_TOKEN and GIST_ID:
-                asyncio.create_task(self._sync_to_gist({"tenants.json": {"content": txt}}))
+                await self._sync_to_gist({"tenants.json": {"content": txt}})
 
     async def _sync_to_gist(self, files_dict: dict[str, Any]):
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
-                await client.patch(
+                r = await client.patch(
                     f"https://api.github.com/gists/{GIST_ID}",
                     headers={"Authorization": f"Bearer {GIST_TOKEN}", "Accept": "application/vnd.github+json"},
                     json={"files": files_dict},
                 )
+                if r.status_code == 200:
+                    self.gist_sync_error = ""
+                else:
+                    self.gist_sync_error = f"HTTP {r.status_code}"
+                    logger.warning("GitHub Gist sync HTTP %d: %s", r.status_code, r.text[:160])
         except Exception as e:
+            self.gist_sync_error = str(e)[:80]
             logger.warning("GitHub Gist sync warning: %s", e)
 
     async def upsert_device(self, endpoint: str, name: str, note: str = "") -> TenantWorker:
@@ -449,6 +470,7 @@ async def handle_status(request: web.Request) -> web.Response:
             "online_devices": online_count,
             "total_tool_calls": total_calls,
             "gist_backup_enabled": bool(GIST_TOKEN and GIST_ID),
+            "gist_sync_error": hub.gist_sync_error,
             "tools": tools,
             "devices": devices,
         }
