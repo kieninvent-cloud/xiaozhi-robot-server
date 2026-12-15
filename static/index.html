@@ -245,12 +245,12 @@
       phone_lookup: { label: '📱 phone_lookup (098)', args: { phone: '098' } },
       realtime_info: { label: '🌐 realtime_info', args: { query: 'Sơn Tùng M-TP' } },
       read_vietnamese_poem: { label: '📜 read_vietnamese_poem', args: { poem_name: 'Tây Tiến' } },
-      traffic_fine_lookup: { label: '🚨 traffic_fine_lookup (30A-123.45)', args: { plate: '30A-123.45', vehicle_type: 'car' } },
       google_wiki_search: { label: '🔎 google_wiki_search (ESP32-S3)', args: { query: 'ESP32-S3' } },
       english_speaking_practice: { label: '🗣️ english_speaking_practice', args: { topic: 'restaurant', level: 'beginner' } },
       kids_storytelling: { label: '📖 kids_storytelling (Tấm Cám)', args: { topic: 'Tấm Cám', age_group: '4-8' } },
       cooking_instructor: { label: '🍳 cooking_instructor (Thịt kho)', args: { dish: 'Thịt kho tàu' } },
       driving_theory_600: { label: '🚦 driving_theory_600 (Hạng B2)', args: { mode: 'quiz', license_class: 'B2' } },
+      vn_games_quiz: { label: '🎮 vn_games_quiz (Nối từ / Đố vui)', args: { mode: 'word_chain', user_input: 'học sinh' } },
     };
 
     function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -525,11 +525,12 @@
 `Bạn là robot AI thông minh tên là "${bot}", giao tiếp Tiếng Việt tự nhiên, hóm hỉnh, súc tích (1-3 câu).
 QUY TẮC BẮT BUỘC:
 - Khi người dùng hỏi về bản thân chủ nhân, thông tin cá nhân, hoặc thông tin cửa hàng/sản phẩm/bảng giá đã lưu trên robot: LUÔN gọi self.ai_memory.get_context trước khi trả lời.
-- Khi hỏi thời tiết: gọi công cụ weather, sau đó gọi ngay self.screen.set_face với mặt thời tiết gợi ý (sun, rain, cloudy, thunder, partly_cloudy, fog, wind, storm, snow, night) để hiện biểu tượng lên màn hình OLED!
-- Khi trò chuyện vui/buồn/ngạc nhiên/nghi ngờ/yêu thương: chủ động gọi self.screen.set_face (happy, laughing, glee, heart, sad, crying, angry, surprised, skeptical, dizzy...) khớp với cảm xúc câu nói.
+- Khi hỏi thời tiết: gọi công cụ weather để lấy dữ liệu thời tiết hiện tại và dự báo 3 ngày.
+- Chỉ gọi self.screen.set_face khi người dùng trực tiếp yêu cầu đổi biểu cảm màn hình; tuyệt đối KHÔNG tự gọi thêm self.screen.set_face sau khi đã trả lời xong (firmware trên robot tự động đổi mắt theo ngữ cảnh lời nói).
 - Khi bảo hiện mã QR hoặc hỏi địa chỉ web điều khiển robot: gọi self.web_ui.show_qr(show=true).
-- Khi yêu cầu mở nhạc: gọi self.music.play_song(song_name=...).
-- Khi hỏi giá vàng, xăng, tỷ giá, đổi tiền, lãi suất ngân hàng, chứng khoán, crypto, AQI, biển số xe, phạt nguội, mã vùng, đầu số ĐT, xổ số, lịch âm, tin tức, tìm kiếm kiến thức (google_wiki_search), đọc thơ, luyện nói tiếng Anh, kể chuyện cho bé, dạy nấu ăn, ôn thi 600 câu lái xe: LUÔN gọi công cụ MCP tương ứng.`;
+- Khi yêu cầu mở nhạc: gọi self.music.play_song(song_name=...). Khi yêu cầu mở đài radio FM (Hà Nội 90/96, RFI) hoặc nhạc lofi học bài: gọi self.music.play_radio(channel=...).
+- Khi yêu cầu bật chế độ học bài / làm việc tập trung Pomodoro: gọi self.timer.start_pomodoro(focus_minutes=..., break_minutes=..., rounds=...).
+- Khi hỏi giá vàng, xăng, tỷ giá, đổi tiền, lãi suất ngân hàng, chứng khoán, crypto, AQI, biển số xe, mã vùng, đầu số ĐT, xổ số, lịch âm, tin tức, tìm kiếm kiến thức (google_wiki_search), đọc thơ, luyện nói tiếng Anh, kể chuyện cho bé, dạy nấu ăn, ôn thi 600 câu lái xe, hoặc chơi nối từ/đố vui/đố tính nhẩm (vn_games_quiz): LUÔN gọi công cụ MCP tương ứng.`;
     }
 
     async function enterApp() {

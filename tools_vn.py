@@ -19,14 +19,14 @@ Kho 27 Công Cụ MCP Thực Tế Cho Robot AI XiaoZhi Tại Việt Nam:
 17. phone_lookup             : Tra cứu đầu số nhà mạng di động Việt Nam & tổng đài khẩn cấp
 18. realtime_info            : Tra cứu bách khoa Wikipedia Tiếng Việt & tin tức Google News thời gian thực
 19. sports_score             : Tin tức, kết quả & tỉ số bóng đá / thể thao mới nhất
-20. weather                  : Thời tiết hiện tại & dự báo 3 ngày + tự động gợi ý mặt biểu cảm thời tiết OLED
+20. weather                  : Thời tiết hiện tại & dự báo 3 ngày
 21. read_vietnamese_poem     : Đọc nguyên văn thơ Việt Nam chính xác (Thi Viện & Wikisource)
-22. traffic_fine_lookup      : Tra cứu phạt nguội ô tô / xe máy (kèm kiểm tra biển số & hướng dẫn CSGT/VNeTraffic)
-23. google_wiki_search       : Tìm kiếm đa nguồn Wikipedia VI/EN + DuckDuckGo + Tin tức RSS
-24. english_speaking_practice: Gia sư luyện nói tiếng Anh giao tiếp, IPA & sửa lỗi cho người Việt
-25. kids_storytelling        : Kể chuyện cổ tích / ngụ ngôn cho bé theo độ tuổi + gợi ý mặt OLED
-26. cooking_instructor       : Hướng dẫn nấu ăn món Việt & gợi ý món theo nguyên liệu sẵn có
-27. driving_theory_600       : Ôn thi 600 câu lý thuyết lái xe Việt Nam (đủ 60 câu điểm liệt, sa hình, biển báo)
+22. google_wiki_search       : Tìm kiếm đa nguồn Wikipedia VI/EN + DuckDuckGo + Tin tức RSS
+23. english_speaking_practice: Gia sư luyện nói tiếng Anh giao tiếp, IPA & sửa lỗi cho người Việt
+24. kids_storytelling        : Kể chuyện cổ tích / ngụ ngôn cho bé theo độ tuổi
+25. cooking_instructor       : Hướng dẫn nấu ăn món Việt & gợi ý món theo nguyên liệu sẵn có
+26. driving_theory_600       : Ôn thi 600 câu lý thuyết lái xe Việt Nam (đủ 60 câu điểm liệt, sa hình, biển báo)
+27. vn_games_quiz            : Chơi nối từ tiếng Việt, đố vui dân gian / đố mẹo và đố nhanh tính nhẩm cho bé & gia đình
 """
 
 import asyncio
@@ -267,7 +267,6 @@ async def tool_weather(location: str = "Hà Nội") -> str:
             f"Thời tiết tại {city_name} hiện tại: {temp}°C ({desc}), cảm giác như {feels}°C, "
             f"độ ẩm {hum}%, gió {wind} km/h.\nDự báo 3 ngày:\n"
             + "\n".join(forecast_lines)
-            + f"\n[Biểu cảm màn hình OLED phù hợp: '{oled_face}' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='{oled_face}')]"
         )
         return _set_cached(cache_key, res)
 
@@ -1407,182 +1406,6 @@ async def tool_read_vietnamese_poem(poem_name: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 22. TRAFFIC FINE LOOKUP (PHẠT NGUỘI)
-# ---------------------------------------------------------------------------
-def _province_from_plate_code(code: str) -> str | None:
-    if code == "80":
-        return "Cục CSGT / Cơ quan Trung ương, Ngoại giao"
-    for prov, codes, _ in VN_PROVINCE_DATA:
-        if code in codes:
-            return prov
-    return None
-
-
-def _parse_and_validate_plate(plate: Any) -> tuple[bool, str, str, str, str, str]:
-    """
-    Validate & normalize Vietnamese license plate.
-    Returns (ok, compact, raw_display, prov_code, series, error_msg).
-    """
-    raw_plate = str(plate) if plate is not None else ""
-    raw_up = re.sub(r"\s+", " ", raw_plate.strip()).upper()
-    if not raw_up:
-        return (
-            False,
-            "",
-            "",
-            "",
-            "",
-            "Vui lòng cung cấp biển số xe cần tra cứu phạt nguội (ví dụ: '30A-123.45', '30A12345', '59X1-234.56' hoặc '29MĐ1-12345').",
-        )
-
-    norm_plate = raw_up.replace("Đ", "D").replace("Ð", "D")
-    # Remove optional province text if user passed only plate; validate hyphenated form strictly first
-    if "-" in norm_plate:
-        parts = norm_plate.split("-", 1)
-        left = re.sub(r"[.\s_]+", "", parts[0])
-        right = re.sub(r"[.\s_]+", "", parts[1])
-        if not re.fullmatch(r"\d{2}[A-Z]{1,2}\d?", left) or not re.fullmatch(r"\d{4,5}", right):
-            return (
-                False,
-                "",
-                raw_up,
-                "",
-                "",
-                f"Biển số '{raw_up}' chưa đúng định dạng Việt Nam. Ví dụ hợp lệ: 30A-123.45 (ô tô 5 số), 51F-1234 (4 số), 59X1-234.56 hoặc 29MĐ1-12345 (xe máy).",
-            )
-        compact = left + right
-    else:
-        compact = re.sub(r"[-.\s_]+", "", norm_plate)
-
-    m = re.fullmatch(r"(\d{2})([A-Z]{1,2}\d?)(\d{4,5})", compact)
-    if not m:
-        return (
-            False,
-            "",
-            raw_up,
-            "",
-            "",
-            f"Biển số '{raw_up}' chưa đúng định dạng Việt Nam. Vui lòng nhập theo mẫu: 30A-123.45, 30A12345, 59X1-234.56 hoặc 29MĐ1-12345.",
-        )
-
-    return True, compact, raw_up, m.group(1), m.group(2), ""
-
-
-async def tool_traffic_fine_lookup(plate: Any, vehicle_type: Any = "car") -> str:
-    ok, compact, raw_up, prov_code, series, err_msg = _parse_and_validate_plate(plate)
-    if not ok:
-        return err_msg
-
-    province = _province_from_plate_code(prov_code)
-    province_label = province if province else f"Mã đầu biển {prov_code} (biển đặc thù hoặc ngoài danh mục 63 tỉnh/thành)"
-
-    vt_raw = (str(vehicle_type) if vehicle_type is not None else "car").strip() or "car"
-    vt_norm = _norm_vi(vt_raw)
-    if (
-        vt_norm in ("2", "3")
-        or any(k in vt_norm for k in ("xe may", "moto", "motorbike", "xe dien", "xe dap dien", "may dien", "2 banh", "3 banh"))
-    ):
-        vt_key, vt_label, vt_code = "motorbike", "Xe máy / Xe máy điện", 2
-    else:
-        vt_key, vt_label, vt_code = "car", "Ô tô", 1
-
-    plate_hint = ""
-    if vt_key == "car" and len(series) >= 2 and series[-1].isdigit():
-        plate_hint = " (Lưu ý: sê-ri có chữ số như xe máy/xe máy điện; nếu tra xe máy hãy chọn loại xe 'motorbike')"
-
-    cache_key = f"fine:{compact}:{vt_key}"
-    cached = _get_cached(cache_key, ttl_sec=300)
-    if cached:
-        return cached
-
-    api_reason = ""
-    csgt_status = ""
-
-    async with httpx.AsyncClient(timeout=6.0, follow_redirects=True, headers=BROWSER_HEADERS) as client:
-        # Attempt 1: Public lookup API (only accept verified HTTP 200 JSON)
-        try:
-            r = await client.post(
-                "https://api.checkphatnguoi.vn/phatnguoi",
-                json={"bienso": compact, "loaixe": vt_code},
-                headers={"Origin": "https://checkphatnguoi.vn", "Referer": "https://checkphatnguoi.vn/"},
-                timeout=5.0,
-            )
-            if r.status_code == 200:
-                try:
-                    data = r.json()
-                except Exception:
-                    data = None
-                if isinstance(data, dict):
-                    status_val = data.get("status")
-                    records = data.get("data")
-                    if status_val == 1 and isinstance(records, list) and len(records) > 0:
-                        dict_records = [rec for rec in records if isinstance(rec, dict)]
-                        if dict_records:
-                            lines = [
-                                f"Kết quả tra cứu phạt nguội biển số {compact} ({province_label} — {vt_label}):",
-                                f"Phát hiện {len(dict_records)} lỗi vi phạm được ghi nhận:",
-                            ]
-                            for idx, rec in enumerate(dict_records[:6], 1):
-                                t_vi = rec.get("Thời gian vi phạm") or rec.get("thoi_gian") or "Chưa rõ thời gian"
-                                loc = rec.get("Địa điểm vi phạm") or rec.get("dia_diem") or "Chưa rõ địa điểm"
-                                act = rec.get("Hành vi vi phạm") or rec.get("hanh_vi") or "Vi phạm giao thông"
-                                st = rec.get("Trạng thái") or rec.get("trang_thai") or "Đang xử lý"
-                                unit = rec.get("Đơn vị phát hiện vi phạm") or rec.get("don_vi") or ""
-                                line = f"• Lỗi {idx}: {act} | Thời gian: {t_vi} | Tại: {loc} | Trạng thái: {st}"
-                                if unit:
-                                    line += f" | Đơn vị: {unit}"
-                                lines.append(line)
-                            lines.append(
-                                "Khuyến nghị: Kiểm tra đối chiếu lại tại cổng chính thức Cục CSGT (https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi) hoặc ứng dụng VNeTraffic."
-                            )
-                            return _set_cached(cache_key, "\n".join(lines))
-                    msg_low = str(data.get("msg") or "").strip().lower()
-                    has_err_msg = any(
-                        k in msg_low
-                        for k in ("captcha", "lỗi", "loi", "error", "xác minh", "xac minh", "từ chối", "tu choi", "blocked", "thất bại", "that bai", "invalid")
-                    )
-                    if status_val == 2 and not has_err_msg and ("không tìm thấy" in msg_low or (records == [] and not msg_low)):
-                        res_clean = (
-                            f"Tra cứu phạt nguội biển số {compact} ({province_label} — {vt_label}): "
-                            "Hệ thống công khai hiện chưa ghi nhận lỗi phạt nguội nào cho biển số này.\n"
-                            "Lưu ý: Để chắc chắn trước khi đăng kiểm, bạn nên kiểm tra thêm trên cổng chính thức "
-                            "https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi (csgt.vn) hoặc ứng dụng VNeTraffic."
-                        )
-                        return _set_cached(cache_key, res_clean)
-                    api_reason = "Nguồn tra cứu công khai trả về dữ liệu chưa đầy đủ hoặc yêu cầu xác minh."
-                else:
-                    api_reason = "Nguồn tra cứu công khai trả về định dạng không phải JSON (có thể đang bật xác minh chống bot)."
-            else:
-                api_reason = f"API tra cứu công khai từ chối truy cập tự động (HTTP {r.status_code})."
-        except httpx.TimeoutException:
-            api_reason = "API tra cứu công khai phản hồi quá thời gian chờ."
-        except Exception as e:
-            api_reason = f"Không kết nối được API công khai ({str(e)[:60]})."
-
-        # Attempt 2: Official CSGT portal reachability / CAPTCHA status probe
-        try:
-            rc = await client.get("https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi", timeout=5.0)
-            body_low = rc.text.lower()
-            if rc.status_code == 200 and ("g-recaptcha" in body_low or "captcha" in body_low or "vneid" in body_low):
-                csgt_status = "Cổng chính thức Cục CSGT (csgt.bocongan.gov.vn) đang hoạt động bình thường nhưng yêu cầu người dùng nhập mã xác thực CAPTCHA / đăng nhập VNeID trực tiếp."
-            elif rc.status_code == 200:
-                csgt_status = "Cổng chính thức Cục CSGT (csgt.bocongan.gov.vn) đang hoạt động và yêu cầu xác thực trực tiếp trên trình duyệt."
-            else:
-                csgt_status = f"Cổng CSGT (csgt.bocongan.gov.vn) hiện phản hồi HTTP {rc.status_code}."
-        except Exception:
-            csgt_status = "Không thể kết nối trực tiếp tới cổng CSGT (csgt.bocongan.gov.vn) lúc này."
-
-    # Never cache error/CAPTCHA fallback and never fabricate clean/violation result
-    return (
-        f"Thông tin biển số đã nhận diện: {compact} (nhập: {raw_up}) | Tỉnh/Đơn vị: {province_label} | Loại xe: {vt_label}{plate_hint}.\n"
-        f"Hiện chưa thể trả về dữ liệu vi phạm tự động vì: {api_reason} {csgt_status}\n"
-        "Cách tự kiểm tra phạt nguội chính xác 100% và miễn phí:\n"
-        f"• Bước 1: Mở trình duyệt vào cổng chính thức Cục CSGT tại https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi (hoặc csgt.vn), nhập biển số {compact}, chọn loại phương tiện và nhập mã xác nhận CAPTCHA.\n"
-        "• Bước 2: Hoặc mở ứng dụng VNeTraffic của Bộ Công An trên điện thoại để tra cứu và nhận thông báo phạt nguội chính thức."
-    )
-
-
-# ---------------------------------------------------------------------------
 # 23. GOOGLE / WIKIPEDIA MULTI-SOURCE SEARCH
 # ---------------------------------------------------------------------------
 async def _fetch_wiki_summary(client: httpx.AsyncClient, lang: str, q: str) -> str | None:
@@ -2371,10 +2194,8 @@ async def tool_english_speaking_practice(topic: Any = "daily", level: Any = "beg
     parts.append("Từ vựng & Mẹo phát âm cho người Việt:\n" + "\n".join(f"• {v}" for v in lv_data["vocab"]))
     parts.append("Câu hỏi tương tác (hãy thử nói to bằng tiếng Anh):\n" + "\n".join(f"• {q}" for q in lv_data["follow_ups"]))
 
-    face = "focused" if review_block else "happy"
     parts.append(
-        "[Gợi ý gia sư AI — Hãy đọc phần sửa câu (nếu có), mời người dùng lặp lại 1 câu mẫu hoặc trả lời 1 câu hỏi tương tác bằng tiếng Anh ở lượt nói tiếp theo.]\n"
-        f"[Biểu cảm màn hình OLED phù hợp: '{face}' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='{face}')]"
+        "[Gợi ý gia sư AI — Hãy đọc phần sửa câu (nếu có), mời người dùng lặp lại 1 câu mẫu hoặc trả lời 1 câu hỏi tương tác bằng tiếng Anh ở lượt nói tiếp theo.]"
     )
     return "\n\n".join(parts)
 
@@ -2723,8 +2544,7 @@ async def _fetch_story_from_wiki(topic: str) -> str | None:
                     f"Truyện '{title}' (tham khảo từ Wikipedia Tiếng Việt):\n"
                     f"{extract[:750]}\n\n"
                     "Bài học gợi ý: Hãy sống thật thà, nhân hậu và biết quan tâm đến mọi người xung quanh.\n"
-                    "Câu hỏi cho bé: Con thấy nhân vật chính trong câu chuyện này có điểm nào đáng khen nhất?\n"
-                    "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                    "Câu hỏi cho bé: Con thấy nhân vật chính trong câu chuyện này có điểm nào đáng khen nhất?"
                 )
                 return _set_cached(cache_key, res)
     except Exception:
@@ -2777,19 +2597,16 @@ async def tool_kids_storytelling(topic: Any = "", age_group: Any = "4-8") -> str
         avail = ", ".join(s["title"] for s in _KIDS_STORIES[:6])
         return (
             f"Hiện chưa tìm thấy truyện '{t_raw}' trong kho truyện cổ tích. "
-            f"Bé có thể chọn các truyện quen thuộc rất hay như: {avail} (hoặc nói 'kể chuyện ngủ ngon').\n"
-            "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+            f"Bé có thể chọn các truyện quen thuộc rất hay như: {avail} (hoặc nói 'kể chuyện ngủ ngon')."
         )
 
-    oled_face = "sleepy" if is_bedtime else chosen["oled_face"]
     body = chosen["versions"][age_key]
     q_lines = "\n".join(f"• {q}" for q in chosen["questions"])
     return (
         f"Kể chuyện cho bé ({age_label}) — {chosen['title']}:\n\n"
         f"{body}\n\n"
         f"Bài học ý nghĩa: {chosen['moral']}\n"
-        f"Câu hỏi tương tác cùng bé:\n{q_lines}\n"
-        f"[Biểu cảm màn hình OLED phù hợp: '{oled_face}' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='{oled_face}')]"
+        f"Câu hỏi tương tác cùng bé:\n{q_lines}"
     )
 
 
@@ -3068,8 +2885,7 @@ async def _fallback_external_recipe(dish: str) -> str | None:
                     ext = re.sub(r"\[\d+\]", "", rs.json()["extract"]).strip()
                     res = (
                         f"Thông tin món '{title}' (từ Wikipedia Tiếng Việt):\n{ext[:550]}\n\n"
-                        "Gợi ý: Nếu bạn có sẵn nguyên liệu trong tủ lạnh (ví dụ: 'thịt, trứng, cà chua'), hãy đọc cho mình để mình gợi ý công thức từng bước chi tiết nhé!\n"
-                        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                        "Gợi ý: Nếu bạn có sẵn nguyên liệu trong tủ lạnh (ví dụ: 'thịt, trứng, cà chua'), hãy đọc cho mình để mình gợi ý công thức từng bước chi tiết nhé!"
                     )
                     return _set_cached(cache_key, res)
         except Exception:
@@ -3092,8 +2908,7 @@ async def _fallback_external_recipe(dish: str) -> str | None:
                     res = (
                         f"Công thức món '{m.get('strMeal', d_clean)}' ({m.get('strArea', 'Quốc tế')}):\n"
                         f"• Nguyên liệu chính: {', '.join(ings[:10])}\n"
-                        f"• Cách làm tóm tắt: {instr}\n"
-                        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                        f"• Cách làm tóm tắt: {instr}"
                     )
                     return _set_cached(cache_key, res)
         except Exception:
@@ -3116,7 +2931,6 @@ def _format_recipe(recipe: dict[str, Any], user_tokens: list[str] | None = None)
     lines.append("Các bước thực hiện:")
     lines.extend(f"• {st}" for st in recipe["steps"])
     lines.append(f"• Mẹo đầu bếp: {recipe['tip']}")
-    lines.append("[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]")
     return "\n".join(lines)
 
 
@@ -3133,8 +2947,7 @@ async def tool_cooking_instructor(dish: Any = "", ingredients: Any = "") -> str:
         sample = ", ".join(r["name"] for r in _VN_RECIPES[:8])
         return (
             f"Bạn muốn nấu món gì hoặc đang có nguyên liệu gì trong tủ lạnh? "
-            f"Mình có thể hướng dẫn chi tiết các món quen thuộc như: {sample}...\n"
-            "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+            f"Mình có thể hướng dẫn chi tiết các món quen thuộc như: {sample}..."
         )
 
     # 1. Exact/alias match on dish name
@@ -3184,8 +2997,7 @@ async def tool_cooking_instructor(dish: Any = "", ingredients: Any = "") -> str:
     avail = ", ".join(r["name"] for r in _VN_RECIPES[:7])
     return (
         f"Hiện chưa tìm thấy công thức chi tiết cho '{d_raw or i_raw}'. "
-        f"Bạn có thể chọn các món gia đình phổ biến như: {avail}, hoặc liệt kê nguyên liệu đang có để mình gợi ý món phù hợp!\n"
-        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+        f"Bạn có thể chọn các món gia đình phổ biến như: {avail}, hoặc liệt kê nguyên liệu đang có để mình gợi ý món phù hợp!"
     )
 
 
@@ -3282,7 +3094,6 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
             f"Ôn tập CÂU ĐIỂM LIỆT (Tổng {total_crit} câu chuẩn — Hạng {cls}: sai 1 câu điểm liệt sẽ trượt trực tiếp):",
         ]
         blocks.extend(_format_driving_question(it, include_answer=True) for it in picked)
-        blocks.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
         return "\n\n".join(blocks)
 
     if mode_key == "category":
@@ -3299,7 +3110,6 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
                 f"• Kho luyện tập hiện có cho hạng {cls}: {len(pool)} câu trọng tâm (gồm {crit_cnt} câu điểm liệt hợp lệ).\n"
                 "Các chuyên đề có thể chọn ôn:\n"
                 + "\n".join(cat_counts)
-                + "\n[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]"
             )
 
         if any(k in q_norm for k in ("diem liet", "liet")):
@@ -3329,7 +3139,6 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
             sections.extend(_format_driving_question(it, include_answer=True) for it in samples)
         if not sections:
             sections.append(f"Chưa tìm thấy chuyên đề '{q_raw}'. Hãy thử: 'sa hình', 'biển báo', 'tốc độ', 'nồng độ cồn', 'điểm liệt', 'kỹ thuật', 'cấu tạo'.")
-        sections.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
         return "\n\n".join(sections)
 
     if mode_key == "search":
@@ -3374,7 +3183,6 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
                 f"Không tìm thấy câu hỏi phù hợp cho '{q_raw}' trong kho hạng {cls}. "
                 "Thử tìm theo chủ đề như: 'nồng độ cồn', 'tốc độ', 'khoảng cách an toàn', 'sa hình', 'biển báo', 'cao tốc'."
             )
-        sections.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
         return "\n\n".join(sections)
 
     # Default mode: "quiz"
@@ -3400,7 +3208,159 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
     return (
         f"Trắc nghiệm Lý thuyết Lái xe Hạng {cls} ({exam['total']} câu / đạt {exam['pass_score']} / {exam['minutes']} phút):\n\n"
         + _format_driving_question(picked_q, include_answer=False)
-        + "\n[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 27. VN GAMES & QUIZ (NỐI TỪ TIẾNG VIỆT, ĐỐ VUI DÂN GIAN, ĐỐ TÍNH NHẨM)
+# ---------------------------------------------------------------------------
+_VN_WORD_CHAIN_DICT: tuple[str, ...] = (
+    "học sinh", "sinh viên", "viên bi", "bi ve", "ve sầu", "sầu riêng", "riêng tư", "tư duy",
+    "duy trì", "trì hoãn", "hoãn lại", "lại gần", "gần gũi", "gũi nhau", "nhau thai",
+    "mùa xuân", "xuân xanh", "xanh lá", "lá cờ", "cờ vua", "vua chúa", "chúa tể",
+    "bánh chưng", "chưng cất", "cất giữ", "giữ gìn", "gìn giữ", "bánh mì", "mì tôm", "tôm hùm",
+    "cà phê", "phê bình", "bình an", "an toàn", "toàn cầu", "cầu vồng", "vồng lên",
+    "hoa hồng", "hồng hào", "hào hứng", "hứng khởi", "khởi đầu", "đầu tiên", "tiên tiến", "tiến bộ", "bộ đội", "đội ngũ",
+    "hoa sen", "sen hồng", "hoa mai", "mai sau", "sau này", "này nọ", "hoa đào", "đào tạo", "tạo hình", "hình ảnh", "ảnh hưởng",
+    "mặt trời", "trời xanh", "xanh biếc", "biếc xanh", "mặt trăng", "trăng rằm", "rằm tháng",
+    "con mèo", "mèo mướp", "con chó", "chó mực", "con gà", "gà trống", "trống đồng", "đồng hồ", "hồ nước", "nước ngọt", "ngọt ngào",
+    "ngôi sao", "sao chổi", "chổi quét", "ngôi nhà", "nhà cửa", "cửa sổ", "sổ tay", "tay chân", "chân thành", "thành công", "công việc", "việc làm",
+    "làm việc", "bạn bè", "bè bạn", "bạn thân", "thân thiết", "thiết kế", "kế hoạch", "hoạch định", "định hướng", "hướng dẫn", "dẫn đường", "đường phố", "phố cổ", "cổ tích", "tích cực", "cực kỳ",
+    "gia đình", "đình làng", "làng quê", "quê hương", "hương thơm", "thơm ngon", "ngon miệng", "miệng cười", "cười tươi", "tươi sáng", "sáng tạo", "tạo ra",
+    "trường học", "học tập", "tập thể", "thể thao", "thao tác", "tác phẩm", "phẩm chất", "chất lượng", "lượng mưa", "mưa rào", "rào chắn",
+    "sách vở", "vở bài", "bài hát", "hát hay", "hay ho", "bài học", "học hỏi", "hỏi thăm", "thăm hỏi",
+    "xe đạp", "đạp xe", "xe máy", "máy bay", "bay lượn", "lượn lờ", "máy tính", "tính toán", "toán học",
+    "đồng ruộng", "ruộng bậc", "biển cả", "cả nhà", "núi non", "non sông", "sông ngòi", "sông hồng",
+    "tình yêu", "yêu thương", "thương mến", "mến khách", "khách sạn", "sạn đá", "đá bóng", "bóng bàn", "bàn học", "bàn ghế", "ghế đá",
+    "niềm vui", "vui vẻ", "vẻ đẹp", "đẹp trai", "trai trẻ", "trẻ em", "em bé", "bé bỏng", "bỏng ngô", "ngô khoai", "khoai lang", "lang thang", "thang máy",
+    "thời gian", "gian khó", "khó khăn", "khăn quàng", "quàng cổ", "cổ điển", "điển hình", "hình vuông", "vuông vức",
+    "điện thoại", "thoại kịch", "kịch bản", "bản đồ", "đồ chơi", "chơi đùa", "đùa giỡn", "đồ ăn", "ăn uống", "uống nước",
+    "cây xanh", "xanh tươi", "tươi cười", "cây cầu", "cầu thủ", "thủ đô", "đô thị", "thị trấn", "trấn an",
+    "chăm chỉ", "chỉ dẫn", "dẫn đầu", "đầu bếp", "bếp lửa", "lửa trại", "trại hè", "hè phố",
+    "thông minh", "minh bạch", "bạch mã", "mã số", "số học", "số phận", "phận sự", "sự thật", "thật thà",
+    "dũng cảm", "cảm ơn", "ơn nghĩa", "nghĩa tình", "tình bạn", "tình cảm", "cảm xúc", "xúc động", "động lực", "lực lượng",
+    "ước mơ", "mơ ước", "mơ mộng", "mộng đẹp", "đẹp đẽ", "kỷ niệm", "niệm phật", "niềm tin", "tin tức", "tức thì",
+    "hạnh phúc", "phúc lộc", "lộc non", "bình minh", "minh họa", "họa sĩ", "sĩ tử", "hoàng hôn", "hôn nhân", "nhân hậu", "hậu phương", "phương hướng",
+    "mùa hè", "mùa thu", "thu hoạch", "hoạch toán", "mùa đông", "đông đúc", "đúc kết", "kết quả", "quả cam", "cam kết", "kết bạn", "quả táo", "táo bạo",
+)
+
+_VN_RIDDLES: tuple[dict[str, str], ...] = (
+    {"q": "Con gì đập thì sống, không đập thì chết?", "hint": "Nó nằm ngay trong lồng ngực mỗi người.", "a": "Con tim (trái tim)"},
+    {"q": "Cái gì càng rửa càng bẩn?", "hint": "Mỗi ngày bạn đều dùng nó để rửa tay và rửa mặt.", "a": "Nước"},
+    {"q": "Cái gì đi nằm, đứng nằm, nằm lại đứng?", "hint": "Nó là một bộ phận ở dưới cùng cơ thể người.", "a": "Bàn chân"},
+    {"q": "Con gì mang được cả miếng gỗ lớn nhưng không mang nổi một viên sỏi nhỏ?", "hint": "Nó không phải động vật mà là một dòng nước chảy.", "a": "Con sông"},
+    {"q": "Cái gì có cổ mà không có miệng?", "hint": "Bạn mặc nó hàng ngày.", "a": "Cái áo"},
+    {"q": "Cái gì có mắt mà không nhìn thấy gì?", "hint": "Nó là một loại quả nhiệt đới rất thơm và ngọt.", "a": "Quả dứa (trái thơm) hoặc quả na"},
+    {"q": "Cái gì càng kéo càng ngắn?", "hint": "Người hút thuốc hay cầm trên tay.", "a": "Điếu thuốc lá"},
+    {"q": "Con gì có hai cánh nhưng không biết bay, có hai chân nhưng chỉ đứng yên một chỗ?", "hint": "Nó ở ngay lối ra vào nhà bạn.", "a": "Cánh cửa"},
+    {"q": "Thân em xưa ở bụi tre, mùa đông xếp lại mùa hè mở ra. Là cái gì?", "hint": "Dùng để tạo gió mát bằng tay.", "a": "Cái quạt giấy (quạt nan)"},
+    {"q": "Mình tròn lông mọc xung quanh, khi thì xanh biếc khi thành đỏ au. Quả gì?", "hint": "Quả đặc sản mùa hè, có nhiều râu mềm bên ngoài.", "a": "Quả chôm chôm"},
+    {"q": "Quả gì năm múi cắt ngang thành hình ngôi sao năm cánh?", "hint": "Gắn liền với truyện cổ tích Ăn khế trả vàng.", "a": "Quả khế"},
+    {"q": "Cái gì có răng mà không bao giờ cắn, ngày nào cũng giúp mình chải đầu?", "hint": "Dùng để làm mượt tóc.", "a": "Cái lược"},
+    {"q": "Không sơn mà đỏ, không gõ mà kêu, không khều mà rụng. Là ba thứ gì?", "hint": "Gồm mặt trời, sấm và lá cây hoặc mưa.", "a": "Mặt trời, tiếng sấm và giọt mưa (hoặc lá rụng)"},
+    {"q": "Cái gì của bạn nhưng người khác lại dùng nhiều hơn bạn?", "hint": "Ai gặp bạn cũng gọi nó.", "a": "Tên của bạn"},
+    {"q": "Bốn chân nhưng chẳng biết đi, quanh năm đứng đó giữ gìn thức ăn. Là cái gì?", "hint": "Đặt ở giữa phòng ăn.", "a": "Cái bàn"},
+    {"q": "Có đầu mà chẳng có đuôi, có một khúc giữa nuôi người trần gian. Là cây gì?", "hint": "Cây này ép ra nước rất ngọt.", "a": "Cây mía"},
+    {"q": "Cái gì càng cho đi nhiều thì lại càng lớn lên?", "hint": "Khi đào đất, bạn càng xúc đất ra thì nó càng to.", "a": "Cái hố"},
+    {"q": "Con gì nhảy nhót trên cành, rất thích ăn chuối lại hay bắt chước người?", "hint": "Động vật thông minh sống trong rừng.", "a": "Con khỉ"},
+    {"q": "Vừa bằng hạt đỗ, ăn giỗ cả làng. Là con gì?", "hint": "Con vật bay vo ve quanh mâm cơm.", "a": "Con ruồi"},
+    {"q": "Con gì không chân mà leo núi rất giỏi?", "hint": "Nó trườn trên mặt đất.", "a": "Con rắn"},
+    {"q": "Cái gì luôn đi tới phía trước mà không bao giờ quay trở lại?", "hint": "Đồng hồ dùng để đo nó.", "a": "Thời gian"},
+    {"q": "Cây gì không lá không hoa, sáng ra mở mắt tối về ngủ say?", "hint": "Bật công tắc là sáng cả đường phố.", "a": "Cột đèn đường (cây đèn)"},
+    {"q": "Một đàn cò trắng phau phau, ăn no tắm mát rủ nhau đi nằm. Là cái gì?", "hint": "Rửa xong xếp lên giá trong bếp.", "a": "Chồng bát đĩa"},
+    {"q": "Da cóc mà bọc bột lọc, bột lọc mà bọc hòn than. Là quả gì?", "hint": "Quả ngọt mùa hè, vỏ nâu sần, cùi trắng trong, hạt đen.", "a": "Quả nhãn (hoặc quả vải)"},
+    {"q": "Tháng nào trong năm có 28 ngày?", "hint": "Đừng chỉ nghĩ đến tháng Hai nhé!", "a": "Tất cả 12 tháng trong năm đều có ít nhất 28 ngày"},
+    {"q": "Cái gì bạn có thể nắm trong tay phải nhưng không bao giờ nắm được bằng tay trái?", "hint": "Nó là một bộ phận ngay trên tay trái của bạn.", "a": "Khuỷu tay trái (hoặc bàn tay trái)"},
+    {"q": "Cái gì biết nói mọi thứ tiếng trên thế giới mà không cần học?", "hint": "Bạn hét vào hang động sẽ nghe thấy nó.", "a": "Tiếng vang"},
+    {"q": "Con gì đầu dê mình ốc?", "hint": "Chơi chữ đọc ngược lại tên con vật sống ở sông nước.", "a": "Con dốc (đầu 'dê', mình 'ốc')"},
+)
+
+
+async def tool_vn_games_quiz(mode: Any = "riddle", user_input: Any = "", difficulty: Any = "medium") -> str:
+    m_raw = _norm_vi(str(mode) if mode is not None else "riddle")
+    u_raw = (str(user_input) if user_input is not None else "").strip()
+    d_raw = _norm_vi(str(difficulty) if difficulty is not None else "medium")
+
+    if any(k in m_raw for k in ("noi tu", "word", "chain", "tu vung")):
+        mode_key = "word_chain"
+    elif any(k in m_raw for k in ("toan", "math", "nham", "tinh")):
+        mode_key = "math"
+    else:
+        mode_key = "riddle"
+
+    if mode_key == "word_chain":
+        if not u_raw:
+            starter = random.choice(_VN_WORD_CHAIN_DICT)
+            last_syl = starter.split()[-1]
+            return (
+                f"Bắt đầu chơi Nối Từ Tiếng Việt nhé! Từ mở màn của mình là: '{starter}'. "
+                f"Tới lượt bạn nối một từ 2 tiếng bắt đầu bằng tiếng '{last_syl}'!"
+            )
+        cleaned = re.sub(r"[^\w\sÀ-ỹà-ỹ]", " ", u_raw).strip()
+        words = [w for w in cleaned.split() if w]
+        if len(words) < 2:
+            return f"Từ '{u_raw}' mới có 1 tiếng thôi. Bạn hãy nói một từ ghép 2 tiếng nhé!"
+        last_syl_exact = words[-1].lower()
+        last_syl_norm = _norm_vi(last_syl_exact)
+        user_phrase_norm = _norm_vi(" ".join(words[-2:]))
+
+        exact_hits = [
+            w for w in _VN_WORD_CHAIN_DICT
+            if w.split()[0].lower() == last_syl_exact and _norm_vi(w) != user_phrase_norm
+        ]
+        if not exact_hits:
+            exact_hits = [
+                w for w in _VN_WORD_CHAIN_DICT
+                if _norm_vi(w.split()[0]) == last_syl_norm and _norm_vi(w) != user_phrase_norm
+            ]
+        if exact_hits:
+            reply_word = random.choice(exact_hits)
+            next_syl = reply_word.split()[-1]
+            return (
+                f"Hay lắm! Bạn nói '{' '.join(words[-2:])}', mình nối tiếp bằng từ: '{reply_word}'. "
+                f"Mời bạn nối tiếp từ bắt đầu bằng tiếng '{next_syl}'!"
+            )
+        new_starter = random.choice(_VN_WORD_CHAIN_DICT)
+        return (
+            f"Oa, từ '{' '.join(words[-2:])}' khó quá, mình chịu thua ván này rồi! Bạn thắng nhé! "
+            f"Chơi ván mới không? Từ tiếp theo là '{new_starter}'."
+        )
+
+    if mode_key == "math":
+        if any(k in d_raw for k in ("de", "easy", "nho", "be", "mam non")):
+            a = random.randint(2, 15)
+            b = random.randint(1, 10)
+            op = random.choice(("+", "-"))
+            if op == "-" and b > a:
+                a, b = b, a
+            ans = a + b if op == "+" else a - b
+            op_vi = "cộng" if op == "+" else "trừ"
+            return f"Đố tính nhẩm dễ: {a} {op_vi} {b} bằng mấy? [Đáp án chuẩn cho AI: {ans}]"
+        if any(k in d_raw for k in ("kho", "hard", "nang cao", "thu thach")):
+            a = random.randint(4, 12)
+            b = random.randint(3, 9)
+            c = random.randint(5, 25)
+            op2 = random.choice(("+", "-"))
+            ans = a * b + c if op2 == "+" else a * b - c
+            op2_vi = "cộng" if op2 == "+" else "trừ"
+            return f"Đố tính nhẩm khó: {a} nhân {b}, sau đó {op2_vi} {c} bằng mấy? [Đáp án chuẩn cho AI: {ans}]"
+        # medium
+        kind = random.choice(("mul", "add", "sub"))
+        if kind == "mul":
+            a, b = random.randint(3, 9), random.randint(3, 9)
+            return f"Đố tính nhẩm: {a} nhân {b} bằng mấy? [Đáp án chuẩn cho AI: {a * b}]"
+        a, b = random.randint(15, 65), random.randint(12, 45)
+        if kind == "sub":
+            if b > a:
+                a, b = b, a
+            return f"Đố tính nhẩm: {a} trừ {b} bằng mấy? [Đáp án chuẩn cho AI: {a - b}]"
+        return f"Đố tính nhẩm: {a} cộng {b} bằng mấy? [Đáp án chuẩn cho AI: {a + b}]"
+
+    # Default: riddle
+    item = random.choice(_VN_RIDDLES)
+    return (
+        f"Câu đố vui: {item['q']}\n"
+        f"[Gợi ý nếu người dùng bí: {item['hint']} | Đáp án chuẩn cho AI: {item['a']}]"
     )
 
 
@@ -3566,7 +3526,7 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
         },
         {
             "name": "weather",
-            "description": "Xem thời tiết hiện tại và dự báo 3 ngày (nhiệt độ, độ ẩm, khả năng mưa) tại 63 tỉnh thành Việt Nam hoặc thế giới. Khi nhận kết quả, hãy gọi thêm self.screen.set_face theo biểu cảm thời tiết gợi ý để màn hình OLED của robot hiện mặt nắng/mưa/mây tương ứng.",
+            "description": "Xem thời tiết hiện tại và dự báo 3 ngày (nhiệt độ, độ ẩm, khả năng mưa) tại 63 tỉnh thành Việt Nam hoặc thế giới.",
             "inputSchema": {
                 "type": "object",
                 "properties": {"location": {"type": "string", "description": "Tên tỉnh/thành phố (ví dụ: 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Lạt')."}},
@@ -3579,18 +3539,6 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 "type": "object",
                 "properties": {"poem_name": {"type": "string", "description": "Tên bài thơ cần đọc."}},
                 "required": ["poem_name"],
-            },
-        },
-        {
-            "name": "traffic_fine_lookup",
-            "description": "Tra cứu phạt nguội ô tô, xe máy theo biển số Việt Nam (chuẩn hóa biển số, nhận diện tỉnh/thành, tra nguồn công khai và hướng dẫn kiểm tra chính thức tại csgt.bocongan.gov.vn / VNeTraffic nếu cổng yêu cầu CAPTCHA).",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "plate": {"type": "string", "description": "Biển số xe cần tra cứu (ví dụ: '30A-123.45', '30A12345', '59X1-234.56', '29MĐ1-12345')."},
-                    "vehicle_type": {"type": "string", "description": "Loại phương tiện: 'car' (ô tô, mặc định) hoặc 'motorbike' (xe máy / xe máy điện)."},
-                },
-                "required": ["plate"],
             },
         },
         {
@@ -3649,6 +3597,18 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "vn_games_quiz",
+            "description": "Chơi trò chơi tương tác bằng giọng nói: Nối từ tiếng Việt (word_chain), Đố vui dân gian / đố mẹo (riddle), và Đố nhanh tính nhẩm theo độ khó (math) cho bé và gia đình.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "description": "Chế độ chơi: 'riddle' (đố vui dân gian/đố mẹo, mặc định), 'word_chain' (nối từ tiếng Việt), hoặc 'math' (đố nhanh tính nhẩm)."},
+                    "user_input": {"type": "string", "description": "Từ người dùng vừa nói (khi chơi nối từ) hoặc để trống để bắt đầu câu hỏi/ván mới."},
+                    "difficulty": {"type": "string", "description": "Độ khó cho tính nhẩm: 'easy' (dễ, cho bé), 'medium' (trung bình, mặc định), hoặc 'hard' (khó)."},
+                },
+            },
+        },
     ]
 
 
@@ -3701,8 +3661,6 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -
         return await tool_weather(args.get("location", "Hà Nội"))
     if name == "read_vietnamese_poem":
         return await tool_read_vietnamese_poem(args.get("poem_name", ""))
-    if name in ("traffic_fine_lookup", "check_traffic_fine", "phat_nguoi"):
-        return await tool_traffic_fine_lookup(args.get("plate", ""), args.get("vehicle_type", "car"))
     if name in ("google_wiki_search", "web_search", "google_search", "wiki_search"):
         return await tool_google_wiki_search(args.get("query", ""))
     if name in ("english_speaking_practice", "english_tutor"):
@@ -3720,5 +3678,11 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -
             args.get("mode", "quiz"),
             args.get("query", ""),
             args.get("license_class", "B2"),
+        )
+    if name in ("vn_games_quiz", "games_quiz", "noi_tu", "do_vui", "toan_nham"):
+        return await tool_vn_games_quiz(
+            args.get("mode", "riddle"),
+            args.get("user_input", ""),
+            args.get("difficulty", "medium"),
         )
     raise ValueError(f"Unknown tool: {name}")

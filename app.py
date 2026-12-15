@@ -1,7 +1,7 @@
 """
 XiaoZhi Vietnam Private Admin MCP Hub (27 Real-Time Tools - Owner Only + Self-Service Pending Queue)
 - Bảo mật riêng tư tuyệt đối: Toàn bộ trang quản trị & API kích hoạt được khóa bằng mật khẩu Admin (chỉ chủ shop mới đăng nhập và duyệt/kích hoạt MCP Endpoint cho khách mua robot).
-- Kho 27 công cụ MCP thực tế (Thời tiết, AQI, Vàng, Xăng, Tỷ giá, Quy đổi tiền, Lãi suất NH, Crypto, Fear & Greed, Chứng khoán VN/TG, Hàng hóa, Tài chính, Thời sự, Thể thao, Xổ số, Âm lịch, Biển số xe, Phạt nguội, Mã vùng, Tra số ĐT, Bách khoa, Google/Wiki Search, Thơ Việt Nam, Luyện nói Tiếng Anh, Kể chuyện cho bé, Dạy nấu ăn, 600 câu Lý thuyết Lái xe).
+- Kho 27 công cụ MCP thực tế (Thời tiết, AQI, Vàng, Xăng, Tỷ giá, Quy đổi tiền, Lãi suất NH, Crypto, Fear & Greed, Chứng khoán VN/TG, Hàng hóa, Tài chính, Thời sự, Thể thao, Xổ số, Âm lịch, Biển số xe, Mã vùng, Tra số ĐT, Bách khoa, Google/Wiki Search, Thơ Việt Nam, Luyện nói Tiếng Anh, Kể chuyện cho bé, Dạy nấu ăn, 600 câu Lý thuyết Lái xe, Đố vui & Nối từ Tiếng Việt).
 - Tách biệt hoàn toàn khỏi Web điều khiển QR nội bộ của Robot; đã gỡ bỏ hoàn toàn phần Shop trên Hub.
 """
 
