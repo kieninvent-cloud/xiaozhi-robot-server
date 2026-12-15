@@ -1,31 +1,40 @@
 """
-Kho 21 Công Cụ MCP Thực Tế Cho Robot AI XiaoZhi Tại Việt Nam:
- 1. air_quality_aqi       : Chỉ số chất lượng không khí AQI, bụi mịn PM2.5, PM10, UV
- 2. bank_interest_rates   : Lãi suất gửi tiết kiệm các ngân hàng Việt Nam mới nhất
- 3. commodity_prices      : Giá hàng hóa & nông sản (Cà phê, Vàng thế giới, Bạc, Dầu thô)
- 4. crypto_fear_greed     : Chỉ số Tham lam & Sợ hãi thị trường Crypto hôm nay
- 5. crypto_price          : Giá tiền điện tử thời gian thực (BTC, ETH, BNB, SOL, XRP, DOGE, TON...)
- 6. currency_converter    : Quy đổi tiền tệ hai chiều chính xác (VNĐ <-> USD, JPY, KRW, EUR, CNY...)
- 7. financial_news        : Tin tức tài chính, chứng khoán, ngân hàng, bất động sản
- 8. forex_rate            : Tỷ giá ngoại tệ ngân hàng Vietcombank
- 9. gas_price             : Giá xăng dầu bán lẻ Petrolimex (Vùng 1 & Vùng 2)
-10. global_indices        : Chỉ số chứng khoán Việt Nam (VN-Index, VN30, HNX) & Thế giới (S&P 500, Dow Jones, Nasdaq, Nikkei)
-11. gold_price            : Giá vàng SJC, vàng nhẫn 9999, DOJI, PNJ, Bảo Tín Minh Châu, Phú Quý, Mi Hồng
-12. license_plate         : Tra cứu biển số xe 63 tỉnh thành Việt Nam (2 chiều: số <-> tỉnh)
-13. lottery_result        : Kết quả Xổ số Kiến thiết 3 miền (XSMB, XSMT, XSMN)
-14. lunar_calendar        : Lịch Âm Việt Nam, Can Chi, Giờ Hoàng Đạo & đếm ngược Tết Nguyên Đán
-15. news_headlines        : Điểm tin thời sự nóng VnExpress theo 14 chuyên mục
-16. phone_area_code       : Mã vùng điện thoại cố định 63 tỉnh thành & mã điện thoại quốc tế
-17. phone_lookup          : Tra cứu đầu số nhà mạng di động Việt Nam & tổng đài khẩn cấp
-18. realtime_info         : Tra cứu bách khoa Wikipedia Tiếng Việt & tin tức Google News thời gian thực
-19. sports_score          : Tin tức, kết quả & tỉ số bóng đá / thể thao mới nhất
-20. weather               : Thời tiết hiện tại & dự báo 3 ngày + tự động gợi ý mặt biểu cảm thời tiết OLED
-21. read_vietnamese_poem  : Đọc nguyên văn thơ Việt Nam chính xác (Thi Viện & Wikisource)
+Kho 27 Công Cụ MCP Thực Tế Cho Robot AI XiaoZhi Tại Việt Nam:
+ 1. air_quality_aqi          : Chỉ số chất lượng không khí AQI, bụi mịn PM2.5, PM10, UV
+ 2. bank_interest_rates      : Lãi suất gửi tiết kiệm các ngân hàng Việt Nam mới nhất
+ 3. commodity_prices         : Giá hàng hóa & nông sản (Cà phê, Vàng thế giới, Bạc, Dầu thô)
+ 4. crypto_fear_greed        : Chỉ số Tham lam & Sợ hãi thị trường Crypto hôm nay
+ 5. crypto_price             : Giá tiền điện tử thời gian thực (BTC, ETH, BNB, SOL, XRP, DOGE, TON...)
+ 6. currency_converter       : Quy đổi tiền tệ hai chiều chính xác (VNĐ <-> USD, JPY, KRW, EUR, CNY...)
+ 7. financial_news           : Tin tức tài chính, chứng khoán, ngân hàng, bất động sản
+ 8. forex_rate               : Tỷ giá ngoại tệ ngân hàng Vietcombank
+ 9. gas_price                : Giá xăng dầu bán lẻ Petrolimex (Vùng 1 & Vùng 2)
+10. global_indices           : Chỉ số chứng khoán Việt Nam (VN-Index, VN30, HNX) & Thế giới
+11. gold_price               : Giá vàng SJC, vàng nhẫn 9999, DOJI, PNJ, Bảo Tín Minh Châu, Phú Quý, Mi Hồng
+12. license_plate            : Tra cứu biển số xe 63 tỉnh thành Việt Nam (2 chiều: số <-> tỉnh)
+13. lottery_result           : Kết quả Xổ số Kiến thiết 3 miền (XSMB, XSMT, XSMN)
+14. lunar_calendar           : Lịch Âm Việt Nam, Can Chi, Giờ Hoàng Đạo & đếm ngược Tết Nguyên Đán
+15. news_headlines           : Điểm tin thời sự nóng VnExpress theo 14 chuyên mục
+16. phone_area_code          : Mã vùng điện thoại cố định 63 tỉnh thành & mã điện thoại quốc tế
+17. phone_lookup             : Tra cứu đầu số nhà mạng di động Việt Nam & tổng đài khẩn cấp
+18. realtime_info            : Tra cứu bách khoa Wikipedia Tiếng Việt & tin tức Google News thời gian thực
+19. sports_score             : Tin tức, kết quả & tỉ số bóng đá / thể thao mới nhất
+20. weather                  : Thời tiết hiện tại & dự báo 3 ngày + tự động gợi ý mặt biểu cảm thời tiết OLED
+21. read_vietnamese_poem     : Đọc nguyên văn thơ Việt Nam chính xác (Thi Viện & Wikisource)
+22. traffic_fine_lookup      : Tra cứu phạt nguội ô tô / xe máy (kèm kiểm tra biển số & hướng dẫn CSGT/VNeTraffic)
+23. google_wiki_search       : Tìm kiếm đa nguồn Wikipedia VI/EN + DuckDuckGo + Tin tức RSS
+24. english_speaking_practice: Gia sư luyện nói tiếng Anh giao tiếp, IPA & sửa lỗi cho người Việt
+25. kids_storytelling        : Kể chuyện cổ tích / ngụ ngôn cho bé theo độ tuổi + gợi ý mặt OLED
+26. cooking_instructor       : Hướng dẫn nấu ăn món Việt & gợi ý món theo nguyên liệu sẵn có
+27. driving_theory_600       : Ôn thi 600 câu lý thuyết lái xe Việt Nam (đủ 60 câu điểm liệt, sa hình, biển báo)
 """
 
+import asyncio
+import random
 import re
 import time
 import unicodedata
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from typing import Any
@@ -33,6 +42,14 @@ from typing import Any
 import httpx
 from bs4 import BeautifulSoup
 
+from driving_600_data import (
+    CATEGORIES as DRIVING_CATEGORIES,
+    EXAM_STRUCTURES as DRIVING_EXAM_STRUCTURES,
+    QUESTIONS as DRIVING_QUESTIONS,
+    QUICK_RULES as DRIVING_QUICK_RULES,
+    get_questions_for_class as driving_questions_for_class,
+    normalize_license_class as normalize_driving_class,
+)
 from lunar_vn import VN_TZ, format_lunar_info
 
 BROWSER_HEADERS = {
@@ -57,17 +74,19 @@ def _set_cached(key: str, val: str) -> str:
     return val
 
 
-def _norm_vi(text: str) -> str:
+def _norm_vi(text: Any) -> str:
     """Lowercase, strip Vietnamese accents, normalize đ/Đ/ð/Ð -> d, collapse spaces."""
-    s = (text or "").replace("đ", "d").replace("Đ", "d").replace("ð", "d").replace("Ð", "d")
+    raw = str(text) if text is not None else ""
+    s = raw.replace("đ", "d").replace("Đ", "d").replace("ð", "d").replace("Ð", "d")
     s = unicodedata.normalize("NFKD", s)
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
     s = re.sub(r"[^\w\s]", " ", s.lower())
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _clean_display_vi(text: str) -> str:
-    return (text or "").replace("\u00d0", "\u0110").replace("\u00f0", "\u0111")
+def _clean_display_vi(text: Any) -> str:
+    raw = str(text) if text is not None else ""
+    return raw.replace("\u00d0", "\u0110").replace("\u00f0", "\u0111")
 
 
 WMO_VI = {
@@ -1388,7 +1407,2005 @@ async def tool_read_vietnamese_poem(poem_name: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# MCP SCHEMA & DISPATCHER (21 TOOLS)
+# 22. TRAFFIC FINE LOOKUP (PHẠT NGUỘI)
+# ---------------------------------------------------------------------------
+def _province_from_plate_code(code: str) -> str | None:
+    if code == "80":
+        return "Cục CSGT / Cơ quan Trung ương, Ngoại giao"
+    for prov, codes, _ in VN_PROVINCE_DATA:
+        if code in codes:
+            return prov
+    return None
+
+
+def _parse_and_validate_plate(plate: Any) -> tuple[bool, str, str, str, str, str]:
+    """
+    Validate & normalize Vietnamese license plate.
+    Returns (ok, compact, raw_display, prov_code, series, error_msg).
+    """
+    raw_plate = str(plate) if plate is not None else ""
+    raw_up = re.sub(r"\s+", " ", raw_plate.strip()).upper()
+    if not raw_up:
+        return (
+            False,
+            "",
+            "",
+            "",
+            "",
+            "Vui lòng cung cấp biển số xe cần tra cứu phạt nguội (ví dụ: '30A-123.45', '30A12345', '59X1-234.56' hoặc '29MĐ1-12345').",
+        )
+
+    norm_plate = raw_up.replace("Đ", "D").replace("Ð", "D")
+    # Remove optional province text if user passed only plate; validate hyphenated form strictly first
+    if "-" in norm_plate:
+        parts = norm_plate.split("-", 1)
+        left = re.sub(r"[.\s_]+", "", parts[0])
+        right = re.sub(r"[.\s_]+", "", parts[1])
+        if not re.fullmatch(r"\d{2}[A-Z]{1,2}\d?", left) or not re.fullmatch(r"\d{4,5}", right):
+            return (
+                False,
+                "",
+                raw_up,
+                "",
+                "",
+                f"Biển số '{raw_up}' chưa đúng định dạng Việt Nam. Ví dụ hợp lệ: 30A-123.45 (ô tô 5 số), 51F-1234 (4 số), 59X1-234.56 hoặc 29MĐ1-12345 (xe máy).",
+            )
+        compact = left + right
+    else:
+        compact = re.sub(r"[-.\s_]+", "", norm_plate)
+
+    m = re.fullmatch(r"(\d{2})([A-Z]{1,2}\d?)(\d{4,5})", compact)
+    if not m:
+        return (
+            False,
+            "",
+            raw_up,
+            "",
+            "",
+            f"Biển số '{raw_up}' chưa đúng định dạng Việt Nam. Vui lòng nhập theo mẫu: 30A-123.45, 30A12345, 59X1-234.56 hoặc 29MĐ1-12345.",
+        )
+
+    return True, compact, raw_up, m.group(1), m.group(2), ""
+
+
+async def tool_traffic_fine_lookup(plate: Any, vehicle_type: Any = "car") -> str:
+    ok, compact, raw_up, prov_code, series, err_msg = _parse_and_validate_plate(plate)
+    if not ok:
+        return err_msg
+
+    province = _province_from_plate_code(prov_code)
+    province_label = province if province else f"Mã đầu biển {prov_code} (biển đặc thù hoặc ngoài danh mục 63 tỉnh/thành)"
+
+    vt_raw = (str(vehicle_type) if vehicle_type is not None else "car").strip() or "car"
+    vt_norm = _norm_vi(vt_raw)
+    if (
+        vt_norm in ("2", "3")
+        or any(k in vt_norm for k in ("xe may", "moto", "motorbike", "xe dien", "xe dap dien", "may dien", "2 banh", "3 banh"))
+    ):
+        vt_key, vt_label, vt_code = "motorbike", "Xe máy / Xe máy điện", 2
+    else:
+        vt_key, vt_label, vt_code = "car", "Ô tô", 1
+
+    plate_hint = ""
+    if vt_key == "car" and len(series) >= 2 and series[-1].isdigit():
+        plate_hint = " (Lưu ý: sê-ri có chữ số như xe máy/xe máy điện; nếu tra xe máy hãy chọn loại xe 'motorbike')"
+
+    cache_key = f"fine:{compact}:{vt_key}"
+    cached = _get_cached(cache_key, ttl_sec=300)
+    if cached:
+        return cached
+
+    api_reason = ""
+    csgt_status = ""
+
+    async with httpx.AsyncClient(timeout=6.0, follow_redirects=True, headers=BROWSER_HEADERS) as client:
+        # Attempt 1: Public lookup API (only accept verified HTTP 200 JSON)
+        try:
+            r = await client.post(
+                "https://api.checkphatnguoi.vn/phatnguoi",
+                json={"bienso": compact, "loaixe": vt_code},
+                headers={"Origin": "https://checkphatnguoi.vn", "Referer": "https://checkphatnguoi.vn/"},
+                timeout=5.0,
+            )
+            if r.status_code == 200:
+                try:
+                    data = r.json()
+                except Exception:
+                    data = None
+                if isinstance(data, dict):
+                    status_val = data.get("status")
+                    records = data.get("data")
+                    if status_val == 1 and isinstance(records, list) and len(records) > 0:
+                        dict_records = [rec for rec in records if isinstance(rec, dict)]
+                        if dict_records:
+                            lines = [
+                                f"Kết quả tra cứu phạt nguội biển số {compact} ({province_label} — {vt_label}):",
+                                f"Phát hiện {len(dict_records)} lỗi vi phạm được ghi nhận:",
+                            ]
+                            for idx, rec in enumerate(dict_records[:6], 1):
+                                t_vi = rec.get("Thời gian vi phạm") or rec.get("thoi_gian") or "Chưa rõ thời gian"
+                                loc = rec.get("Địa điểm vi phạm") or rec.get("dia_diem") or "Chưa rõ địa điểm"
+                                act = rec.get("Hành vi vi phạm") or rec.get("hanh_vi") or "Vi phạm giao thông"
+                                st = rec.get("Trạng thái") or rec.get("trang_thai") or "Đang xử lý"
+                                unit = rec.get("Đơn vị phát hiện vi phạm") or rec.get("don_vi") or ""
+                                line = f"• Lỗi {idx}: {act} | Thời gian: {t_vi} | Tại: {loc} | Trạng thái: {st}"
+                                if unit:
+                                    line += f" | Đơn vị: {unit}"
+                                lines.append(line)
+                            lines.append(
+                                "Khuyến nghị: Kiểm tra đối chiếu lại tại cổng chính thức Cục CSGT (https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi) hoặc ứng dụng VNeTraffic."
+                            )
+                            return _set_cached(cache_key, "\n".join(lines))
+                    msg_low = str(data.get("msg") or "").strip().lower()
+                    has_err_msg = any(
+                        k in msg_low
+                        for k in ("captcha", "lỗi", "loi", "error", "xác minh", "xac minh", "từ chối", "tu choi", "blocked", "thất bại", "that bai", "invalid")
+                    )
+                    if status_val == 2 and not has_err_msg and ("không tìm thấy" in msg_low or (records == [] and not msg_low)):
+                        res_clean = (
+                            f"Tra cứu phạt nguội biển số {compact} ({province_label} — {vt_label}): "
+                            "Hệ thống công khai hiện chưa ghi nhận lỗi phạt nguội nào cho biển số này.\n"
+                            "Lưu ý: Để chắc chắn trước khi đăng kiểm, bạn nên kiểm tra thêm trên cổng chính thức "
+                            "https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi (csgt.vn) hoặc ứng dụng VNeTraffic."
+                        )
+                        return _set_cached(cache_key, res_clean)
+                    api_reason = "Nguồn tra cứu công khai trả về dữ liệu chưa đầy đủ hoặc yêu cầu xác minh."
+                else:
+                    api_reason = "Nguồn tra cứu công khai trả về định dạng không phải JSON (có thể đang bật xác minh chống bot)."
+            else:
+                api_reason = f"API tra cứu công khai từ chối truy cập tự động (HTTP {r.status_code})."
+        except httpx.TimeoutException:
+            api_reason = "API tra cứu công khai phản hồi quá thời gian chờ."
+        except Exception as e:
+            api_reason = f"Không kết nối được API công khai ({str(e)[:60]})."
+
+        # Attempt 2: Official CSGT portal reachability / CAPTCHA status probe
+        try:
+            rc = await client.get("https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi", timeout=5.0)
+            body_low = rc.text.lower()
+            if rc.status_code == 200 and ("g-recaptcha" in body_low or "captcha" in body_low or "vneid" in body_low):
+                csgt_status = "Cổng chính thức Cục CSGT (csgt.bocongan.gov.vn) đang hoạt động bình thường nhưng yêu cầu người dùng nhập mã xác thực CAPTCHA / đăng nhập VNeID trực tiếp."
+            elif rc.status_code == 200:
+                csgt_status = "Cổng chính thức Cục CSGT (csgt.bocongan.gov.vn) đang hoạt động và yêu cầu xác thực trực tiếp trên trình duyệt."
+            else:
+                csgt_status = f"Cổng CSGT (csgt.bocongan.gov.vn) hiện phản hồi HTTP {rc.status_code}."
+        except Exception:
+            csgt_status = "Không thể kết nối trực tiếp tới cổng CSGT (csgt.bocongan.gov.vn) lúc này."
+
+    # Never cache error/CAPTCHA fallback and never fabricate clean/violation result
+    return (
+        f"Thông tin biển số đã nhận diện: {compact} (nhập: {raw_up}) | Tỉnh/Đơn vị: {province_label} | Loại xe: {vt_label}{plate_hint}.\n"
+        f"Hiện chưa thể trả về dữ liệu vi phạm tự động vì: {api_reason} {csgt_status}\n"
+        "Cách tự kiểm tra phạt nguội chính xác 100% và miễn phí:\n"
+        f"• Bước 1: Mở trình duyệt vào cổng chính thức Cục CSGT tại https://csgt.bocongan.gov.vn/tra-cuu-phat-nguoi (hoặc csgt.vn), nhập biển số {compact}, chọn loại phương tiện và nhập mã xác nhận CAPTCHA.\n"
+        "• Bước 2: Hoặc mở ứng dụng VNeTraffic của Bộ Công An trên điện thoại để tra cứu và nhận thông báo phạt nguội chính thức."
+    )
+
+
+# ---------------------------------------------------------------------------
+# 23. GOOGLE / WIKIPEDIA MULTI-SOURCE SEARCH
+# ---------------------------------------------------------------------------
+async def _fetch_wiki_summary(client: httpx.AsyncClient, lang: str, q: str) -> str | None:
+    try:
+        rw = await client.get(
+            f"https://{lang}.wikipedia.org/w/api.php",
+            params={"action": "query", "list": "search", "srsearch": q, "format": "json", "srlimit": 3},
+            headers=WIKI_HEADERS,
+            timeout=5.0,
+        )
+        if rw.status_code != 200:
+            return None
+        hits = ((rw.json() or {}).get("query") or {}).get("search") or []
+        if not hits:
+            return None
+
+        best_non_disambig: str | None = None
+        fallback_snippet_text: str | None = None
+        for hit in hits[:2]:
+            title = (hit.get("title") or "").strip()
+            if not title:
+                continue
+            enc_title = urllib.parse.quote(title.replace(" ", "_"), safe="")
+            rs = await client.get(
+                f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{enc_title}",
+                headers=WIKI_HEADERS,
+                timeout=5.0,
+            )
+            if rs.status_code == 200:
+                j = rs.json() or {}
+                extract = re.sub(r"\s+", " ", (j.get("extract") or "")).strip()
+                if extract:
+                    if len(extract) > 450:
+                        extract = extract[:447].rstrip() + "..."
+                    formatted = f"[Wikipedia {lang.upper()} - {title}]: {extract}"
+                    if j.get("type") != "disambiguation":
+                        return formatted
+                    if best_non_disambig is None:
+                        best_non_disambig = formatted
+            if fallback_snippet_text is None:
+                snip = BeautifulSoup(hit.get("snippet", ""), "html.parser").get_text(" ", strip=True)
+                if snip:
+                    fallback_snippet_text = f"[Wikipedia {lang.upper()} - {title}]: {snip}"
+
+        return best_non_disambig or fallback_snippet_text
+    except Exception:
+        return None
+
+
+async def _fetch_ddg_ia(client: httpx.AsyncClient, q: str) -> str | None:
+    try:
+        r = await client.get(
+            "https://api.duckduckgo.com/",
+            params={"q": q, "format": "json", "no_html": "1", "skip_disambig": "1"},
+            headers=BROWSER_HEADERS,
+            timeout=4.5,
+        )
+        if r.status_code != 200:
+            return None
+        d = r.json() or {}
+        ans = (d.get("Answer") or "").strip()
+        abs_txt = (d.get("AbstractText") or "").strip()
+        heading = (d.get("Heading") or "").strip()
+        if abs_txt:
+            if len(abs_txt) > 400:
+                abs_txt = abs_txt[:397].rstrip() + "..."
+            label = f"DuckDuckGo - {heading}" if heading else "DuckDuckGo"
+            return f"[{label}]: {abs_txt}"
+        if ans:
+            return f"[DuckDuckGo]: {ans}"
+        rel_items = []
+        for item in (d.get("RelatedTopics") or [])[:4]:
+            if isinstance(item, dict) and item.get("Text"):
+                rel_items.append(item["Text"].strip())
+                if len(rel_items) >= 2:
+                    break
+        if rel_items:
+            return "[DuckDuckGo liên quan]: " + " | ".join(rel_items)
+        return None
+    except Exception:
+        return None
+
+
+async def _fetch_ddg_html(client: httpx.AsyncClient, q: str) -> str | None:
+    try:
+        r = await client.get(
+            "https://html.duckduckgo.com/html/",
+            params={"q": q},
+            headers=BROWSER_HEADERS,
+            timeout=5.0,
+        )
+        if r.status_code != 200:
+            return None
+        html_low = r.text.lower()
+        if any(m in html_low for m in ("anomaly-modal", "bots use duckduckgo", "challenge-form", "cf-challenge")):
+            return None
+        soup = BeautifulSoup(r.text, "html.parser")
+        rows = []
+        for res in soup.select(".result")[:3]:
+            a_el = res.select_one(".result__a")
+            snip_el = res.select_one(".result__snippet")
+            title = a_el.get_text(" ", strip=True) if a_el else ""
+            snip = snip_el.get_text(" ", strip=True) if snip_el else ""
+            if title and snip:
+                rows.append(f"• {title}: {snip[:180]}")
+            elif title:
+                rows.append(f"• {title}")
+        if rows:
+            return "[Kết quả tìm kiếm Web]:\n" + "\n".join(rows)
+        return None
+    except Exception:
+        return None
+
+
+async def _fetch_news_rss(client: httpx.AsyncClient, q: str) -> str | None:
+    # Try Google News RSS first, automatically fall back to Bing News RSS
+    try:
+        rg = await client.get(
+            "https://news.google.com/rss/search",
+            params={"q": q, "hl": "vi", "gl": "VN", "ceid": "VN:vi"},
+            headers=BROWSER_HEADERS,
+            timeout=5.0,
+        )
+        if rg.status_code == 200 and "<item>" in rg.text:
+            root = ET.fromstring(rg.text)
+            titles = [it.findtext("title").strip() for it in root.findall(".//item")[:4] if it.findtext("title")]
+            if titles:
+                return "[Tin tức Google News]:\n" + "\n".join(f"• {t}" for t in titles)
+    except Exception:
+        pass
+
+    try:
+        rb = await client.get(
+            "https://www.bing.com/news/search",
+            params={"q": q, "format": "rss"},
+            headers=BROWSER_HEADERS,
+            timeout=5.0,
+        )
+        if rb.status_code == 200 and "<item>" in rb.text:
+            root = ET.fromstring(rb.text)
+            titles = [it.findtext("title").strip() for it in root.findall(".//item")[:4] if it.findtext("title")]
+            if titles:
+                return "[Tin tức Bing News]:\n" + "\n".join(f"• {t}" for t in titles)
+    except Exception:
+        pass
+    return None
+
+
+async def tool_google_wiki_search(query: Any) -> str:
+    q = (str(query) if query is not None else "").strip()
+    if not q:
+        return "Vui lòng nhập từ khóa hoặc câu hỏi cần tìm kiếm."
+
+    cache_key = f"gwsearch:{_norm_vi(q)}"
+    cached = _get_cached(cache_key, ttl_sec=600)
+    if cached:
+        return cached
+
+    async with httpx.AsyncClient(timeout=8.0, follow_redirects=True) as client:
+        wiki_vi, wiki_en, ddg_ia, ddg_html, news_rss = await asyncio.gather(
+            _fetch_wiki_summary(client, "vi", q),
+            _fetch_wiki_summary(client, "en", q),
+            _fetch_ddg_ia(client, q),
+            _fetch_ddg_html(client, q),
+            _fetch_news_rss(client, q),
+            return_exceptions=True,
+        )
+
+    sections: list[str] = []
+    if isinstance(wiki_vi, str) and wiki_vi:
+        sections.append(wiki_vi)
+    is_ascii_tech = bool(re.fullmatch(r"[A-Za-z0-9\s\-_+.]{2,60}", q))
+    if isinstance(wiki_en, str) and wiki_en:
+        if not (isinstance(wiki_vi, str) and wiki_vi) or is_ascii_tech:
+            sections.append(wiki_en)
+    if isinstance(ddg_ia, str) and ddg_ia:
+        sections.append(ddg_ia)
+    if isinstance(ddg_html, str) and ddg_html:
+        sections.append(ddg_html)
+    if isinstance(news_rss, str) and news_rss:
+        sections.append(news_rss)
+
+    if not sections:
+        return f"Hiện chưa tìm thấy thông tin phù hợp cho '{q}' từ Wikipedia, DuckDuckGo hay tin tức."
+
+    res = f"Kết quả tìm kiếm tổng hợp cho '{q}':\n\n" + "\n\n".join(sections)
+    return _set_cached(cache_key, res)
+
+
+# ---------------------------------------------------------------------------
+# 24. ENGLISH SPEAKING PRACTICE (FAMILY TUTOR)
+# ---------------------------------------------------------------------------
+_ENGLISH_SCENARIOS: dict[str, dict[str, Any]] = {
+    "greeting": {
+        "title": "Chào hỏi & Làm quen (Greetings & Introductions)",
+        "levels": {
+            "beginner": {
+                "situation": "Bạn vừa gặp một người bạn mới và muốn giới thiệu tên, quê quán.",
+                "dialogue": [
+                    "A: Hi! Nice to meet you. What is your name? (Chào bạn! Rất vui được gặp bạn. Bạn tên gì?)",
+                    "B: Hello! My name is Minh. I am from Vietnam. (Chào bạn! Mình tên là Minh. Mình đến từ Việt Nam.)",
+                ],
+                "vocab": [
+                    "Nice to meet you (/naɪs tuː miːt juː/) - Rất vui được gặp bạn | Mẹo: Bật rõ âm cuối /t/ ở 'meet'.",
+                    "From (/frɒm/) - Đến từ | Mẹo: Đọc rõ phụ âm đầu /fr/ thay vì đọc thành 'phờ-rom'.",
+                    "Name (/neɪm/) - Tên | Mẹo: Khép môi phát âm /m/ ở cuối từ, không bỏ âm đuôi.",
+                ],
+                "follow_ups": ["What is your name and where are you from?", "How are you doing today?"],
+            },
+            "intermediate": {
+                "situation": "Trò chuyện tự nhiên về công việc và sở thích khi mới quen đồng nghiệp.",
+                "dialogue": [
+                    "A: How long have you been working in this field? (Bạn làm trong lĩnh vực này bao lâu rồi?)",
+                    "B: I have been an engineer for three years. In my free time, I love traveling. (Mình làm kỹ sư được 3 năm rồi. Lúc rảnh mình thích đi du lịch.)",
+                ],
+                "vocab": [
+                    "Field (/fiːld/) - Lĩnh vực | Mẹo: Kéo dài nguyên âm /iː/ và bật nhẹ cụm cuối /ld/.",
+                    "Engineer (/ˌendʒɪˈnɪər/) - Kỹ sư | Mẹo: Nhấn trọng âm vào âm tiết cuối '-neer'.",
+                    "Free time (/friː taɪm/) - Thời gian rảnh | Mẹo: Bật âm /t/ rõ ở 'time'.",
+                ],
+                "follow_ups": ["What do you usually do on weekends?", "Could you tell me a little bit about your job?"],
+            },
+            "advanced": {
+                "situation": "Giao lưu kết nối (networking) tại hội thảo quốc tế.",
+                "dialogue": [
+                    "A: It is a pleasure connecting with you. What brings you to this conference? (Rất hân hạnh kết nối với bạn. Điều gì đưa bạn tới hội thảo này?)",
+                    "B: I am exploring potential partnerships in smart robotics and AI. (Mình đang tìm kiếm cơ hội hợp tác về robot thông minh và AI.)",
+                ],
+                "vocab": [
+                    "Pleasure (/ˈpleʒər/) - Niềm hân hạnh | Mẹo: Âm giữa là /ʒ/ như chữ 'giờ' nhẹ, rung dây thanh.",
+                    "Partnership (/ˈpɑːrtnərʃɪp/) - Quan hệ hợp tác | Mẹo: Tròn môi âm /ʃ/ ở '-ship'.",
+                    "Conference (/ˈkɒnfərəns/) - Hội thảo | Mẹo: Nhấn âm tiết đầu 'CON-'.",
+                ],
+                "follow_ups": ["What projects are you currently focusing on?", "How do you see AI shaping your industry?"],
+            },
+        },
+    },
+    "restaurant": {
+        "title": "Gọi món tại Nhà hàng (Ordering Food at a Restaurant)",
+        "levels": {
+            "beginner": {
+                "situation": "Bạn vào quán ăn và muốn gọi món cùng đồ uống.",
+                "dialogue": [
+                    "Waiter: Good evening! Are you ready to order? (Chào buổi tối! Bạn sẵn sàng gọi món chưa?)",
+                    "You: Yes, I would like beef noodle soup and a glass of water, please. (Vâng, cho mình một bát phở bò và một ly nước lọc nhé.)",
+                ],
+                "vocab": [
+                    "I would like... (/aɪ wʊd laɪk/) - Tôi muốn gọi... | Mẹo: Lịch sự hơn 'I want'; bật âm /k/ ở 'like'.",
+                    "Menu (/ˈmenjuː/) - Thực đơn | Mẹo: Nhấn âm đầu 'ME-nyu', không đọc là 'mê-nu'.",
+                    "Bill / Check (/bɪl/) - Hóa đơn | Mẹo: 'Could I have the bill, please?'",
+                ],
+                "follow_ups": ["What would you like to drink?", "Would you like anything else for dessert?"],
+            },
+            "intermediate": {
+                "situation": "Hỏi thành phần món ăn và dặn đầu bếp làm ít cay.",
+                "dialogue": [
+                    "You: Excuse me, does this dish contain peanuts? I am allergic to them. (Xin lỗi, món này có lạc không? Mình bị dị ứng lạc.)",
+                    "Waiter: No, it does not. Would you like it mild or spicy? (Không ạ. Bạn muốn ăn ít cay hay cay nhiều?)",
+                ],
+                "vocab": [
+                    "Allergic (/əˈlɜːrdʒɪk/) - Dị ứng | Mẹo: Nhấn âm hai '-LER-'.",
+                    "Contain (/kənˈteɪn/) - Chứa thành phần | Mẹo: Bật âm /n/ cuối.",
+                    "Recommend (/ˌrekəˈmend/) - Gợi ý món ngon | Mẹo: Nhấn âm ba '-MEND'.",
+                ],
+                "follow_ups": ["What is the chef's special today?", "Could you make it less spicy, please?"],
+            },
+            "advanced": {
+                "situation": "Đặt bàn trước và góp ý tinh tế về trải nghiệm món ăn.",
+                "dialogue": [
+                    "You: We have a reservation under the name Kien for seven o'clock. (Chúng tôi có đặt bàn tên Kiên lúc 7 giờ.)",
+                    "Waiter: Right this way. Let me know if the steak is cooked to your liking. (Mời đi lối này. Hãy báo tôi nếu bít-tết hợp khẩu vị bạn.)",
+                ],
+                "vocab": [
+                    "Reservation (/ˌrezərˈveɪʃən/) - Đặt bàn trước | Mẹo: Nhấn âm '-VA-'.",
+                    "Appetizer (/ˈæpɪtaɪzər/) - Món khai vị | Mẹo: Nhấn âm đầu 'AP-'.",
+                    "To my liking (/tuː maɪ ˈlaɪkɪŋ/) - Hợp khẩu vị của tôi.",
+                ],
+                "follow_ups": ["Do you prefer medium-rare or well-done?", "How did you find the main course?"],
+            },
+        },
+    },
+    "travel": {
+        "title": "Du lịch & Sân bay (Travel & Airport)",
+        "levels": {
+            "beginner": {
+                "situation": "Làm thủ tục check-in tại sân bay và hỏi đường tới cổng lên máy bay.",
+                "dialogue": [
+                    "Staff: May I see your passport and boarding pass, please? (Cho tôi xem hộ chiếu và thẻ lên máy bay?)",
+                    "You: Here you are. Excuse me, where is Gate 12? (Đây ạ. Xin lỗi, Cổng số 12 ở đâu vậy?)",
+                ],
+                "vocab": [
+                    "Passport (/ˈpɑːspɔːrt/) - Hộ chiếu | Mẹo: Bật rõ âm /s/ ở giữa và /t/ ở cuối.",
+                    "Boarding pass (/ˈbɔːrdɪŋ pɑːs/) - Thẻ lên tàu bay | Mẹo: Xì nhẹ âm /s/ cuối 'pass'.",
+                    "Luggage (/ˈlʌɡɪdʒ/) - Hành lý | Mẹo: Kết thúc bằng âm /dʒ/ ('giờ'), không đọc là 'lắc-gây'.",
+                ],
+                "follow_ups": ["Window seat or aisle seat, please?", "Where are you traveling to today?"],
+            },
+            "intermediate": {
+                "situation": "Hỏi thông tin xe buýt/tàu điện từ sân bay về trung tâm thành phố.",
+                "dialogue": [
+                    "You: How long does it take to get to the city center by train? (Đi tàu vào trung tâm thành phố mất bao lâu?)",
+                    "Local: About thirty minutes. You should buy a return ticket to save money. (Khoảng 30 phút. Bạn nên mua vé khứ hồi cho tiết kiệm.)",
+                ],
+                "vocab": [
+                    "Itinerary (/aɪˈtɪnərəri/) - Lịch trình du lịch | Mẹo: Nhấn âm hai '-TI-'.",
+                    "Aisle (/aɪl/) - Lối đi trên máy bay (câm chữ 's') | Mẹo: Đọc là 'ai-ồ'.",
+                    "Departure (/dɪˈpɑːrtʃər/) - Khởi hành | Mẹo: Nhấn âm '-PAR-'.",
+                ],
+                "follow_ups": ["Have you booked your hotel near the station?", "What places do you plan to visit?"],
+            },
+            "advanced": {
+                "situation": "Xử lý tình huống chuyến bay bị hoãn (delay) tại quầy hãng hàng không.",
+                "dialogue": [
+                    "You: My connecting flight has been delayed by two hours. Could you rebook me on the next available flight? (Chuyến bay nối chuyến bị trễ 2 tiếng. Bạn đặt lại giúp tôi chuyến sớm nhất kế tiếp được không?)",
+                    "Agent: Certainly, let me check alternative routes for you right away. (Chắc chắn rồi, để tôi kiểm tra tuyến thay thế ngay.)",
+                ],
+                "vocab": [
+                    "Connecting flight (/kəˈnektɪŋ flaɪt/) - Chuyến bay nối chuyến.",
+                    "Alternative (/ɔːlˈtɜːrnətɪv/) - Phương án thay thế | Mẹo: Nhấn âm '-TER-'.",
+                    "Compensation (/ˌkɒmpənˈseɪʃən/) - Bồi thường hỗ trợ.",
+                ],
+                "follow_ups": ["Would you like a meal voucher while waiting?", "Do you have checked baggage on that flight?"],
+            },
+        },
+    },
+    "shopping": {
+        "title": "Mua sắm & Mặc cả (Shopping & Prices)",
+        "levels": {
+            "beginner": {
+                "situation": "Hỏi giá áo và chọn kích cỡ phù hợp.",
+                "dialogue": [
+                    "You: Excuse me, how much is this T-shirt? (Xin lỗi, chiếc áo thun này giá bao nhiêu?)",
+                    "Clerk: It is twenty dollars. What size do you wear? (Giá 20 đô. Bạn mặc cỡ nào?)",
+                ],
+                "vocab": [
+                    "How much is it? (/haʊ mʌtʃ ɪz ɪt/) - Cái này bao nhiêu tiền? | Mẹo: Không nói 'how many price'.",
+                    "Try it on (/traɪ ɪt ɒn/) - Mặc thử | Mẹo: Nối âm 'try-yit-on'.",
+                    "Receipt (/rɪˈsiːt/) - Hóa đơn (chữ 'p' bị câm) | Mẹo: Đọc là 'ri-xít'.",
+                ],
+                "follow_ups": ["Do you have this in a medium size?", "Can I pay by credit card?"],
+            },
+            "intermediate": {
+                "situation": "Hỏi chương trình giảm giá hoặc đổi trả hàng.",
+                "dialogue": [
+                    "You: Is this jacket on sale, and what is your return policy? (Áo khoác này có đang giảm giá không, và chính sách đổi trả thế nào?)",
+                    "Clerk: Yes, it is twenty percent off. You can exchange it within seven days with the receipt. (Đang giảm 20%. Bạn được đổi trong 7 ngày nếu còn hóa đơn.)",
+                ],
+                "vocab": [
+                    "Discount (/ˈdɪskaʊnt/) - Giảm giá | Mẹo: Bật rõ âm /nt/ cuối.",
+                    "Refund (/ˈriːfʌnd/) - Hoàn tiền.",
+                    "Reasonable (/ˈriːzənəbl/) - Giá cả hợp lý.",
+                ],
+                "follow_ups": ["Are you looking for anything specific today?", "Would you like it gift-wrapped?"],
+            },
+            "advanced": {
+                "situation": "So sánh chất lượng và thương lượng mức giá ưu đãi khi mua số lượng lớn.",
+                "dialogue": [
+                    "You: If we purchase ten units, could you offer a bulk discount? (Nếu mua 10 chiếc, bên bạn có giảm giá theo số lượng không?)",
+                    "Clerk: For orders of ten or more, we can knock fifteen percent off the retail price. (Từ 10 chiếc trở lên bên mình giảm 15% giá bán lẻ.)",
+                ],
+                "vocab": [
+                    "Purchase (/ˈpɜːrtʃəs/) - Mua sắm (trang trọng).",
+                    "Bulk discount (/bʌlk ˈdɪskaʊnt/) - Chiết khấu mua sỉ.",
+                    "Warranty (/ˈwɒrənti/) - Bảo hành.",
+                ],
+                "follow_ups": ["What kind of warranty comes with this product?", "How soon can you deliver the order?"],
+            },
+        },
+    },
+    "job_interview": {
+        "title": "Phỏng vấn Xin việc (Job Interview)",
+        "levels": {
+            "beginner": {
+                "situation": "Giới thiệu bản thân và điểm mạnh trong buổi phỏng vấn.",
+                "dialogue": [
+                    "Interviewer: Tell me about yourself. (Hãy giới thiệu về bản thân bạn.)",
+                    "You: I am a hard-working graduate. My strength is teamwork and fast learning. (Tôi là sinh viên mới tốt nghiệp chăm chỉ. Điểm mạnh của tôi là làm việc nhóm và học hỏi nhanh.)",
+                ],
+                "vocab": [
+                    "Strength (/streŋθ/) - Điểm mạnh | Mẹo: Đưa đầu lưỡi nhẹ giữa hai hàm răng cho âm /θ/ cuối.",
+                    "Experience (/ɪkˈspɪəriəns/) - Kinh nghiệm | Mẹo: Đọc rõ âm /s/ cuối.",
+                    "Teamwork (/ˈtiːmwɜːrk/) - Làm việc nhóm.",
+                ],
+                "follow_ups": ["Why do you want to work for our company?", "What are your hobbies outside work?"],
+            },
+            "intermediate": {
+                "situation": "Trả lời câu hỏi về kinh nghiệm giải quyết vấn đề.",
+                "dialogue": [
+                    "Interviewer: How do you handle tight deadlines? (Bạn xử lý áp lực hạn chót gấp gáp như thế nào?)",
+                    "You: I prioritize urgent tasks first and communicate clearly with my team. (Tôi ưu tiên việc khẩn cấp trước và trao đổi rõ ràng với nhóm.)",
+                ],
+                "vocab": [
+                    "Prioritize (/praɪˈɒrɪtaɪz/) - Sắp xếp thứ tự ưu tiên.",
+                    "Deadline (/ˈdedlaɪn/) - Hạn chót | Mẹo: Bật âm /d/ nhẹ ở 'dead'.",
+                    "Achievement (/əˈtʃiːvmənt/) - Thành tích.",
+                ],
+                "follow_ups": ["Can you share a challenge you overcame recently?", "Where do you see yourself in three years?"],
+            },
+            "advanced": {
+                "situation": "Thảo luận mức lương kỳ vọng và định hướng đóng góp.",
+                "dialogue": [
+                    "Interviewer: What are your salary expectations for this role? (Mức lương kỳ vọng của bạn cho vị trí này là bao nhiêu?)",
+                    "You: Based on my experience and market rates, I am aiming for a competitive package, though I am open to discussing overall benefits. (Dựa trên kinh nghiệm và mặt bằng chung, tôi kỳ vọng mức đãi ngộ cạnh tranh nhưng sẵn sàng trao đổi thêm.)",
+                ],
+                "vocab": [
+                    "Expectation (/ˌekspekˈteɪʃən/) - Kỳ vọng.",
+                    "Competitive (/kəmˈpetətɪv/) - Cạnh tranh | Mẹo: Nhấn âm hai '-PE-'.",
+                    "Contribute (/kənˈtrɪbjuːt/) - Đóng góp.",
+                ],
+                "follow_ups": ["Do you have any questions for our hiring team?", "When would you be available to start?"],
+            },
+        },
+    },
+    "hotel": {
+        "title": "Khách sạn & Lưu trú (Hotel Check-in)",
+        "levels": {
+            "beginner": {
+                "situation": "Nhận phòng khách sạn và hỏi mật khẩu Wi-Fi.",
+                "dialogue": [
+                    "You: Hello, I would like to check in. Here is my booking confirmation. (Chào bạn, tôi muốn nhận phòng. Đây là xác nhận đặt phòng.)",
+                    "Receptionist: Welcome! Your room is on the third floor. Here is the Wi-Fi password. (Chào mừng! Phòng bạn ở tầng 3. Đây là mật khẩu Wi-Fi.)",
+                ],
+                "vocab": [
+                    "Check in / Check out - Nhận phòng / Trả phòng.",
+                    "Third floor (/θɜːrd flɔːr/) - Tầng ba | Mẹo: Âm 'th' thè nhẹ đầu lưỡi.",
+                    "Breakfast (/ˈbrekfəst/) - Bữa sáng | Mẹo: Đọc là 'bréc-fớt', không đọc là 'brếch-phát'.",
+                ],
+                "follow_ups": ["What time is breakfast served?", "Could I have an extra key card?"],
+            },
+            "intermediate": {
+                "situation": "Nhờ lễ tân xử lý điều hòa hoặc xin trả phòng muộn.",
+                "dialogue": [
+                    "You: Excuse me, the air conditioner in my room is not cooling properly. Could someone check it? (Xin lỗi, điều hòa phòng tôi không mát lắm. Có thể cho người kiểm tra giúp không?)",
+                    "Receptionist: I apologize for the inconvenience. We will send maintenance right away. (Rất xin lỗi vì sự bất tiện. Chúng tôi sẽ cử kỹ thuật viên lên ngay.)",
+                ],
+                "vocab": [
+                    "Air conditioner (/eər kənˈdɪʃənər/) - Máy điều hòa.",
+                    "Inconvenience (/ˌɪnkənˈviːniəns/) - Sự bất tiện.",
+                    "Late check-out - Trả phòng muộn.",
+                ],
+                "follow_ups": ["Would you like us to move you to another room?", "Do you need a taxi to the airport tomorrow?"],
+            },
+            "advanced": {
+                "situation": "Yêu cầu nâng hạng phòng và dịch vụ doanh nhân.",
+                "dialogue": [
+                    "You: Is there any chance of upgrading to a quiet room with a city view? (Không biết có thể nâng cấp lên phòng yên tĩnh nhìn ra thành phố không?)",
+                    "Receptionist: Let me check our availability for tonight and give you a complimentary upgrade. (Để tôi kiểm tra phòng trống tối nay và hỗ trợ nâng hạng miễn phí giúp bạn.)",
+                ],
+                "vocab": [
+                    "Complimentary (/ˌkɒmplɪˈmentəri/) - Miễn phí tặng kèm.",
+                    "Availability (/əˌveɪləˈbɪləti/) - Tình trạng phòng trống.",
+                    "Concierge (/ˌkɒnsiˈeərʒ/) - Quầy hỗ trợ khách du lịch.",
+                ],
+                "follow_ups": ["Would you like wake-up call service at 6 AM?", "How has your stay been so far?"],
+            },
+        },
+    },
+    "doctor": {
+        "title": "Khám bệnh & Hiệu thuốc (At the Doctor / Pharmacy)",
+        "levels": {
+            "beginner": {
+                "situation": "Mô tả triệu chứng cảm sốt đơn giản cho bác sĩ.",
+                "dialogue": [
+                    "Doctor: What seems to be the problem today? (Hôm nay bạn cảm thấy không khỏe ở đâu?)",
+                    "You: I have a headache and a sore throat since yesterday. (Tôi bị đau đầu và đau họng từ hôm qua.)",
+                ],
+                "vocab": [
+                    "Headache (/ˈhedeɪk/) - Đau đầu | Mẹo: Đuôi '-ache' đọc là /eɪk/, không đọc là 'ách'.",
+                    "Sore throat (/sɔːr θrəʊt/) - Đau họng.",
+                    "Fever (/ˈfiːvər/) - Sốt.",
+                ],
+                "follow_ups": ["Do you have a cough or a runny nose?", "Are you taking any medicine right now?"],
+            },
+            "intermediate": {
+                "situation": "Hỏi liều lượng uống thuốc tại nhà thuốc.",
+                "dialogue": [
+                    "You: How often should I take these tablets, before or after meals? (Tôi nên uống thuốc này mấy lần một ngày, trước hay sau bữa ăn?)",
+                    "Pharmacist: Take two tablets twice a day after meals and drink plenty of water. (Uống 2 viên mỗi lần, ngày 2 lần sau ăn và uống nhiều nước.)",
+                ],
+                "vocab": [
+                    "Prescription (/prɪˈskrɪpʃən/) - Đơn thuốc.",
+                    "Symptom (/ˈsɪmptəm/) - Triệu chứng.",
+                    "Dosage (/ˈdəʊsɪdʒ/) - Liều lượng.",
+                ],
+                "follow_ups": ["Does this medicine cause drowsiness?", "How many days will it take to recover?"],
+            },
+            "advanced": {
+                "situation": "Trao đổi tiền sử dị ứng và lời khuyên phục hồi sức khỏe.",
+                "dialogue": [
+                    "You: I have a mild sensitivity to penicillin, so I would prefer an alternative antibiotic if needed. (Tôi hơi nhạy cảm với penicillin nên muốn đổi sang kháng sinh khác nếu cần.)",
+                    "Doctor: Thank you for letting me know. Let us run a quick blood test to be sure. (Cảm ơn bạn đã báo. Chúng ta xét nghiệm máu nhanh để chắc chắn nhé.)",
+                ],
+                "vocab": [
+                    "Antibiotic (/ˌæntibaɪˈɒtɪk/) - Kháng sinh.",
+                    "Sensitivity (/ˌsensəˈtɪvəti/) - Độ nhạy cảm / dị ứng nhẹ.",
+                    "Diagnosis (/ˌdaɪəɡˈnəʊsɪs/) - Chẩn đoán.",
+                ],
+                "follow_ups": ["Have you experienced any dizziness lately?", "Would you recommend any dietary changes?"],
+            },
+        },
+    },
+    "family": {
+        "title": "Gia đình & Trò chuyện với bé (Family & Kids)",
+        "levels": {
+            "beginner": {
+                "situation": "Hỏi thăm các thành viên trong gia đình và thói quen ở nhà.",
+                "dialogue": [
+                    "A: How many people are there in your family? (Gia đình bạn có mấy người?)",
+                    "B: There are four people: my parents, my sister, and me. (Có 4 người: bố mẹ, chị gái và mình.)",
+                ],
+                "vocab": [
+                    "Parents (/ˈpeərənts/) - Bố mẹ | Mẹo: Đọc đủ âm /ts/ ở cuối khi nói số nhiều.",
+                    "Sibling (/ˈsɪblɪŋ/) - Anh chị em ruột.",
+                    "Dinner (/ˈdɪnər/) - Bữa tối.",
+                ],
+                "follow_ups": ["What do you like doing with your family?", "Who cooks dinner in your home?"],
+            },
+            "intermediate": {
+                "situation": "Kể về kỷ niệm gia đình vào dịp cuối tuần hoặc ngày Tết.",
+                "dialogue": [
+                    "A: What is your favorite family tradition? (Truyền thống gia đình bạn thích nhất là gì?)",
+                    "B: We always gather on Sunday evenings to cook hotpot and talk together. (Nhà mình luôn quây quần tối Chủ nhật ăn lẩu và trò chuyện.)",
+                ],
+                "vocab": [
+                    "Gather (/ˈɡæðər/) - Quây quần tụ họp | Mẹo: Âm 'th' rung /ð/.",
+                    "Tradition (/trəˈdɪʃən/) - Truyền thống.",
+                    "Quality time (/ˈkwɒləti taɪm/) - Thời gian gắn kết bên nhau.",
+                ],
+                "follow_ups": ["Do your grandparents live nearby?", "What was your best childhood memory?"],
+            },
+            "advanced": {
+                "situation": "Thảo luận cách cân bằng giữa công việc và cuộc sống gia đình.",
+                "dialogue": [
+                    "A: How do you maintain work-life balance with a busy schedule? (Bạn giữ cân bằng công việc và gia đình thế nào khi lịch trình bận rộn?)",
+                    "B: I set clear boundaries after seven PM so I can be fully present with my children. (Mình đặt ranh giới rõ sau 7 giờ tối để toàn tâm bên các con.)",
+                ],
+                "vocab": [
+                    "Boundary (/ˈbaʊndəri/) - Ranh giới / giới hạn.",
+                    "Upbringing (/ˈʌpbrɪŋɪŋ/) - Sự nuôi dạy trưởng thành.",
+                    "Supportive (/səˈpɔːrtɪv/) - Luôn ủng hộ động viên.",
+                ],
+                "follow_ups": ["What values do you hope to pass on to the next generation?", "How do you resolve disagreements at home?"],
+            },
+        },
+    },
+    "daily": {
+        "title": "Giao tiếp Hàng ngày (Daily Small Talk)",
+        "levels": {
+            "beginner": {
+                "situation": "Trò chuyện về thời tiết, cà phê sáng và kế hoạch trong ngày.",
+                "dialogue": [
+                    "A: The weather is so nice today! Do you want to grab a coffee? (Hôm nay thời tiết đẹp quá! Đi làm ly cà phê không?)",
+                    "B: Sure! I usually drink iced milk coffee every morning. (Chắc chắn rồi! Sáng nào mình cũng uống cà phê sữa đá.)",
+                ],
+                "vocab": [
+                    "Weather (/ˈweðər/) - Thời tiết | Mẹo: Âm /ð/ rung nhẹ lưỡi.",
+                    "Grab a coffee (/ɡræb ə ˈkɒfi/) - Đi uống cà phê nhanh.",
+                    "Usually (/ˈjuːʒuəli/) - Thường xuyên.",
+                ],
+                "follow_ups": ["What is your plan for today?", "Do you prefer tea or coffee?"],
+            },
+            "intermediate": {
+                "situation": "Chia sẻ về thói quen tập thể dục và giải trí.",
+                "dialogue": [
+                    "A: Have you been working out lately? You look very energetic! (Dạo này bạn có tập thể dục không? Trông bạn rất tràn đầy năng lượng!)",
+                    "B: Thanks! I try to jog for thirty minutes after work to clear my mind. (Cảm ơn! Mình cố chạy bộ 30 phút sau giờ làm cho thư thái đầu óc.)",
+                ],
+                "vocab": [
+                    "Energetic (/ˌenərˈdʒetɪk/) - Tràn đầy năng lượng.",
+                    "Work out (/wɜːrk aʊt/) - Tập luyện thể thao.",
+                    "Clear my mind - Thư giãn đầu óc.",
+                ],
+                "follow_ups": ["What kind of music or movies do you enjoy?", "How do you unwind after a long day?"],
+            },
+            "advanced": {
+                "situation": "Trao đổi quan điểm về thói quen sử dụng công nghệ và AI.",
+                "dialogue": [
+                    "A: Do you think voice assistants make daily life more productive? (Bạn có nghĩ trợ lý giọng nói giúp cuộc sống hiệu quả hơn không?)",
+                    "B: Definitely, especially when they automate routine tasks and help us practice languages naturally. (Chắc chắn rồi, nhất là khi tự động hóa việc lặt vặt và giúp luyện ngoại ngữ tự nhiên.)",
+                ],
+                "vocab": [
+                    "Productive (/prəˈdʌktɪv/) - Năng suất, hiệu quả.",
+                    "Automate (/ˈɔːtəmeɪt/) - Tự động hóa.",
+                    "Routine (/ruːˈtiːn/) - Thói quen thường nhật.",
+                ],
+                "follow_ups": ["What habit has improved your life the most this year?", "How do you stay motivated when learning new skills?"],
+            },
+        },
+    },
+}
+
+_ENGLISH_TOPIC_ALIASES: dict[str, str] = {
+    "greeting": "greeting", "chao hoi": "greeting", "lam quen": "greeting", "gioi thieu": "greeting",
+    "restaurant": "restaurant", "nha hang": "restaurant", "goi mon": "restaurant", "an uong": "restaurant", "quan an": "restaurant",
+    "travel": "travel", "du lich": "travel", "san bay": "travel", "may bay": "travel",
+    "shopping": "shopping", "mua sam": "shopping", "di cho": "shopping", "mac ca": "shopping", "hoi gia": "shopping",
+    "job interview": "job_interview", "job_interview": "job_interview", "interview": "job_interview", "phong van": "job_interview", "xin viec": "job_interview",
+    "hotel": "hotel", "khach san": "hotel", "dat phong": "hotel",
+    "doctor": "doctor", "kham benh": "doctor", "benh vien": "doctor", "bac si": "doctor", "hieu thuoc": "doctor",
+    "family": "family", "gia dinh": "family", "tre em": "family", "be": "family",
+    "daily": "daily", "hang ngay": "daily", "tu do": "daily", "giao tiep": "daily", "small talk": "daily",
+}
+
+
+def _review_vietnamese_english(sentence: Any) -> str:
+    raw_s = str(sentence) if sentence is not None else ""
+    s = re.sub(r"\s+", " ", raw_s.strip())
+    if not s:
+        return ""
+
+    tips: list[str] = []
+    improved = s
+
+    # 1. Missing "to be" before very/really + adjective ("I very happy", "She very tired")
+    if re.search(r"\b(I|you|we|they|he|she|it)\s+(very|really|so)\s+(happy|sad|tired|hungry|busy|good|bad|excited|hot|cold)\b", improved, re.I):
+        tips.append("• Thiếu động từ 'to be': Tiếng Việt hay nói 'Tôi rất vui' nên dễ quên am/is/are -> Ví dụ: 'I am very happy' hoặc 'She is really busy'.")
+        improved = re.sub(r"\b(I)\s+(very|really|so)\b", r"\1 am \2", improved, flags=re.I)
+        improved = re.sub(r"\b(you|we|they)\s+(very|really|so)\b", r"\1 are \2", improved, flags=re.I)
+        improved = re.sub(r"\b(he|she|it)\s+(very|really|so)\b", r"\1 is \2", improved, flags=re.I)
+
+    # 2. "I am agree" -> "I agree"
+    if re.search(r"\b(I\s+am|you\s+are|we\s+are|they\s+are|he\s+is|she\s+is)\s+agree\b", improved, re.I):
+        tips.append("• Thừa 'to be' trước động từ 'agree': 'agree' đã là động từ thường -> chỉ nói 'I agree', KHÔNG nói 'I am agree'.")
+        improved = re.sub(r"\b(I)\s+am\s+agree\b", r"\1 agree", improved, flags=re.I)
+        improved = re.sub(r"\b(you|we|they)\s+are\s+agree\b", r"\1 agree", improved, flags=re.I)
+        improved = re.sub(r"\b(he|she)\s+is\s+agree\b", r"\1 agrees", improved, flags=re.I)
+
+    # 3. "very like" / "very love" -> "really like" / "love ... very much"
+    if re.search(r"\bvery\s+(like|love|enjoy|want|miss)\b", improved, re.I):
+        tips.append("• Không dùng 'very' đứng trước động từ như 'very like': Hãy đổi thành 'really like' hoặc đặt 'very much' ở cuối câu ('I like it very much').")
+        improved = re.sub(r"\bvery\s+(like|love|enjoy|want|miss)\b", r"really \1", improved, flags=re.I)
+
+    # 4. "go to home" / "go to shopping"
+    if re.search(r"\bgo\s+to\s+home\b", improved, re.I):
+        tips.append("• Cụm 'go home' KHÔNG có 'to' ở giữa (không nói 'go to home').")
+        improved = re.sub(r"\bgo\s+to\s+home\b", "go home", improved, flags=re.I)
+    if re.search(r"\bgo\s+to\s+(shopping|swimming|fishing|camping)\b", improved, re.I):
+        tips.append("• Với hoạt động V-ing dùng 'go + V-ing' (go shopping, go swimming), bỏ 'to'.")
+        improved = re.sub(r"\bgo\s+to\s+(shopping|swimming|fishing|camping)\b", r"go \1", improved, flags=re.I)
+
+    # 5. "how many price" / "how much cost"
+    if re.search(r"\bhow\s+(many|much)\s+price\b", improved, re.I):
+        tips.append("• Hỏi giá tiền trong tiếng Anh nói 'How much is it?' hoặc 'How much does it cost?', không dùng 'how many price'.")
+        improved = "How much is it?"
+
+    # 6. Subject-verb errors ("I has", "he/she don't", "he have")
+    if re.search(r"\bI\s+has\b", improved, re.I):
+        tips.append("• Chủ ngữ 'I' đi với 'have', không dùng 'I has'.")
+        improved = re.sub(r"\bI\s+has\b", "I have", improved, flags=re.I)
+    if re.search(r"\b(he|she|it)\s+don'?t\b", improved, re.I):
+        tips.append("• Chủ ngữ số ít 'he/she/it' dùng 'doesn't', không dùng 'don't'.")
+        improved = re.sub(r"\b(he|she|it)\s+don'?t\b", r"\1 doesn't", improved, flags=re.I)
+    if re.search(r"\b(he|she|it)\s+have\b", improved, re.I):
+        tips.append("• Chủ ngữ số ít 'he/she/it' chia động từ là 'has'.")
+        improved = re.sub(r"\b(he|she|it)\s+have\b", r"\1 has", improved, flags=re.I)
+
+    # 7. "a + vowel" ("a apple", "a hour")
+    if re.search(r"\ba\s+(apple|orange|egg|umbrella|hour|engineer|english)\b", improved, re.I):
+        tips.append("• Trước âm nguyên âm (u, e, o, a, i) hoặc âm câm như 'hour', dùng 'an' thay cho 'a'.")
+        improved = re.sub(r"\ba\s+(apple|orange|egg|umbrella|hour|engineer|english)\b", r"an \1", improved, flags=re.I)
+
+    # 8. Missing plural -s after number >= 2
+    if re.search(r"\b(two|three|four|five|six|seven|eight|nine|ten|[2-9]|\d{2,})\s+(book|apple|cup|ticket|day|year|hour|friend|dollar)\b", improved, re.I):
+        tips.append("• Danh từ đếm được đi sau số từ 2 trở lên nhớ thêm đuôi số nhiều '-s/-es' và đọc rõ âm gió /s/ hoặc /z/ ở cuối.")
+        improved = re.sub(
+            r"\b(two|three|four|five|six|seven|eight|nine|ten|[2-9]|\d{2,})\s+(book|apple|cup|ticket|day|year|hour|friend|dollar)\b",
+            r"\1 \2s",
+            improved,
+            flags=re.I,
+        )
+
+    # Pronunciation reminders tailored for Vietnamese speakers
+    pron_notes: list[str] = []
+    if re.search(r"th", s, re.I):
+        pron_notes.append("âm 'th' (đặt nhẹ đầu lưỡi giữa hai hàm răng)")
+    if re.search(r"\w+(t|d|k|p|s|ch|sh|ed)\b", s, re.I):
+        pron_notes.append("âm gió/âm bật cuối từ (như -t, -d, -k, -s, -ed) để câu nghe rõ và tự nhiên")
+
+    out_lines = [f"Nhận xét câu tiếng Anh của bạn: \"{s}\""]
+    if tips:
+        out_lines.append("Điểm cần lưu ý:")
+        out_lines.extend(tips)
+        out_lines.append(f"• Câu tự nhiên hơn: \"{improved}\"")
+    else:
+        out_lines.append("• Cấu trúc câu khá tốt và tự nhiên! Bạn có thể tự tin nói câu này trong giao tiếp.")
+    if pron_notes:
+        out_lines.append("• Mẹo phát âm khi đọc to: Chú ý bật rõ " + " và ".join(pron_notes) + ".")
+    return "\n".join(out_lines)
+
+
+async def _lookup_english_word(word: str) -> str | None:
+    w_clean = word.strip().lower()
+    cache_key = f"dict:{w_clean}"
+    cached = _get_cached(cache_key, ttl_sec=3600)
+    if cached:
+        return cached
+    try:
+        async with httpx.AsyncClient(timeout=4.0, headers=BROWSER_HEADERS) as client:
+            r = await client.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{urllib.parse.quote(w_clean)}")
+            if r.status_code != 200:
+                return None
+            data = r.json()
+            if not isinstance(data, list) or not data:
+                return None
+            entry = data[0]
+            phonetic = entry.get("phonetic") or ""
+            if not phonetic:
+                for p in entry.get("phonetics") or []:
+                    if p.get("text"):
+                        phonetic = p["text"]
+                        break
+            meanings_out: list[str] = []
+            for m in (entry.get("meanings") or [])[:2]:
+                pos = m.get("partOfSpeech") or "word"
+                defs = m.get("definitions") or []
+                if defs:
+                    d0 = defs[0]
+                    defn = d0.get("definition") or ""
+                    ex = d0.get("example") or ""
+                    line = f"• ({pos}): {defn}"
+                    if ex:
+                        line += f" | Ví dụ: \"{ex}\""
+                    meanings_out.append(line)
+            if not meanings_out:
+                return None
+            ipa_txt = f" {phonetic}" if phonetic else ""
+            res = (
+                f"Tra từ & Phát âm tiếng Anh '{entry.get('word', w_clean)}'{ipa_txt}:\n"
+                + "\n".join(meanings_out)
+                + "\n• Mẹo luyện nói: Đọc chậm theo phiên âm IPA, giữ đủ âm cuối và đặt câu ngắn với từ vừa tra."
+            )
+            return _set_cached(cache_key, res)
+    except Exception:
+        return None
+
+
+async def tool_english_speaking_practice(topic: Any = "daily", level: Any = "beginner", user_sentence: Any = "") -> str:
+    raw_topic = (str(topic) if topic is not None else "daily").strip() or "daily"
+    t_norm = _norm_vi(raw_topic)
+    raw_level = (str(level) if level is not None else "beginner").strip() or "beginner"
+    lv_norm = _norm_vi(raw_level)
+
+    if any(k in lv_norm for k in ("advanced", "nang cao", "kho", "cao")):
+        lv_key, lv_label = "advanced", "Nâng cao (Advanced)"
+    elif any(k in lv_norm for k in ("intermediate", "trung binh", "kha", "vua")):
+        lv_key, lv_label = "intermediate", "Trung bình (Intermediate)"
+    else:
+        lv_key, lv_label = "beginner", "Cơ bản (Beginner)"
+
+    raw_sentence = (str(user_sentence) if user_sentence is not None else "").strip()
+    review_block = _review_vietnamese_english(raw_sentence) if raw_sentence else ""
+
+    # Resolve scenario key
+    scen_key = _ENGLISH_TOPIC_ALIASES.get(t_norm)
+    if not scen_key:
+        for alias, target in _ENGLISH_TOPIC_ALIASES.items():
+            if re.search(rf"\b{re.escape(alias)}\b", t_norm):
+                scen_key = target
+                break
+
+    # Optional 0-cost single-word IPA/meaning lookup when topic is a standalone English word
+    dict_block = ""
+    if not scen_key:
+        m_def = re.match(r"^(?:define|word|tu)\s+([A-Za-z\-]{2,32})$", raw_topic, re.I)
+        lookup_word = m_def.group(1) if m_def else (raw_topic if re.fullmatch(r"[A-Za-z\-]{2,32}", raw_topic) else "")
+        if lookup_word:
+            dict_res = await _lookup_english_word(lookup_word)
+            if dict_res:
+                dict_block = dict_res
+
+    if not scen_key:
+        scen_key = "daily"
+
+    scen = _ENGLISH_SCENARIOS[scen_key]
+    lv_data = scen["levels"][lv_key]
+
+    parts: list[str] = []
+    if review_block:
+        parts.append(review_block)
+    if dict_block:
+        parts.append(dict_block)
+
+    parts.append(f"Luyện nói Tiếng Anh — {scen['title']} | Trình độ: {lv_label}")
+    parts.append(f"Tình huống: {lv_data['situation']}")
+    parts.append("Hội thoại mẫu:\n" + "\n".join(f"• {ln}" for ln in lv_data["dialogue"]))
+    parts.append("Từ vựng & Mẹo phát âm cho người Việt:\n" + "\n".join(f"• {v}" for v in lv_data["vocab"]))
+    parts.append("Câu hỏi tương tác (hãy thử nói to bằng tiếng Anh):\n" + "\n".join(f"• {q}" for q in lv_data["follow_ups"]))
+
+    face = "focused" if review_block else "happy"
+    parts.append(
+        "[Gợi ý gia sư AI — Hãy đọc phần sửa câu (nếu có), mời người dùng lặp lại 1 câu mẫu hoặc trả lời 1 câu hỏi tương tác bằng tiếng Anh ở lượt nói tiếp theo.]\n"
+        f"[Biểu cảm màn hình OLED phù hợp: '{face}' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='{face}')]"
+    )
+    return "\n\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# 25. KIDS STORYTELLING (KỂ CHUYỆN CHO BÉ)
+# ---------------------------------------------------------------------------
+_KIDS_STORIES: list[dict[str, Any]] = [
+    {
+        "title": "Tấm Cám",
+        "aliases": ("tam cam", "co tam", "ca bong"),
+        "tags": ("co tich", "viet nam"),
+        "oled_face": "heart",
+        "versions": {
+            "2-4": (
+                "Ngày xửa ngày xưa có cô Tấm rất hiền lành, chăm chỉ và hay giúp đỡ mọi người. "
+                "Dù bị dì ghẻ và Cám bắt nạt, Tấm luôn giữ tấm lòng nhân hậu, biết chăm sóc chú cá Bống nhỏ trong giếng. "
+                "Nhờ Bụt hiền từ giúp đỡ cùng những chú chim sẻ ngoan ngoãn, Tấm có bộ váy đẹp đi trẩy hội và được gặp nhà vua tốt bụng. "
+                "Cuối cùng, cô Tấm hiền lành được sống hạnh phúc mãi mãi trong cung điện ấm áp."
+            ),
+            "4-8": (
+                "Ngày xưa có hai chị em cùng cha khác mẹ là Tấm và Cám. Tấm chăm chỉ, hiền lành nên được Bụt thương. "
+                "Mỗi lần Tấm gặp chuyện buồn như mất giỏ tép hay bị trút thóc trộn gạo, Bụt lại hiện lên giúp Tấm nuôi cá Bống và gọi đàn chim sẻ nhặt thóc giúp cô. "
+                "Đến ngày hội lớn, nhờ đôi giày thêu xinh đẹp đánh rơi bên dòng suối, nhà vua tìm ra Tấm và đón cô về cung làm hoàng hậu. "
+                "Còn mẹ con Cám vì ích kỷ, tham lam nên cuối cùng phải tự rút ra bài học cho sự lười biếng và ghen tị."
+            ),
+            "8-12": (
+                "Truyện cổ tích Tấm Cám kể về hành trình vượt qua gian khổ của cô Tấm mồ côi. Dù liên tục bị mẹ con dì ghẻ bày mưu hãm hại, "
+                "Tấm luôn sống ngay thẳng, chăm chỉ và biết sẻ chia: nuôi cá Bống bằng phần cơm của mình, chôn xương cá theo lời Bụt để có quần áo đi hội. "
+                "Trải qua nhiều biến cố hóa thân thành chim vàng anh, cây xoan đào, khung cửi và quả thị thơm trong nhà bà lão hàng nước, "
+                "sự kiên trì và lương thiện đã giúp Tấm đoàn tụ cùng nhà vua, khẳng định triết lý 'ở hiền gặp lành' của dân tộc Việt Nam."
+            ),
+        },
+        "moral": "Sống hiền lành, chăm chỉ, biết yêu thương mọi người xung quanh thì điều tốt đẹp sẽ đến.",
+        "questions": ["Con thích nhân vật nào nhất trong truyện Tấm Cám?", "Nếu gặp bạn buồn, con sẽ làm gì để giúp bạn giống ông Bụt?"],
+    },
+    {
+        "title": "Thánh Gióng (Phù Đổng Thiên Vương)",
+        "aliases": ("thanh giong", "phu dong", "giong"),
+        "tags": ("lich su", "truyen thuyet", "viet nam"),
+        "oled_face": "awe",
+        "versions": {
+            "2-4": (
+                "Ngày xưa ở làng Phù Đổng có cậu bé Gióng lên ba tuổi vẫn chưa biết nói cười. "
+                "Thế nhưng khi nghe tin giặc ngoài bờ cõi, Gióng bỗng cất tiếng nói xin đi giúp dân làng. "
+                "Cậu ăn thật nhiều cơm cà để lớn nhanh như thổi, rồi cưỡi ngựa sắt bay lên trời bảo vệ quê hương bình yên."
+            ),
+            "4-8": (
+                "Đời Hùng Vương thứ sáu, giặc Ân sang xâm lược nước ta. Ở làng Phù Đổng có chú bé lên ba tuổi chưa biết nói biết cười, "
+                "vậy mà khi nghe sứ giả rao tìm người tài cứu nước, chú bé cất tiếng xin vua đúc cho ngựa sắt, roi sắt và giáp sắt. "
+                "Bà con hàng xóm góp gạo nuôi chú bé lớn nhanh như thổi. Khi giặc tới chân núi Trâu, Gióng vươn vai hóa thành tráng sĩ cao lớn, "
+                "cưỡi ngựa sắt phun lửa đánh tan quân giặc, đến khi roi sắt gãy liền nhổ cả bụi tre bên đường quật giặc tơi bời rồi bay về trời."
+            ),
+            "8-12": (
+                "Truyền thuyết Thánh Gióng là bản anh hùng ca bất hủ về lòng yêu nước và sức mạnh đoàn kết toàn dân. "
+                "Cậu bé làng Phù Đổng mang nguồn gốc kỳ lạ, suốt ba năm không nói cười nhưng khi đất nước lâm nguy đã cất tiếng nói đầu tiên là tiếng gọi cứu nước. "
+                "Cả làng góp gạo, góp cà nuôi Gióng thể hiện sức mạnh chung tay của nhân dân. Sau khi đánh tan giặc Ân bằng ngựa sắt và những khóm tre ngà, "
+                "Thánh Gióng lên đỉnh núi Sóc Sơn cởi giáp sắt bay về trời, để lại những dấu tích hồ ao và rặng tre vàng óng mãi về sau."
+            ),
+        },
+        "moral": "Yêu quê hương đất nước, chăm ăn ngoan ngoãn để khỏe mạnh và sẵn sàng đoàn kết giúp đỡ mọi người.",
+        "questions": ["Gióng ăn nhiều cơm và cà để làm gì vậy con?", "Con có nhớ vũ khí đặc biệt nào Gióng dùng khi roi sắt bị gãy không?"],
+    },
+    {
+        "title": "Cây Tre Trăm Đốt",
+        "aliases": ("cay tre tram dot", "khac nhap khac xuat", "cay tre"),
+        "tags": ("co tich", "viet nam"),
+        "oled_face": "happy",
+        "versions": {
+            "2-4": (
+                "Có anh Khoai hiền lành đi làm chăm chỉ giúp ông phú ông. Nhưng phú ông tham lam đòi anh phải tìm được cây tre có một trăm đốt. "
+                "Ông Bụt thương anh Khoai nên dạy câu thần chú kỳ diệu 'Khắc nhập, khắc xuất'. "
+                "Nhờ vậy, một trăm khúc tre tự ghép lại thành cây tre dài tít tắp, giúp anh Khoai chiến thắng sự gian dối."
+            ),
+            "4-8": (
+                "Ngày xưa có anh Khoai khỏe mạnh, thật thà đi làm thuê cho nhà phú ông với lời hứa sau ba năm sẽ gả con gái cho. "
+                "Đến ngày hẹn, phú ông lật lọng bắt anh vào rừng tìm cho được cây tre có đúng một trăm đốt. "
+                "Anh Khoai tìm mãi không thấy liền bật khóc, được Bụt hiện lên bảo chặt đủ một trăm đốt tre rời rồi hô 'Khắc nhập! Khắc nhập!' để nối liền lại, "
+                "và hô 'Khắc xuất! Khắc xuất!' để tách rời ra. Nhờ phép màu ấy, phú ông tham lam bị dính luôn vào cây tre và phải giữ đúng lời hứa."
+            ),
+            "8-12": (
+                "Cây tre trăm đốt là câu chuyện ca ngợi đức tính cần cù, trung thực của người lao động và phê phán thói lật lọng, bội tín. "
+                "Phú ông bóc lột sức lao động của anh Khoai suốt ba năm rồi đưa ra thử thách tưởng chừng bất khả thi: tìm cây tre một trăm đốt. "
+                "Bụt không làm thay mà hướng dẫn anh tự chặt đủ một trăm đốt tre rồi ban câu thần chú 'Khắc nhập - Khắc xuất'. "
+                "Khi phú ông còn định tráo trở, chính câu thần chú đã khiến ông ta nếm bài học thích đáng và buộc phải giữ trọn chữ tín."
+            ),
+        },
+        "moral": "Làm người phải giữ lời hứa, thật thà và chăm chỉ; sự tham lam, gian dối sẽ không mang lại kết quả tốt.",
+        "questions": ["Con có nhớ hai câu thần chú của ông Bụt là gì không?", "Vì sao phú ông lại bị dính vào cây tre nhỉ?"],
+    },
+    {
+        "title": "Sự Tích Dưa Hấu (Mai An Tiêm)",
+        "aliases": ("su tich dua hau", "mai an tiem", "dua hau"),
+        "tags": ("truyen thuyet", "viet nam"),
+        "oled_face": "happy",
+        "versions": {
+            "2-4": (
+                "Chú Mai An Tiêm và gia đình phải ra sống ở một hòn đảo xa giữa biển. Dù rất vất vả, cả nhà vẫn yêu thương nhau và chăm chỉ làm lụng. "
+                "Một hôm, có chú chim nhỏ thả xuống bãi cát những hạt giống lạ. An Tiêm đem trồng và chăm tưới mỗi ngày, mọc ra quả dưa vỏ xanh ruột đỏ ngọt lịm, mát lành!"
+            ),
+            "4-8": (
+                "Mai An Tiêm là con nuôi của vua Hùng, thông minh và tự lập. Vì bị kẻ xấu gièm pha rằng không coi trọng ơn vua, An Tiêm bị đày ra hoang đảo ngoài biển khơi. "
+                "Không nản lòng, vợ chồng An Tiêm tự dựng lều, tìm nước ngọt và chăm chỉ trồng trọt. Một ngày, An Tiêm thấy đàn chim từ phương Tây bay qua thả hạt giống lạ lên cát. "
+                "Chàng đem gieo trồng thành thứ quả vỏ xanh thẫm, ruột đỏ au, vị ngọt mát giải khát tuyệt vời. Chàng khắc tên mình lên quả thả trôi biển vào đất liền, nhờ vậy vua Hùng hiểu ra sự thật và đón gia đình An Tiêm trở về."
+            ),
+            "8-12": (
+                "Sự tích Mai An Tiêm đề cao ý chí tự lực cánh sinh và tinh thần lạc quan trước nghịch cảnh. "
+                "Câu nói nổi tiếng của chàng rằng của cải do chính bàn tay mình làm ra mới bền vững khiến nhà vua thử thách bằng cách đày gia đình chàng ra đảo hoang. "
+                "Bằng sự cần cù và óc quan sát, An Tiêm nhân giống thành công thứ quả 'Tây qua' tức dưa hấu ngày nay, mở đường giao thương với thuyền buôn và được minh oan trở về đất liền."
+            ),
+        },
+        "moral": "Không ỷ lại vào người khác; khi gặp khó khăn vẫn kiên trì lao động và lạc quan thì nhất định vượt qua.",
+        "questions": ["Quả dưa hấu có vỏ màu gì và ruột màu gì con nhỉ?", "Chú Mai An Tiêm đã làm gì khi bị đưa ra đảo vắng?"],
+    },
+    {
+        "title": "Rùa và Thỏ",
+        "aliases": ("rua va tho", "tho va rua"),
+        "tags": ("ngu ngon", "dong vat", "ngu ngon"),
+        "oled_face": "happy",
+        "versions": {
+            "2-4": (
+                "Bạn Thỏ chạy rất nhanh nên hay khoe khoang, còn bạn Rùa bước từng bước chậm rãi nhưng rất chăm chỉ. "
+                "Trong cuộc thi chạy, Thỏ mải ngủ trưa dưới gốc cây vì tưởng mình chắc thắng. "
+                "Trong lúc đó, Rùa cứ bước đều từng bước nhỏ và về đích trước tiên!"
+            ),
+            "4-8": (
+                "Một buổi sáng trong khu rừng xanh, Thỏ cậy mình chạy nhanh như gió liền trêu chọc Rùa chậm chạp và rủ Rùa thi chạy tới gốc đa đầu rừng. "
+                "Khi xuất phát, Thỏ phóng vút lên bỏ xa Rùa. Nghĩ rằng Rùa còn lâu mới đuổi kịp, Thỏ nằm dài dưới bóng mát ngủ một giấc ngon lành. "
+                "Còn Rùa thì chẳng hề bỏ cuộc, cứ miệt mài từng bước, từng bước vượt qua Thỏ đang say ngủ và chạm đích đầu tiên trong tiếng reo hò của muôn loài."
+            ),
+            "8-12": (
+                "Truyện ngụ ngôn Rùa và Thỏ nhắc nhở bài học quý giá về thái độ khiêm tốn và tính kiên trì. "
+                "Thỏ sở hữu lợi thế bẩm sinh vượt trội nhưng lại chủ quan, coi thường đối thủ và dừng lại ngủ quên giữa cuộc đua. "
+                "Ngược lại, Rùa hiểu rõ giới hạn của mình, không so sánh hay nản chí mà giữ nhịp độ ổn định liên tục cho tới vạch đích, chứng minh 'cần cù bù thông minh'."
+            ),
+        },
+        "moral": "Không được kiêu căng, chủ quan; kiên trì từng bước mỗi ngày sẽ giúp con đạt được mục tiêu.",
+        "questions": ["Vì sao bạn Thỏ chạy nhanh hơn mà lại bị thua bạn Rùa?", "Con học được điều gì từ bạn Rùa chăm chỉ?"],
+    },
+    {
+        "title": "Cóc Kiện Trời",
+        "aliases": ("coc kien troi", "chu coc"),
+        "tags": ("co tich", "dong vat", "viet nam"),
+        "oled_face": "awe",
+        "versions": {
+            "2-4": (
+                "Trời lâu ngày không mưa làm cây cối và các bạn thú đều khát nước. Bạn Cóc nhỏ bé nhưng rất dũng cảm liền rủ cua, gấu, cọp, ong và cáo cùng lên trời xin mưa. "
+                "Nhờ biết hợp sức thông minh cùng nhau, chú Cóc đã khiến ông Trời đồng ý làm mưa rơi ào ào xuống cánh đồng xanh mát!"
+            ),
+            "4-8": (
+                "Ngày xưa có năm hạn hán kéo dài, ruộng đồng nứt nẻ, muôn loài khốn khổ. Chú Cóc nhỏ bé quyết định lên tận thiên đình kiện Trời. "
+                "Trên đường đi, Cóc kết bạn với Cua, Gấu, Cọp, Ong và Cáo. Tới cửa nhà Trời, Cóc phân công rất khéo: Cua nấp vào chum nước, Ong chờ sau cánh cửa, Cáo Gấu Cọp đứng nấp hai bên, còn mình thì nhảy lên đánh trống. "
+                "Khi Trời sai thiên lôi và thần sét ra bắt Cóc đều bị cả nhóm hợp sức đánh lui. Cuối cùng Trời phải nhượng bộ, hẹn từ đó hễ Cóc nghiến răng là Trời đổ mưa ngay."
+            ),
+            "8-12": (
+                "Cóc kiện trời là truyện cổ tích đặc sắc ca ngợi trí tuệ, lòng dũng cảm và sức mạnh đoàn kết của những sinh vật tưởng chừng nhỏ bé. "
+                "Đối mặt với nạn hạn hán đe dọa sự sống, Cóc không chỉ dám đứng lên đấu tranh mà còn biết tập hợp đồng đội, sắp xếp thế trận tận dụng sở trường riêng của từng loài (Cua kẹp, Ong đốt, Cọp Gấu uy hiếp) "
+                "để buộc Ngọc Hoàng phải lắng nghe và ban mưa cứu muôn loài."
+            ),
+        },
+        "moral": "Dù nhỏ bé nhưng nếu dũng cảm, thông minh và biết đoàn kết cùng bạn bè thì việc khó mấy cũng làm được.",
+        "questions": ["Bạn Cóc đã rủ những người bạn nào cùng lên kiện Trời?", "Mỗi khi trời sắp mưa, chú Cóc thường làm gì nhỉ?"],
+    },
+    {
+        "title": "Sơn Tinh Thủy Tinh",
+        "aliases": ("son tinh thuy tinh", "son tinh", "mi nuong"),
+        "tags": ("truyen thuyet", "viet nam"),
+        "oled_face": "awe",
+        "versions": {
+            "2-4": (
+                "Vua Hùng chọn chồng cho công chúa Mị Nương và hẹn ai mang lễ vật đến sớm sẽ thắng. "
+                "Thần Núi Sơn Tinh thức dậy thật sớm mang voi chín ngà, gà chín cựa, ngựa chín hồng mao đến trước nên đón được công chúa. "
+                "Thần Nước Thủy Tinh đến muộn dâng nước lên cao, nhưng Sơn Tinh nâng núi cao hơn để bảo vệ dân làng bình yên."
+            ),
+            "4-8": (
+                "Vua Hùng thứ mười tám có nàng công chúa Mị Nương xinh đẹp. Cả thần núi Sơn Tinh lẫn thần nước Thủy Tinh đều tài giỏi đến cầu hôn. "
+                "Vua Hùng bèn ra điều kiện: sáng hôm sau ai mang đủ sính lễ gồm voi chín ngà, gà chín cựa, ngựa chín hồng mao đến trước sẽ được rước dâu. "
+                "Sáng sớm tinh mơ, Sơn Tinh đem đủ lễ vật đến trước và rước Mị Nương về núi Tản Viên. Thủy Tinh đến sau tức giận hô mưa gọi gió dâng nước đánh Sơn Tinh, "
+                "nhưng nước dâng cao bao nhiêu Sơn Tinh lại dời núi cao hơn bấy nhiêu, cuối cùng Thủy Tinh đành rút quân về biển."
+            ),
+            "8-12": (
+                "Truyền thuyết Sơn Tinh Thủy Tinh lý giải hiện tượng lũ lụt hằng năm ở đồng bằng Bắc Bộ và ca ngợi công cuộc trị thủy kiên cường của người Việt cổ. "
+                "Hai vị thần tượng trưng cho sức mạnh núi non vững chãi và thủy triều bão lũ dữ dội. Dù Thủy Tinh năm nào cũng dâng nước trả thù, "
+                "nhân dân dưới sự dẫn dắt của Sơn Tinh luôn đắp đê nâng đất cao hơn dòng lũ, khẳng định ý chí chinh phục thiên nhiên."
+            ),
+        },
+        "moral": "Luôn chuẩn bị chu đáo, đúng hẹn và giữ vững ý chí kiên cường trước mọi thử thách khó khăn.",
+        "questions": ["Sơn Tinh là thần gì và Thủy Tinh là thần gì hả con?", "Vua Hùng đã yêu cầu những lễ vật đặc biệt nào?"],
+    },
+    {
+        "title": "Sự Tích Bánh Chưng Bánh Dày",
+        "aliases": ("banh chung banh day", "lang lieu", "su tich banh chung"),
+        "tags": ("truyen thuyet", "tet", "viet nam"),
+        "oled_face": "heart",
+        "versions": {
+            "2-4": (
+                "Vua Hùng muốn tìm món ngon nhất dâng tổ tiên ngày Tết. Các anh khác tìm cao lương mỹ vị, còn chàng hoàng tử út Lang Liêu hiền lành dùng hạt gạo trắng thơm làm ra hai loại bánh: "
+                "bánh dày tròn như bầu trời và bánh chưng vuông xanh lá dong tượng trưng cho mặt đất. Vua cha khen ngon và chọn Lang Liêu nối ngôi."
+            ),
+            "4-8": (
+                "Về già, vua Hùng thứ sáu muốn truyền ngôi cho người con nào dâng được món ăn ý nghĩa nhất trong lễ Tiên vương. "
+                "Các hoàng tử đua nhau lên rừng xuống biển tìm của ngon vật lạ. Riêng Lang Liêu mồ côi mẹ từ nhỏ, sống gần dân làm ruộng nên được thần mách bảo: trong trời đất không gì quý bằng hạt gạo nuôi sống con người. "
+                "Chàng dùng gạo nếp trắng giã làm bánh dày hình tròn tượng trưng cho Trời, và gói gạo nếp, đỗ xanh, thịt lợn trong lá dong thành bánh chưng hình vuông tượng trưng cho Đất. "
+                "Vua cha nếm thấy thơm ngon lại hàm chứa đạo lý uống nước nhớ nguồn nên truyền ngôi cho Lang Liêu."
+            ),
+            "8-12": (
+                "Sự tích Bánh Chưng Bánh Dày giải thích nguồn gốc phong tục gói bánh ngày Tết cổ truyền của người Việt. "
+                "Trong khi các hoàng tử khác tìm sơn hào hải vị đắt đỏ, Lang Liêu chọn chính nông sản quen thuộc của nền văn minh lúa nước: gạo nếp, đậu xanh, lá dong, thịt lợn. "
+                "Chiếc bánh dày tròn tượng trưng cho Trời, bánh chưng vuông tượng trưng cho Đất chứa đựng muôn loài, vừa thể hiện lòng hiếu thảo biết ơn cha mẹ, vừa tôn vinh giá trị lao động nông nghiệp."
+            ),
+        },
+        "moral": "Biết trân trọng hạt gạo, công sức người nông dân và luôn hiếu thảo với ông bà, cha mẹ.",
+        "questions": ["Bánh chưng hình gì và bánh dày hình gì tượng trưng cho Đất và Trời con nhỉ?", "Lang Liêu đã dùng nguyên liệu quen thuộc nào để làm bánh?"],
+    },
+    {
+        "title": "Chú Cuội Cung Trăng",
+        "aliases": ("chu cuoi", "cung trang", "trung thu"),
+        "tags": ("co tich", "ngu ngon", "viet nam"),
+        "oled_face": "sleepy",
+        "versions": {
+            "2-4": (
+                "Đêm rằm trăng sáng tròn vành vạnh, nhìn lên mặt trăng con sẽ thấy bóng cây đa và chú Cuội đang ngồi. "
+                "Chú Cuội có cây đa quý biết chữa bệnh cho mọi người. Một hôm cây đa bỗng bay vút lên trời, chú Cuội níu theo gốc cây và bay lên tận cung trăng êm đềm. "
+                "Bây giờ chú Cuội vẫn ngồi ngắm các bạn nhỏ rước đèn ông sao mỗi đêm Trung thu đấy, chúc bé ngủ thật ngon nhé!"
+            ),
+            "4-8": (
+                "Ngày xưa có anh tiều phu tên Cuội tình cờ tìm được cây đa thần có lá chữa lành mọi vết thương. Cuội đào cây đem về trồng trước sân để cứu giúp dân làng. "
+                "Chàng dặn vợ tuyệt đối không tưới nước bẩn vào gốc cây, kẻo cây bay mất lên trời. Nhưng một hôm vợ Cuội lỡ quên lời dặn, cây đa liền bật rễ bay bổng lên không trung. "
+                "Cuội chạy về kịp nắm lấy rễ cây níu lại, nào ngờ sức cây quá mạnh kéo luôn chú Cuội bay thẳng lên cung trăng. Mỗi đêm trăng rằm tháng Tám, người ta vẫn nhìn lên trăng thấy bóng chú Cuội ngồi dưới gốc đa."
+            ),
+            "8-12": (
+                "Truyện cổ tích Chú Cuội cung trăng gắn liền với đêm hội Trăng Rằm Trung thu của thiếu nhi Việt Nam. "
+                "Khởi đầu từ tấm lòng nhân hậu cứu mẹ hổ con và phát hiện cây thuốc quý cứu người, Cuội luôn dặn giữ gìn gốc cây đa sạch sẽ linh thiêng. "
+                "Vì sơ suất của người vợ mà cây đa bật gốc bay lên mặt trăng, kéo theo chú Cuội mãi mãi ở lại trên đó, gợi nhắc mọi người nhớ giữ lời hứa và nâng niu thiên nhiên."
+            ),
+        },
+        "moral": "Nhớ giữ lời dặn của người lớn, biết yêu thương giúp đỡ mọi người và gìn giữ cây xanh.",
+        "questions": ["Khi nhìn lên mặt trăng tròn đêm Trung thu, con tưởng tượng thấy gì?", "Vì sao cây đa lại bay lên cung trăng?"],
+    },
+    {
+        "title": "Ăn Khế Trả Vàng",
+        "aliases": ("an khe tra vang", "cay khe", "qua khe"),
+        "tags": ("co tich", "viet nam"),
+        "oled_face": "happy",
+        "versions": {
+            "2-4": (
+                "Hai anh em được chia nhà, người anh tham lam lấy hết ruộng vườn, chỉ chừa cho em một cây khế ngọt. "
+                "Người em hiền lành chăm tưới cho cây khế sai trĩu quả. Có chú chim thần to lớn bay tới ăn khế rồi chở người em đi lấy vàng vừa đủ chiếc túi ba gang. "
+                "Người anh tham lam may túi to quá nên bị rơi xuống biển sâu."
+            ),
+            "4-8": (
+                "Ngày xưa có hai anh em nhà kia, cha mẹ mất sớm. Người anh tham lam chiếm hết tài sản, chỉ chia cho người em túp lều nhỏ và cây khế trước sân. "
+                "Người em không oán trách, ngày ngày chăm cây khế ra quả chín vàng. Một hôm có con chim lạ lớn bay đến ăn khế và nói: 'Ăn một quả, trả cục vàng, may túi ba gang, mang đi mà đựng'. "
+                "Người em thật thà may đúng chiếc túi ba gang, được chim chở ra đảo lấy vừa đủ vàng và sống cuộc đời sung túc hay giúp người nghèo. Người anh nghe chuyện đòi đổi gia tài lấy cây khế, rồi may hẳn túi mười hai gang nên nặng quá làm chim không bay nổi, hất anh ta rơi xuống biển."
+            ),
+            "8-12": (
+                "Ăn khế trả vàng là bài học sâu sắc về lòng nhân hậu đối lập với thói tham lam vô độ. "
+                "Người em chấp nhận phần thiệt thòi, chăm chỉ lao động và tuân thủ đúng lời hẹn với chim thần bằng chiếc túi ba gang vừa vặn, sau đó còn dùng của cải giúp đỡ xóm giềng. "
+                "Trái lại, người anh ích kỷ đã bội bạc tình thân lại còn tham lam may túi mười hai gang, cuối cùng tự chuốc lấy hậu quả vì chính lòng tham của mình."
+            ),
+        },
+        "moral": "Sống thật thà, biết đủ và yêu thương anh em; tham lam quá mức sẽ tự làm hại bản thân.",
+        "questions": ["Chú chim thần đã dặn may chiếc túi mấy gang con nhỉ?", "Vì sao người anh lại bị rơi xuống biển?"],
+    },
+    {
+        "title": "Sọ Dừa",
+        "aliases": ("so dua", "truyen so dua"),
+        "tags": ("co tich", "viet nam"),
+        "oled_face": "heart",
+        "versions": {
+            "2-4": (
+                "Có cậu bé sinh ra tròn xoe như quả dừa nhưng rất ngoan ngoãn, thông minh và thổi sáo cực hay. "
+                "Cậu giúp mẹ chăn bò béo tốt, lại được cô con gái út hiền hậu của phú ông yêu thương. "
+                "Cuối cùng cậu hóa thành chàng trai khôi ngô, đỗ trạng nguyên và sống hạnh phúc bên vợ hiền."
+            ),
+            "4-8": (
+                "Ngày xưa hai vợ chồng nghèo mãi mới sinh được một cậu bé không có chân tay, mình mẩy tròn lăn như quả dừa nên đặt tên là Sọ Dừa. "
+                "Dù vậy, Sọ Dừa rất thương mẹ, xin đi chăn bò thuê cho phú ông. Lạ thay, đàn bò của Sọ Dừa con nào cũng béo múp nhờ tiếng sáo du dương của chàng. "
+                "Trong ba cô con gái nhà phú ông, hai cô chị kiêu kỳ hay hắt hủi, chỉ có cô út hiền hậu đối xử tử tế và nhận ra Sọ Dừa vốn là chàng trai khôi ngô. "
+                "Hai người kết duyên, Sọ Dừa học hành đỗ Trạng nguyên và cùng cô út vượt qua mưu mô của hai cô chị."
+            ),
+            "8-12": (
+                "Truyện cổ tích Sọ Dừa gửi gắm thông điệp không nên đánh giá con người qua vẻ bề ngoài. "
+                "Sinh ra trong hình hài dị biệt, Sọ Dừa vẫn tự lập lao động, chăm chỉ học hành và tỏa sáng bằng tài năng cùng tấm lòng hiếu thảo. "
+                "Cô út nhà phú ông biết nhìn vào phẩm chất bên trong nên tìm thấy hạnh phúc xứng đáng, còn hai cô chị hám danh, độc ác phải bỏ đi vì xấu hổ."
+            ),
+        },
+        "moral": "Đừng bao giờ chê bai ngoại hình người khác; vẻ đẹp thật sự nằm ở tấm lòng tốt bụng và sự chăm chỉ.",
+        "questions": ["Trong ba cô con gái nhà phú ông, ai là người tốt bụng nhất với Sọ Dừa?", "Con nhớ bài học gì từ câu chuyện Sọ Dừa?"],
+    },
+    {
+        "title": "Sự Tích Bó Đũa",
+        "aliases": ("bo dua", "su tich bo dua", "cau chuyen bo dua"),
+        "tags": ("ngu ngon", "gia dinh", "ngu ngon"),
+        "oled_face": "sleepy",
+        "versions": {
+            "2-4": (
+                "Có một gia đình có nhiều anh em nhưng thỉnh thoảng lại cãi nhau. Người cha cầm một bó đũa đưa cho các con bẻ nhưng chẳng ai bẻ gãy nổi. "
+                "Khi tháo bó đũa ra từng chiếc một, ai cũng bẻ gãy dễ dàng. Từ đó các anh em hiểu ra: đoàn kết yêu thương nhau sẽ thật khỏe mạnh!"
+            ),
+            "4-8": (
+                "Ngày xưa có một người cha có đông con nhưng các con lớn lên lại hay tị nạnh, cãi vã không hòa thuận. "
+                "Một hôm, người cha đặt một bó đũa buộc chặt lên bàn và bảo ai bẻ gãy được cả bó sẽ thưởng túi tiền. Cả năm người con thay nhau bẻ hết sức vẫn không gãy nổi chiếc nào. "
+                "Người cha bèn cởi dây, rút từng chiếc đũa ra và bẻ gãy tách tách rất nhẹ nhàng. Ông nhẹ nhàng bảo: chia rẽ thì yếu ớt như chiếc đũa lẻ, còn đoàn kết yêu thương nhau thì không ai thắng nổi."
+            ),
+            "8-12": (
+                "Câu chuyện Bó đũa là ngụ ngôn kinh điển về sức mạnh của sự đoàn kết trong gia đình và tập thể. "
+                "Bằng thực nghiệm trực quan dễ hiểu — bẻ cả bó đũa không gãy nhưng bẻ từng chiếc lại gãy ngay — người cha đã giúp các con tự nhận ra giá trị của tình thân, sự nhường nhịn và đồng lòng."
+            ),
+        },
+        "moral": "Anh chị em và bạn bè phải yêu thương, đùm bọc, đoàn kết với nhau thì mới mạnh mẽ.",
+        "questions": ["Vì sao bẻ từng chiếc đũa thì dễ gãy mà bẻ cả bó đũa lại không gãy?", "Ở nhà con có hay chia sẻ đồ chơi và nhường nhịn mọi người không?"],
+    },
+]
+
+
+async def _fetch_story_from_wiki(topic: str) -> str | None:
+    q_clean = (topic or "").strip()
+    if not q_clean:
+        return None
+    cache_key = f"story_wiki:{_norm_vi(q_clean)}"
+    cached = _get_cached(cache_key, ttl_sec=3600)
+    if cached:
+        return cached
+    try:
+        async with httpx.AsyncClient(timeout=5.0, headers=WIKI_HEADERS, follow_redirects=True) as client:
+            rw = await client.get(
+                "https://vi.wikipedia.org/w/api.php",
+                params={"action": "query", "list": "search", "srsearch": f"{q_clean} truyện cổ tích", "format": "json", "srlimit": 2},
+            )
+            hits = ((rw.json() or {}).get("query") or {}).get("search") or []
+            if not hits:
+                rw = await client.get(
+                    "https://vi.wikisource.org/w/api.php",
+                    params={"action": "query", "list": "search", "srsearch": q_clean, "format": "json", "srlimit": 2},
+                )
+                hits = ((rw.json() or {}).get("query") or {}).get("search") or []
+            if not hits:
+                return None
+            title = hits[0].get("title", "")
+            enc = urllib.parse.quote(title.replace(" ", "_"), safe="")
+            rs = await client.get(f"https://vi.wikipedia.org/api/rest_v1/page/summary/{enc}")
+            if rs.status_code == 200 and (rs.json() or {}).get("extract"):
+                extract = re.sub(r"\[\d+\]", "", rs.json()["extract"]).strip()
+                res = (
+                    f"Truyện '{title}' (tham khảo từ Wikipedia Tiếng Việt):\n"
+                    f"{extract[:750]}\n\n"
+                    "Bài học gợi ý: Hãy sống thật thà, nhân hậu và biết quan tâm đến mọi người xung quanh.\n"
+                    "Câu hỏi cho bé: Con thấy nhân vật chính trong câu chuyện này có điểm nào đáng khen nhất?\n"
+                    "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                )
+                return _set_cached(cache_key, res)
+    except Exception:
+        return None
+    return None
+
+
+async def tool_kids_storytelling(topic: Any = "", age_group: Any = "4-8") -> str:
+    t_raw = (str(topic) if topic is not None else "").strip()
+    t_norm = _norm_vi(t_raw)
+    age_str = (str(age_group) if age_group is not None else "4-8").strip() or "4-8"
+    age_raw = _norm_vi(age_str)
+
+    if any(k in age_raw for k in ("2 4", "24", "mam non", "nho", "2 tuoi", "3 tuoi", "4 tuoi")) and "4 8" not in age_raw:
+        age_key, age_label = "2-4", "2–4 tuổi (ngắn gọn, dịu dàng)"
+    elif any(k in age_raw for k in ("8 12", "812", "lon", "tieu hoc lon", "9", "10", "11", "12")):
+        age_key, age_label = "8-12", "8–12 tuổi (chi tiết, sâu sắc)"
+    else:
+        m_age = re.search(r"\b(\d{1,2})\b", age_raw)
+        if m_age and int(m_age.group(1)) <= 3:
+            age_key, age_label = "2-4", "2–4 tuổi (ngắn gọn, dịu dàng)"
+        elif m_age and int(m_age.group(1)) >= 9:
+            age_key, age_label = "8-12", "8–12 tuổi (chi tiết, sâu sắc)"
+        else:
+            age_key, age_label = "4-8", "4–8 tuổi (cổ tích sinh động)"
+
+    is_bedtime = any(k in t_norm for k in ("ngu", "bedtime", "buoi toi", "ru ngu"))
+    chosen: dict[str, Any] | None = None
+
+    if not t_norm or t_norm in ("ngau nhien", "bat ky", "random", "ke chuyen"):
+        chosen = random.choice(_KIDS_STORIES)
+    elif is_bedtime:
+        bedtime_pool = [s for s in _KIDS_STORIES if s["oled_face"] in ("sleepy", "heart")]
+        chosen = random.choice(bedtime_pool or _KIDS_STORIES)
+    else:
+        for st in _KIDS_STORIES:
+            st_title = _norm_vi(st["title"])
+            if (
+                t_norm == st_title
+                or (len(t_norm) >= 2 and (t_norm in st_title or st_title in t_norm))
+                or any(a == t_norm or (len(t_norm) >= 2 and (a in t_norm or t_norm in a)) for a in st["aliases"])
+            ):
+                chosen = st
+                break
+
+    if chosen is None:
+        wiki_story = await _fetch_story_from_wiki(t_raw)
+        if wiki_story:
+            return wiki_story
+        avail = ", ".join(s["title"] for s in _KIDS_STORIES[:6])
+        return (
+            f"Hiện chưa tìm thấy truyện '{t_raw}' trong kho truyện cổ tích. "
+            f"Bé có thể chọn các truyện quen thuộc rất hay như: {avail} (hoặc nói 'kể chuyện ngủ ngon').\n"
+            "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+        )
+
+    oled_face = "sleepy" if is_bedtime else chosen["oled_face"]
+    body = chosen["versions"][age_key]
+    q_lines = "\n".join(f"• {q}" for q in chosen["questions"])
+    return (
+        f"Kể chuyện cho bé ({age_label}) — {chosen['title']}:\n\n"
+        f"{body}\n\n"
+        f"Bài học ý nghĩa: {chosen['moral']}\n"
+        f"Câu hỏi tương tác cùng bé:\n{q_lines}\n"
+        f"[Biểu cảm màn hình OLED phù hợp: '{oled_face}' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='{oled_face}')]"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 26. COOKING INSTRUCTOR (DẠY NẤU ĂN)
+# ---------------------------------------------------------------------------
+_VN_RECIPES: list[dict[str, Any]] = [
+    {
+        "name": "Phở bò Hà Nội",
+        "aliases": ("pho bo", "pho ha noi", "pho"),
+        "prep_time": "25 phút",
+        "cook_time": "90 phút (hầm xương)",
+        "servings": "4 tô",
+        "tokens": ("thit bo", "banh pho", "xuong bo", "hanh tay", "gung", "que", "hoi", "thao qua", "hanh la"),
+        "ingredients_text": "500g bắp/nạm bò, 1kg xương ống bò, 500g bánh phở tươi, 1 củ hành tây, 1 củ gừng, hoa hồi, quế thanh, thảo quả, hành lá, rau mùi, nước mắm, muối.",
+        "steps": [
+            "Bước 1 (Sơ chế & chần xương): Rửa sạch xương bò, đun sôi 3 phút với chút muối rồi đổ bỏ nước đầu để nước dùng trong không hôi.",
+            "Bước 2 (Nướng thơm gia vị): Nướng hành tây, gừng cho xém vỏ, cạo sạch vỏ cháy; rang thơm hoa hồi, quế, thảo quả ở lửa nhỏ 2 phút rồi cho vào túi lọc.",
+            "Bước 3 (Ninh nước dùng): Hầm xương với 2,5 lít nước ở lửa nhỏ liu riu 60–90 phút, hớt bọt kỹ, nêm nước mắm và đường phèn vừa ăn.",
+            "Bước 4 (Trình bày & thưởng thức): Chần bánh phở qua nước sôi 15 giây, xếp thịt bò thái mỏng lên trên, rắc hành lá và chan nước dùng đang sôi sùng sục.",
+        ],
+        "tip": "Không đậy kín nắp khi ninh xương và luôn giữ lửa liu riu để nước phở trong vắt, ngọt thanh.",
+    },
+    {
+        "name": "Bún chả Hà Nội",
+        "aliases": ("bun cha", "bun cha ha noi"),
+        "prep_time": "20 phút",
+        "cook_time": "20 phút",
+        "servings": "3–4 phần",
+        "tokens": ("thit ba chi", "thit bam", "thit heo", "bun", "nuoc mam", "du du", "ca rot", "toi", "ot", "rau song"),
+        "ingredients_text": "400g thịt ba chỉ, 300g thịt nạc vai băm, 600g bún tươi, đu đủ xanh, cà rốt, hành tím, tỏi, nước mắm ngon, đường, giấm, hạt tiêu, rau sống.",
+        "steps": [
+            "Bước 1 (Ướp thịt): Ướp thịt ba chỉ thái miếng và thịt băm nặn viên với hành tỏi băm, nước mắm, chút nước hàng, mật ong và tiêu trong 30 phút.",
+            "Bước 2 (Làm đồ chua): Thái mỏng đu đủ xanh, cà rốt, bóp nhẹ chút muối rồi rửa sạch, ngâm hỗn hợp giấm đường tỏi ớt 15 phút.",
+            "Bước 3 (Nướng chả): Nướng thịt trên than hoa hoặc nồi chiên không dầu ở 180°C trong 12–15 phút (lật giữa chừng) cho vàng xém cạnh thơm lừng.",
+            "Bước 4 (Pha nước chấm): Đun ấm hỗn hợp tỷ lệ 1 nước mắm : 1 đường : 1 giấm : 4 nước lọc, thả thịt nướng và đồ chua vào bát, ăn kèm bún và rau sống.",
+        ],
+        "tip": "Thêm 1 thìa dầu hào và chút mật ong khi ướp giúp chả mềm ẩm, không bị khô khi nướng.",
+    },
+    {
+        "name": "Thịt kho tàu (Thịt kho trứng)",
+        "aliases": ("thit kho tau", "thit kho trung", "thit kho"),
+        "prep_time": "20 phút",
+        "cook_time": "45 phút",
+        "servings": "4 người",
+        "tokens": ("thit ba chi", "thit heo", "trung vit", "trung ga", "nuoc dua", "nuoc mam", "hanh tim", "toi", "duong"),
+        "ingredients_text": "600g thịt ba chỉ ngon, 6 quả trứng gà/vịt luộc bóc vỏ, 400ml nước dừa tươi, hành tím, tỏi băm, nước mắm, đường, hạt tiêu.",
+        "steps": [
+            "Bước 1 (Ướp thịt): Thái thịt miếng vuông 4cm, ướp với 2 thìa nước mắm, 1 thìa đường, hành tỏi băm và tiêu trong 25 phút.",
+            "Bước 2 (Thắng nước màu): Đun 2 thìa đường với chút nước ở lửa nhỏ tới khi chuyển màu cánh gián đẹp mắt thì tắt bếp, thêm ít nước ấm.",
+            "Bước 3 (Xào săn & kho): Xào săn thịt ở lửa vừa 4 phút rồi đổ nước màu và nước dừa tươi ngập mặt thịt, đun sôi rồi hạ lửa nhỏ.",
+            "Bước 4 (Cho trứng & hoàn thành): Kho liu riu 30 phút cho thịt mềm trong, thả trứng đã luộc vào kho thêm 12–15 phút cho thấm vị rồi tắt bếp.",
+        ],
+        "tip": "Không nêm muối quá sớm và dùng nước dừa tươi giúp thịt có màu hổ phách óng ả, vị béo mềm tự nhiên.",
+    },
+    {
+        "name": "Canh chua cá lóc miền Nam",
+        "aliases": ("canh chua ca loc", "canh chua ca", "canh chua"),
+        "prep_time": "15 phút",
+        "cook_time": "15 phút",
+        "servings": "4 người",
+        "tokens": ("ca loc", "ca", "ca chua", "thom", "dua", "me", "bac ha", "dau bap", "gia do", "ngo gai", "rau om"),
+        "ingredients_text": "1 con cá lóc 600g cắt khúc, 2 quả cà chua, 1/4 quả thơm (dứa), 50g me chua, dọc mùng (bạc hà), đậu bắp, giá đỗ, ngò gai, rau om, tỏi phi, nước mắm.",
+        "steps": [
+            "Bước 1 (Sơ chế): Rửa cá lóc với muối và chanh cho sạch nhớt; dầm me với nước ấm lọc lấy nước cốt; thái múi cau cà chua, cắt lát thơm và đậu bắp.",
+            "Bước 2 (Nấu nước dùng): Phi thơm tỏi với chút dầu ăn, cho nửa phần cà chua vào xào tạo màu rồi đổ 1,2 lít nước và nước cốt me vào đun sôi.",
+            "Bước 3 (Nấu cá): Nước sôi lớn thì thả cá vào nấu lửa vừa 7–8 phút cho cá chín tới (không đảo mạnh tránh nát cá), nêm đường, muối, nước mắm cân bằng chua ngọt.",
+            "Bước 4 (Hoàn thiện): Cho thơm, đậu bắp, bạc hà sôi 2 phút rồi tắt bếp, thả giá đỗ, ngò gai, rau om và rắc tỏi phi lên trên.",
+        ],
+        "tip": "Thả cá lúc nước thật sôi giúp thịt cá săn chắc không tanh; giá đỗ cho vào sau cùng để giữ độ giòn.",
+    },
+    {
+        "name": "Cá kho tộ",
+        "aliases": ("ca kho to", "ca kho"),
+        "prep_time": "15 phút",
+        "cook_time": "30 phút",
+        "servings": "3–4 người",
+        "tokens": ("ca loc", "ca basa", "ca", "thit ba chi", "nuoc mam", "duong", "ot", "hanh la", "tieu"),
+        "ingredients_text": "500g cá lóc hoặc cá basa cắt khúc, 100g thịt ba chỉ (tùy thích), 3 thìa nước mắm, 2 thìa đường, hành tím, ớt, hành lá, tiêu xay.",
+        "steps": [
+            "Bước 1 (Ướp cá): Rửa sạch cá với muối, để ráo rồi ướp với nước mắm, hành tím băm, tiêu, chút đường trong 20 phút cho chắc thịt.",
+            "Bước 2 (Làm nước hàng): Thắng đường với 1 thìa dầu ăn tới màu cánh gián, lót vài lát thịt ba chỉ dưới đáy nồi đất (tộ) rồi xếp cá lên.",
+            "Bước 3 (Kho lửa nhỏ): Đổ nước ướp và thêm nửa bát nước sôi (hoặc nước dừa) xâm xấp mặt cá, đun sôi rồi hạ lửa liu riu 20–25 phút.",
+            "Bước 4 (Sốt sánh): Khi nước kho sánh lại sền sệt, thêm ớt trái, hành lá cắt khúc và rắc nhiều tiêu đen trước khi tắt bếp.",
+        ],
+        "tip": "Dùng nước nóng châm vào khi kho giúp cá không bị tanh và giữ được độ săn bóng.",
+    },
+    {
+        "name": "Trứng chiên thịt bằm hành lá (hoặc trứng chiên cà chua)",
+        "aliases": ("trung chien", "trung ran", "trung chien ca chua", "trung sot ca chua"),
+        "prep_time": "5 phút",
+        "cook_time": "7 phút",
+        "servings": "2–3 người",
+        "tokens": ("trung", "trung ga", "hanh la", "ca chua", "thit bam", "nuoc mam"),
+        "ingredients_text": "3–4 quả trứng gà, 2 nhánh hành lá thái nhỏ (có thể thêm 100g thịt băm hoặc 2 quả cà chua), 1 thìa nước mắm, chút tiêu.",
+        "steps": [
+            "Bước 1 (Đánh trứng): Đập trứng vào tô, thêm hành lá, 1 thìa nhỏ nước mắm, chút tiêu và 1 thìa nước lọc (giúp trứng bông xốp), đánh đều.",
+            "Bước 2 (Xào nhân nếu có): Nếu dùng thịt băm hoặc cà chua, phi thơm hành tím rồi xào chín nhân ở lửa vừa 3 phút trước.",
+            "Bước 3 (Chiên trứng): Làm nóng chảo với 1,5 thìa dầu ăn ở lửa vừa, đổ trứng vào láng đều mặt chảo 2–3 phút tới khi mặt dưới vàng xốp.",
+            "Bước 4 (Hoàn thành): Gấp đôi hoặc lật mặt chiên thêm 1 phút cho chín thơm rồi cắt miếng vừa ăn.",
+        ],
+        "tip": "Cho 1 thìa nước lọc hoặc vài giọt nước cốt chanh khi đánh trứng sẽ giúp trứng chiên mềm mịn và phồng xốp hơn.",
+    },
+    {
+        "name": "Rau muống xào tỏi",
+        "aliases": ("rau muong xao toi", "rau muong xao"),
+        "prep_time": "10 phút",
+        "cook_time": "5 phút",
+        "servings": "3 người",
+        "tokens": ("rau muong", "toi", "dau an", "dau hao", "nuoc mam"),
+        "ingredients_text": "1 bó rau muống non (400g), 1 củ tỏi đập dập băm vừa, dầu ăn, hạt nêm/dầu hào, vài giọt nước cốt chanh hoặc đá lạnh.",
+        "steps": [
+            "Bước 1 (Nhặt & chần rau): Nhặt rau muống bỏ lá già, rửa sạch. Đun sôi nồi nước với chút muối, chần rau nhanh 45 giây rồi vớt ngay vào tô nước lạnh để giữ màu xanh mướt.",
+            "Bước 2 (Phi tỏi): Đun nóng chảo với 2 thìa dầu ăn ở lửa lớn, cho nửa lượng tỏi vào phi thơm vàng.",
+            "Bước 3 (Xào lửa lớn): Vớt rau thật ráo, đổ vào chảo đảo nhanh tay ở lửa lớn trong 90 giây, nêm dầu hào và hạt nêm.",
+            "Bước 4 (Dậy mùi): Cho phần tỏi đập dập còn lại vào đảo thêm 15 giây rồi tắt bếp cho ra đĩa ngay.",
+        ],
+        "tip": "Chia tỏi làm 2 lần (phi trước + cho vào sau cùng) và xào nhanh lửa lớn giúp rau giòn xanh không bị thâm.",
+    },
+    {
+        "name": "Bánh mì ốp la & pate nóng giòn",
+        "aliases": ("banh mi", "banh mi op la", "banh mi thit"),
+        "prep_time": "5 phút",
+        "cook_time": "6 phút",
+        "servings": "2 ổ",
+        "tokens": ("banh mi", "trung", "pate", "xuc xich", "dua leo", "ca chua", "rau mui", "nuoc tuong"),
+        "ingredients_text": "2 ổ bánh mì giòn, 2 quả trứng gà, 2 thìa pate gan, dưa leo, cà chua, rau mùi (ngò rí), nước tương, tương ớt, chút bơ.",
+        "steps": [
+            "Bước 1 (Làm nóng bánh): Nướng sơ bánh mì trên chảo khô hoặc nồi chiên không dầu 160°C trong 2 phút cho vỏ giòn rụm.",
+            "Bước 2 (Ốp la trứng): Đun chảy chút bơ/dầu ăn ở lửa nhỏ, đập trứng vào chiên 2–3 phút giữ lòng đào, rắc chút tiêu muối.",
+            "Bước 3 (Làm nóng pate): Áp chảo nhẹ pate và xúc xích (nếu có) trong 1 phút cho dậy mùi thơm.",
+            "Bước 4 (Kẹp bánh): Rạch dọc ổ bánh mì, phết pate, xếp dưa leo, cà chua, trứng ốp la, rau mùi và rưới nước tương, tương ớt.",
+        ],
+        "tip": "Chiên trứng ốp la ở lửa nhỏ đậy nắp 1 phút giúp mặt trên chín đều mà lòng đỏ vẫn sánh dẻo.",
+    },
+    {
+        "name": "Gỏi cuốn tôm thịt",
+        "aliases": ("goi cuon", "goi cuon tom thit"),
+        "prep_time": "20 phút",
+        "cook_time": "15 phút",
+        "servings": "10–12 cuốn",
+        "tokens": ("tom", "thit ba chi", "banh trang", "bun", "rau song", "xa lach", "he", "tuong den", "lac"),
+        "ingredients_text": "300g tôm tươi, 300g thịt ba chỉ, 1 gói bánh tráng mỏng, 300g bún tươi, xà lách, rau thơm, lá hẹ, dưa leo, tương đen/mắm nêm, lạc rang.",
+        "steps": [
+            "Bước 1 (Luộc thịt & tôm): Luộc thịt ba chỉ với chút muối hành tím 15 phút rồi ngâm nước nguội thái lát mỏng; luộc tôm với chút rượu/gừng 3 phút cho đỏ đẹp rồi bóc vỏ chẻ đôi.",
+            "Bước 2 (Chuẩn bị rau): Rửa sạch xà lách, rau thơm, hẹ cắt khúc, dưa leo bỏ ruột thái thanh dài.",
+            "Bước 3 (Cuốn gỏi): Làm ẩm nhẹ bánh tráng, xếp xà lách, bún, thịt, dưa leo lên phần dưới, cuộn nửa vòng rồi đặt 2 nửa tôm và nhánh hẹ ló ra ngoài, gấp hai mép và cuốn chặt tay.",
+            "Bước 4 (Pha nước chấm): Phi thơm tỏi với tương đen, chút bơ đậu phộng và nước lọc cho sánh mịn, rắc lạc rang giã dập.",
+        ],
+        "tip": "Không nhúng bánh tráng quá ướt để tránh bị rách, chỉ cần thoa nhẹ nước lọc lên mặt bánh.",
+    },
+    {
+        "name": "Cơm tấm sườn nướng bì chả",
+        "aliases": ("com tam", "suon nuong", "com suon"),
+        "prep_time": "30 phút",
+        "cook_time": "20 phút",
+        "servings": "3 đĩa",
+        "tokens": ("suon heo", "thit suon", "gao tam", "nuoc mam", "mat ong", "sa", "hanh la", "ca chua", "dua leo"),
+        "ingredients_text": "500g sườn cốt lết có mỡ, 2 chén gạo tấm, 2 thìa mật ong, sả băm, tỏi, hành tím, dầu hào, nước mắm, sữa đặc, hành lá làm mỡ hành.",
+        "steps": [
+            "Bước 1 (Dần & ướp sườn): Dùng sống dao dần nhẹ miếng sườn cho mềm, khứa nhẹ viền mỡ để không cong, ướp sả tỏi vắt nước cốt + mật ong + sữa đặc + dầu hào + nước mắm 45 phút.",
+            "Bước 2 (Nấu cơm & mỡ hành): Vo gạo tấm nấu vừa nước để hạt tơi; đun nóng dầu rồi dội vào bát hành lá thái nhỏ thêm xíu muối tạo mỡ hành xanh.",
+            "Bước 3 (Nướng sườn): Nướng sườn trên than hoa hoặc nồi chiên không dầu 180°C khoảng 14–16 phút, giữa chừng phết thêm nước sốt ướp cho bóng mọng.",
+            "Bước 4 (Pha mắm ngọt): Đun 1 mắm : 1 đường : 1,5 nước cho hơi sánh rồi thêm tỏi ớt băm, bày cơm tấm, sườn nướng, mỡ hành và đồ chua.",
+        ],
+        "tip": "Chỉ dùng nước cốt hành tỏi sả (bỏ xác) khi ướp sườn để lúc nướng miếng sườn vàng óng, không bị cháy đen.",
+    },
+    {
+        "name": "Gà kho gừng sả đậm đà",
+        "aliases": ("ga kho gung", "ga kho sa", "ga kho"),
+        "prep_time": "15 phút",
+        "cook_time": "25 phút",
+        "servings": "3–4 người",
+        "tokens": ("thit ga", "ga", "gung", "sa", "nuoc mam", "hanh tim", "ot", "tieu"),
+        "ingredients_text": "600g thịt gà chặt miếng vừa ăn, 1 củ gừng tươi thái sợi, 2 cây sả băm, hành tím, nước mắm, đường, hạt nêm, tiêu.",
+        "steps": [
+            "Bước 1 (Sơ chế & ướp gà): Chà xát gà với muối gừng rửa sạch, ướp 2 thìa nước mắm, 1 thìa đường, nửa phần gừng sợi, sả băm và tiêu trong 20 phút.",
+            "Bước 2 (Xào săn): Phi thơm hành tím và sả với 1,5 thìa dầu ăn, đổ gà vào đảo lửa lớn 5 phút cho thịt săn và vàng nhẹ cạnh.",
+            "Bước 3 (Kho thấm vị): Hạ lửa vừa, thêm 1/3 bát nước nóng kho 15 phút cho nước cạn sánh lại.",
+            "Bước 4 (Hoàn thiện): Cho nốt gừng thái sợi còn lại và vài lát ớt vào đảo đều 2 phút rồi tắt bếp.",
+        ],
+        "tip": "Cho gừng làm hai lần (lần đầu để khử mùi thấm thịt, lần cuối để giữ mùi thơm cay nồng tươi mới).",
+    },
+    {
+        "name": "Canh bí đỏ thịt bằm bổ dưỡng",
+        "aliases": ("canh bi do", "bi do thit bam"),
+        "prep_time": "10 phút",
+        "cook_time": "15 phút",
+        "servings": "4 người",
+        "tokens": ("bi do", "thit bam", "hanh la", "ngo gai", "hanh tim"),
+        "ingredients_text": "400g bí đỏ gọt vỏ cắt miếng vừa ăn, 150g thịt nạc băm, hành tím, hành lá, ngò gai, hạt nêm, nước mắm, tiêu.",
+        "steps": [
+            "Bước 1 (Ướp & xào thịt): Ướp thịt băm với hành tím băm, chút hạt nêm và tiêu 5 phút rồi xào thơm trên nồi với 1 thìa dầu ăn.",
+            "Bước 2 (Nấu nước dùng): Đổ 1 lít nước vào nồi thịt xào đun sôi, hớt bọt cho nước canh trong.",
+            "Bước 3 (Nấu bí): Thả bí đỏ vào nấu lửa vừa 10–12 phút tới khi bí chín bở mềm nhưng chưa nát.",
+            "Bước 4 (Nêm nếm): Nêm 1 thìa nước mắm cho thơm, thả hành lá và ngò gai thái nhỏ rồi tắt bếp.",
+        ],
+        "tip": "Chọn bí đỏ hồ lô vỏ sần cứng cuống tươi thì nấu canh sẽ rất bở và ngọt tự nhiên.",
+    },
+    {
+        "name": "Đậu hũ sốt cà chua (Đậu phụ sốt cà)",
+        "aliases": ("dau hu sot ca chua", "dau phu sot ca chua", "dau sot ca", "dau hu"),
+        "prep_time": "10 phút",
+        "cook_time": "12 phút",
+        "servings": "3 người",
+        "tokens": ("dau hu", "dau phu", "ca chua", "hanh la", "hanh tim", "nuoc mam"),
+        "ingredients_text": "3 bìa đậu hũ trắng, 3 quả cà chua chín, hành tím, hành lá, dầu ăn, nước mắm (hoặc nước tương nếu ăn chay), đường.",
+        "steps": [
+            "Bước 1 (Chiên đậu): Thái đậu thành miếng vuông vừa ăn, chiên vàng đều hai mặt ở lửa vừa (khoảng 5 phút) rồi vớt ra giấy thấm dầu.",
+            "Bước 2 (Làm sốt cà chua): Phi thơm hành tím, cho cà chua thái nhỏ với 1/3 thìa muối xào nhuyễn, thêm nửa bát nước lọc nấu sánh.",
+            "Bước 3 (Rim đậu): Nêm nước mắm, chút đường cân vị chua rồi thả đậu chiên vào rim lửa nhỏ 5 phút cho sốt bám đều quanh miếng đậu.",
+            "Bước 4 (Hoàn thiện): Rắc hành lá thái nhỏ và chút tiêu xay lên trên, ăn nóng với cơm trắng.",
+        ],
+        "tip": "Chạm nhẹ chút muối vào dầu khi chiên giúp đậu không bị bắn dầu và giòn vàng hơn.",
+    },
+    {
+        "name": "Thịt bò xào rau củ (Bông cải / Hành tây / Cà rốt)",
+        "aliases": ("bo xao", "thit bo xao", "bo xao rau cu"),
+        "prep_time": "15 phút",
+        "cook_time": "6 phút",
+        "servings": "3 người",
+        "tokens": ("thit bo", "bong cai", "ca rot", "hanh tay", "toi", "dau hao"),
+        "ingredients_text": "300g thịt bò thăn thái mỏng, 1 bông cải xanh (hoặc ớt chuông, cần tỏi tây), 1/2 củ cà rốt, 1/2 củ hành tây, tỏi băm, dầu hào, hạt tiêu.",
+        "steps": [
+            "Bước 1 (Ướp bò mềm): Ướp thịt bò thái mỏng ngang thớ với 1 thìa dầu hào, tỏi băm, tiêu và 1 thìa dầu ăn (dầu ăn giữ bò mềm mọng) trong 15 phút.",
+            "Bước 2 (Chần sơ rau củ): Chần bông cải và cà rốt trong nước sôi 1 phút rồi xả nước nguội cho giòn xanh.",
+            "Bước 3 (Xào bò lửa lớn): Đun chảo thật nóng với tỏi, xào nhanh thịt bò ở lửa lớn 90 giây tới khi vừa tái chín tới thì trút ra đĩa riêng.",
+            "Bước 4 (Xào hợp): Xào rau củ và hành tây với chút dầu hào 2 phút, trút thịt bò trở lại đảo nhanh 20 giây rồi tắt bếp ngay.",
+        ],
+        "tip": "Thịt bò phải thái ngang thớ, xào riêng trên lửa lớn thật nhanh để không bị ra nước và không bị dai.",
+    },
+]
+
+
+def _tokenize_ingredients(raw_ing: Any) -> list[str]:
+    if isinstance(raw_ing, (list, tuple)):
+        raw_str = ", ".join(str(x) for x in raw_ing if x is not None)
+    else:
+        raw_str = str(raw_ing) if raw_ing is not None else ""
+    parts = re.split(r"[,;/\n]+", raw_str)
+    tokens: list[str] = []
+    for p in parts:
+        np = _norm_vi(p)
+        if not np:
+            continue
+        for sub in re.split(r"\bva\b", np):
+            sub_clean = sub.strip()
+            if sub_clean:
+                tokens.append(sub_clean)
+    return tokens
+
+
+async def _fallback_external_recipe(dish: str) -> str | None:
+    d_clean = (dish or "").strip()
+    if not d_clean:
+        return None
+    cache_key = f"recipe_ext:{_norm_vi(d_clean)}"
+    cached = _get_cached(cache_key, ttl_sec=1800)
+    if cached:
+        return cached
+
+    async with httpx.AsyncClient(timeout=5.0, follow_redirects=True) as client:
+        # 1. Vietnamese Wikipedia dish summary
+        try:
+            rw = await client.get(
+                "https://vi.wikipedia.org/w/api.php",
+                params={"action": "query", "list": "search", "srsearch": f"{d_clean} món ăn", "format": "json", "srlimit": 2},
+                headers=WIKI_HEADERS,
+            )
+            hits = ((rw.json() or {}).get("query") or {}).get("search") or []
+            if hits:
+                title = hits[0].get("title", "")
+                enc = urllib.parse.quote(title.replace(" ", "_"), safe="")
+                rs = await client.get(f"https://vi.wikipedia.org/api/rest_v1/page/summary/{enc}", headers=WIKI_HEADERS)
+                if rs.status_code == 200 and (rs.json() or {}).get("extract"):
+                    ext = re.sub(r"\[\d+\]", "", rs.json()["extract"]).strip()
+                    res = (
+                        f"Thông tin món '{title}' (từ Wikipedia Tiếng Việt):\n{ext[:550]}\n\n"
+                        "Gợi ý: Nếu bạn có sẵn nguyên liệu trong tủ lạnh (ví dụ: 'thịt, trứng, cà chua'), hãy đọc cho mình để mình gợi ý công thức từng bước chi tiết nhé!\n"
+                        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                    )
+                    return _set_cached(cache_key, res)
+        except Exception:
+            pass
+
+        # 2. TheMealDB (international dishes)
+        try:
+            rm = await client.get("https://www.themealdb.com/api/json/v1/1/search.php", params={"s": d_clean}, headers=BROWSER_HEADERS)
+            if rm.status_code == 200:
+                meals = (rm.json() or {}).get("meals") or []
+                if meals:
+                    m = meals[0]
+                    ings = []
+                    for idx in range(1, 13):
+                        ing_n = (m.get(f"strIngredient{idx}") or "").strip()
+                        meas = (m.get(f"strMeasure{idx}") or "").strip()
+                        if ing_n:
+                            ings.append(f"{ing_n} ({meas})" if meas else ing_n)
+                    instr = re.sub(r"\s+", " ", (m.get("strInstructions") or "")).strip()[:500]
+                    res = (
+                        f"Công thức món '{m.get('strMeal', d_clean)}' ({m.get('strArea', 'Quốc tế')}):\n"
+                        f"• Nguyên liệu chính: {', '.join(ings[:10])}\n"
+                        f"• Cách làm tóm tắt: {instr}\n"
+                        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+                    )
+                    return _set_cached(cache_key, res)
+        except Exception:
+            pass
+    return None
+
+
+def _format_recipe(recipe: dict[str, Any], user_tokens: list[str] | None = None) -> str:
+    lines = [
+        f"Hướng dẫn nấu món: {recipe['name']} (Chuẩn bị: {recipe['prep_time']} | Nấu: {recipe['cook_time']} | Khẩu phần: {recipe['servings']})",
+        f"• Nguyên liệu cần chuẩn bị: {recipe['ingredients_text']}",
+    ]
+    if user_tokens:
+        have = [t for t in user_tokens if any(t in tok or tok in t for tok in recipe["tokens"]) or t in _norm_vi(recipe["ingredients_text"])]
+        if have:
+            lines.append(f"• Nguyên liệu bạn đã có: {', '.join(have)}")
+        missing = [tok for tok in recipe["tokens"][:5] if not any(u in tok or tok in u for u in user_tokens)]
+        if missing:
+            lines.append(f"• Có thể cần bổ sung thêm nhóm: {', '.join(missing)}")
+    lines.append("Các bước thực hiện:")
+    lines.extend(f"• {st}" for st in recipe["steps"])
+    lines.append(f"• Mẹo đầu bếp: {recipe['tip']}")
+    lines.append("[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]")
+    return "\n".join(lines)
+
+
+async def tool_cooking_instructor(dish: Any = "", ingredients: Any = "") -> str:
+    d_raw = (str(dish) if dish is not None else "").strip()
+    d_norm = _norm_vi(d_raw)
+    if isinstance(ingredients, (list, tuple)):
+        i_raw = ", ".join(str(x).strip() for x in ingredients if x is not None).strip()
+    else:
+        i_raw = (str(ingredients) if ingredients is not None else "").strip()
+    user_tokens = _tokenize_ingredients(i_raw) if i_raw else []
+
+    if not d_norm and not user_tokens:
+        sample = ", ".join(r["name"] for r in _VN_RECIPES[:8])
+        return (
+            f"Bạn muốn nấu món gì hoặc đang có nguyên liệu gì trong tủ lạnh? "
+            f"Mình có thể hướng dẫn chi tiết các món quen thuộc như: {sample}...\n"
+            "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+        )
+
+    # 1. Exact/alias match on dish name
+    if d_norm:
+        matched_recipe: dict[str, Any] | None = None
+        for rec in _VN_RECIPES:
+            r_norm = _norm_vi(rec["name"])
+            if (
+                d_norm == r_norm
+                or (len(d_norm) >= 2 and (d_norm in r_norm or r_norm in d_norm))
+                or any(a == d_norm or (len(d_norm) >= 2 and (a in d_norm or d_norm in a)) for a in rec["aliases"])
+            ):
+                matched_recipe = rec
+                break
+        if matched_recipe is not None:
+            return _format_recipe(matched_recipe, user_tokens)
+
+    # 2. Match by available ingredients (either dish empty or unmatched)
+    if user_tokens:
+        scored: list[tuple[int, dict[str, Any], list[str]]] = []
+        for rec in _VN_RECIPES:
+            ing_blob = _norm_vi(rec["ingredients_text"])
+            hits = [
+                u
+                for u in user_tokens
+                if any(u == t or (len(u) >= 2 and (u in t or t in u)) for t in rec["tokens"])
+                or (len(u) >= 2 and u in ing_blob)
+            ]
+            if hits:
+                scored.append((len(hits), rec, hits))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        if scored:
+            top_lines = [f"Gợi ý món ngon từ nguyên liệu bạn đang có ({i_raw}):"]
+            for cnt, rec, hits in scored[:3]:
+                top_lines.append(f"• {rec['name']} (khớp {cnt} nguyên liệu: {', '.join(hits)}) — Nấu khoảng {rec['cook_time']}")
+            best_rec = scored[0][1]
+            top_lines.append("\nCông thức chi tiết cho món phù hợp nhất:")
+            top_lines.append(_format_recipe(best_rec, user_tokens))
+            return "\n".join(top_lines)
+
+    # 3. External Wikipedia / TheMealDB fallback for non-built-in dishes
+    if d_raw:
+        ext = await _fallback_external_recipe(d_raw)
+        if ext:
+            return ext
+
+    avail = ", ".join(r["name"] for r in _VN_RECIPES[:7])
+    return (
+        f"Hiện chưa tìm thấy công thức chi tiết cho '{d_raw or i_raw}'. "
+        f"Bạn có thể chọn các món gia đình phổ biến như: {avail}, hoặc liệt kê nguyên liệu đang có để mình gợi ý món phù hợp!\n"
+        "[Biểu cảm màn hình OLED phù hợp: 'happy' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='happy')]"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 27. DRIVING THEORY 600 (ÔN THI 600 CÂU LÝ THUYẾT LÁI XE)
+# ---------------------------------------------------------------------------
+_OPT_LETTERS = ("A", "B", "C", "D")
+
+
+def _format_driving_question(item: dict[str, Any], include_answer: bool = True) -> str:
+    crit_tag = " [CÂU ĐIỂM LIỆT]" if item.get("critical") else ""
+    cat_label = DRIVING_CATEGORIES.get(item.get("cat", ""), item.get("cat", ""))
+    lines = [f"Câu {item['id']} ({cat_label}){crit_tag}: {item['q']}"]
+    for idx, opt in enumerate(item["opts"]):
+        letter = _OPT_LETTERS[idx] if idx < len(_OPT_LETTERS) else str(idx + 1)
+        lines.append(f"• {letter}. {opt}")
+    ans_idx = item["ans"]
+    ans_letter = _OPT_LETTERS[ans_idx] if ans_idx < len(_OPT_LETTERS) else str(ans_idx + 1)
+    if include_answer:
+        lines.append(f"Đáp án đúng: {ans_letter}. {item['opts'][ans_idx]}")
+        lines.append(f"Giải thích: {item['exp']}")
+    else:
+        lines.append(
+            f"[Gợi ý gia sư AI — KHÔNG đọc đáp án trước khi người dùng trả lời: Đáp án đúng là {ans_letter}. Giải thích: {item['exp']}]"
+        )
+    return "\n".join(lines)
+
+
+async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_class: Any = "B2") -> str:
+    cls_raw = (str(license_class) if license_class is not None else "B2").strip() or "B2"
+    cls = normalize_driving_class(cls_raw)
+    exam = DRIVING_EXAM_STRUCTURES.get(cls, DRIVING_EXAM_STRUCTURES["B2"])
+    pool = driving_questions_for_class(cls)
+
+    mode_raw = (str(mode) if mode is not None else "quiz").strip() or "quiz"
+    m_norm = _norm_vi(mode_raw)
+    q_raw = (str(query) if query is not None else "").strip()
+    q_norm = _norm_vi(q_raw)
+
+    # Normalize Vietnamese mode aliases
+    if any(k in m_norm for k in ("critical", "diem liet", "liet")):
+        mode_key = "critical"
+    elif any(k in m_norm for k in ("search", "tim", "tra", "rule", "luat", "hoi")):
+        mode_key = "search"
+    elif any(k in m_norm for k in ("category", "chuyen de", "cau truc", "de thi", "rule_summary")):
+        mode_key = "category"
+    else:
+        mode_key = "quiz"
+
+    # Match optional category keyword inside query
+    cat_filter: str | None = None
+    cat_aliases = {
+        "rule": ("quy tac", "khai niem", "nhuong duong", "vuot xe", "cao toc", "vong xuyen"),
+        "speed": ("toc do", "khoang cach", "cu ly", "km h"),
+        "alcohol": ("nong do con", "ruou", "bia", "ma tuy"),
+        "transport": ("van tai", "hang hoa", "hanh khach", "gio lai"),
+        "ethics": ("dao duc", "van hoa", "tai nan"),
+        "technique": ("ky thuat", "xuong doc", "ngap nuoc", "suong mu", "so tu dong"),
+        "structure": ("cau tao", "sua chua", "abs", "tui khi", "4 ky", "dong co", "kinh chan gio"),
+        "sign": ("bien bao", "bien cam", "nguy hiem", "hieu lenh", "chi dan"),
+        "sahinh": ("sa hinh", "nga tu", "giao lo", "xe uu tien"),
+    }
+    if q_norm:
+        for ck, kws in cat_aliases.items():
+            if ck == q_norm or any(kw in q_norm for kw in kws):
+                cat_filter = ck
+                break
+
+    if mode_key == "critical":
+        crit_pool = [item for item in pool if item.get("critical")]
+        if not crit_pool:
+            crit_pool = [item for item in DRIVING_QUESTIONS if item.get("critical")]
+        matched_crit = crit_pool
+        if q_norm:
+            m_id = re.search(r"\b(\d{1,3})\b", q_norm)
+            if m_id:
+                qid = int(m_id.group(1))
+                by_id = [item for item in crit_pool if item["id"] == qid]
+                if by_id:
+                    matched_crit = by_id
+            if matched_crit is crit_pool:
+                tokens = [t for t in q_norm.split() if len(t) >= 2]
+                scored = [
+                    (sum(1 for t in tokens if t in _norm_vi(it["q"] + " " + it["exp"])), it)
+                    for it in crit_pool
+                ]
+                scored = [x for x in scored if x[0] > 0]
+                scored.sort(key=lambda x: x[0], reverse=True)
+                if scored:
+                    matched_crit = [x[1] for x in scored[:2]]
+        picked = matched_crit[:2] if q_norm else random.sample(crit_pool, k=min(2, len(crit_pool)))
+        total_crit = sum(1 for item in DRIVING_QUESTIONS if item.get("critical"))
+        blocks = [
+            f"Ôn tập CÂU ĐIỂM LIỆT (Tổng {total_crit} câu chuẩn — Hạng {cls}: sai 1 câu điểm liệt sẽ trượt trực tiếp):",
+        ]
+        blocks.extend(_format_driving_question(it, include_answer=True) for it in picked)
+        blocks.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
+        return "\n\n".join(blocks)
+
+    if mode_key == "category":
+        if not q_norm:
+            cat_counts = []
+            for ck, clabel in DRIVING_CATEGORIES.items():
+                cnt = sum(1 for it in pool if it["cat"] == ck)
+                cat_counts.append(f"• {clabel} ({ck}): {cnt} câu")
+            crit_cnt = sum(1 for it in pool if it.get("critical"))
+            return (
+                f"Cấu trúc đề thi sát hạch GPLX {exam['name']}:\n"
+                f"• Số câu mỗi đề: {exam['total']} câu | Điểm đạt: từ {exam['pass_score']}/{exam['total']} câu | Thời gian: {exam['minutes']} phút | Ngân hàng chuẩn: {exam['bank_size']} câu.\n"
+                f"• Quy định bắt buộc: {exam['note']}\n"
+                f"• Kho luyện tập hiện có cho hạng {cls}: {len(pool)} câu trọng tâm (gồm {crit_cnt} câu điểm liệt hợp lệ).\n"
+                "Các chuyên đề có thể chọn ôn:\n"
+                + "\n".join(cat_counts)
+                + "\n[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]"
+            )
+
+        if any(k in q_norm for k in ("diem liet", "liet")):
+            return await tool_driving_theory_600("critical", "", cls)
+
+        sections: list[str] = []
+        rule_map = {
+            "alcohol": "alcohol",
+            "speed": "speed",
+            "sign": "signs",
+            "sahinh": "sahinh",
+        }
+        if "khoang cach" in q_norm or "cu ly" in q_norm:
+            sections.append(DRIVING_QUICK_RULES["distance"])
+        elif "uu tien" in q_norm and cat_filter != "sahinh":
+            sections.append(DRIVING_QUICK_RULES["priority"])
+        elif cat_filter in rule_map:
+            sections.append(DRIVING_QUICK_RULES[rule_map[cat_filter]])
+
+        cat_items = [it for it in pool if it["cat"] == cat_filter] if cat_filter else []
+        if not cat_items:
+            tokens = [t for t in q_norm.split() if len(t) >= 2]
+            cat_items = [it for it in pool if any(t in _norm_vi(it["q"] + " " + it["exp"]) for t in tokens)]
+        if cat_items:
+            samples = random.sample(cat_items, k=min(2, len(cat_items)))
+            sections.append("Câu hỏi minh họa:")
+            sections.extend(_format_driving_question(it, include_answer=True) for it in samples)
+        if not sections:
+            sections.append(f"Chưa tìm thấy chuyên đề '{q_raw}'. Hãy thử: 'sa hình', 'biển báo', 'tốc độ', 'nồng độ cồn', 'điểm liệt', 'kỹ thuật', 'cấu tạo'.")
+        sections.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
+        return "\n\n".join(sections)
+
+    if mode_key == "search":
+        if not q_norm:
+            return await tool_driving_theory_600("category", "", cls)
+
+        sections = []
+        if any(k in q_norm for k in ("con", "ruou", "bia")):
+            sections.append(DRIVING_QUICK_RULES["alcohol"])
+        if any(k in q_norm for k in ("toc do", "khu dan cu", "cao toc")):
+            sections.append(DRIVING_QUICK_RULES["speed"])
+        if any(k in q_norm for k in ("khoang cach", "cu ly")):
+            sections.append(DRIVING_QUICK_RULES["distance"])
+        if any(k in q_norm for k in ("sa hinh", "thu tu", "vong xuyen")):
+            sections.append(DRIVING_QUICK_RULES["sahinh"])
+        if any(k in q_norm for k in ("bien bao", "bien cam", "bien phu")):
+            sections.append(DRIVING_QUICK_RULES["signs"])
+
+        m_id = re.search(r"\bcau\s*(\d{1,3})\b|\b(\d{1,3})\b", q_norm)
+        matched_qs: list[dict[str, Any]] = []
+        if m_id and not any(k in q_norm for k in ("km", "tuoi", "gio", "met", "phut", "600")):
+            qid = int(m_id.group(1) or m_id.group(2))
+            matched_qs = [it for it in DRIVING_QUESTIONS if it["id"] == qid]
+
+        if not matched_qs:
+            tokens = [t for t in q_norm.split() if len(t) >= 2]
+            scored_qs: list[tuple[int, dict[str, Any]]] = []
+            for it in pool:
+                blob = _norm_vi(it["q"] + " " + " ".join(it["opts"]) + " " + it["exp"])
+                sc = sum(2 if t in _norm_vi(it["q"]) else 1 for t in tokens if t in blob)
+                if cat_filter and it["cat"] == cat_filter:
+                    sc += 2
+                if sc > 0:
+                    scored_qs.append((sc, it))
+            scored_qs.sort(key=lambda x: x[0], reverse=True)
+            matched_qs = [x[1] for x in scored_qs[:3]]
+
+        if matched_qs:
+            sections.extend(_format_driving_question(it, include_answer=True) for it in matched_qs)
+        if not sections:
+            return (
+                f"Không tìm thấy câu hỏi phù hợp cho '{q_raw}' trong kho hạng {cls}. "
+                "Thử tìm theo chủ đề như: 'nồng độ cồn', 'tốc độ', 'khoảng cách an toàn', 'sa hình', 'biển báo', 'cao tốc'."
+            )
+        sections.append("[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]")
+        return "\n\n".join(sections)
+
+    # Default mode: "quiz"
+    quiz_pool = pool
+    if q_norm:
+        m_id = re.search(r"\bcau\s*(\d{1,3})\b|\b(\d{1,3})\b", q_norm)
+        if m_id and not any(k in q_norm for k in ("km", "tuoi", "gio", "met", "phut", "600")):
+            qid = int(m_id.group(1) or m_id.group(2))
+            by_id = [it for it in DRIVING_QUESTIONS if it["id"] == qid]
+            if by_id:
+                quiz_pool = by_id
+        if quiz_pool is pool and cat_filter:
+            filtered = [it for it in pool if it["cat"] == cat_filter]
+            if filtered:
+                quiz_pool = filtered
+        elif quiz_pool is pool:
+            tokens = [t for t in q_norm.split() if len(t) >= 2]
+            filtered = [it for it in pool if any(t in _norm_vi(it["q"] + " " + it["exp"]) for t in tokens)]
+            if filtered:
+                quiz_pool = filtered
+
+    picked_q = random.choice(quiz_pool)
+    return (
+        f"Trắc nghiệm Lý thuyết Lái xe Hạng {cls} ({exam['total']} câu / đạt {exam['pass_score']} / {exam['minutes']} phút):\n\n"
+        + _format_driving_question(picked_q, include_answer=False)
+        + "\n[Biểu cảm màn hình OLED phù hợp: 'focused' — nếu có công cụ self.screen.set_face hãy gọi self.screen.set_face(face='focused')]"
+    )
+
+
+# ---------------------------------------------------------------------------
+# MCP SCHEMA & DISPATCHER (27 TOOLS)
 # ---------------------------------------------------------------------------
 def build_mcp_tools_schema() -> list[dict[str, Any]]:
     return [
@@ -1564,12 +3581,80 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 "required": ["poem_name"],
             },
         },
+        {
+            "name": "traffic_fine_lookup",
+            "description": "Tra cứu phạt nguội ô tô, xe máy theo biển số Việt Nam (chuẩn hóa biển số, nhận diện tỉnh/thành, tra nguồn công khai và hướng dẫn kiểm tra chính thức tại csgt.bocongan.gov.vn / VNeTraffic nếu cổng yêu cầu CAPTCHA).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "plate": {"type": "string", "description": "Biển số xe cần tra cứu (ví dụ: '30A-123.45', '30A12345', '59X1-234.56', '29MĐ1-12345')."},
+                    "vehicle_type": {"type": "string", "description": "Loại phương tiện: 'car' (ô tô, mặc định) hoặc 'motorbike' (xe máy / xe máy điện)."},
+                },
+                "required": ["plate"],
+            },
+        },
+        {
+            "name": "google_wiki_search",
+            "description": "Tìm kiếm tổng hợp đa nguồn miễn phí từ Wikipedia Tiếng Việt, Wikipedia Tiếng Anh, DuckDuckGo và tin tức RSS (Google News / Bing News) cho mọi câu hỏi kiến thức, công nghệ, lịch sử, đời sống.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"query": {"type": "string", "description": "Từ khóa hoặc câu hỏi cần tìm kiếm."}},
+                "required": ["query"],
+            },
+        },
+        {
+            "name": "english_speaking_practice",
+            "description": "Gia sư luyện nói Tiếng Anh giao tiếp cho người Việt: tạo hội thoại theo chủ đề và trình độ, từ vựng kèm phiên âm IPA, mẹo phát âm âm cuối và sửa lỗi ngữ pháp câu người dùng vừa nói.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "topic": {"type": "string", "description": "Chủ đề luyện nói (VD: 'greeting', 'restaurant', 'travel', 'shopping', 'job interview', 'hotel', 'doctor', 'family', 'daily') hoặc một từ tiếng Anh cần tra IPA."},
+                    "level": {"type": "string", "description": "Trình độ: 'beginner' (mặc định), 'intermediate', hoặc 'advanced'."},
+                    "user_sentence": {"type": "string", "description": "Câu tiếng Anh người dùng vừa nói để gia sư kiểm tra ngữ pháp, lỗi hay mắc và gợi ý cách nói tự nhiên hơn."},
+                },
+                "required": ["topic"],
+            },
+        },
+        {
+            "name": "kids_storytelling",
+            "description": "Kể chuyện cổ tích Việt Nam, truyền thuyết và truyện ngụ ngôn cho bé theo độ tuổi (Tấm Cám, Thánh Gióng, Cây tre trăm đốt, Mai An Tiêm, Rùa và Thỏ, Cóc kiện trời, Sơn Tinh Thủy Tinh, Bánh chưng bánh dày, Chú Cuội, Ăn khế trả vàng...) kèm bài học và câu hỏi tương tác.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "topic": {"type": "string", "description": "Tên truyện hoặc chủ đề (VD: 'Tấm Cám', 'Thánh Gióng', 'Rùa và Thỏ', 'ngủ ngon', hoặc để trống để kể ngẫu nhiên)."},
+                    "age_group": {"type": "string", "description": "Nhóm tuổi: '2-4' (ngắn dịu dàng), '4-8' (sinh động, mặc định), '8-12' (đầy đủ chi tiết)."},
+                },
+            },
+        },
+        {
+            "name": "cooking_instructor",
+            "description": "Đầu bếp gia đình hướng dẫn nấu ăn các món Việt truyền thống từng bước chi tiết (Phở bò, Bún chả, Thịt kho tàu, Canh chua, Cá kho tộ, Trứng chiên, Rau muống xào tỏi, Cơm tấm...) và gợi ý món từ nguyên liệu đang có.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "dish": {"type": "string", "description": "Tên món ăn cần hướng dẫn (VD: 'Phở bò', 'Thịt kho tàu', 'Canh chua', hoặc để trống nếu chỉ nhập nguyên liệu)."},
+                    "ingredients": {"type": "string", "description": "Các nguyên liệu đang có sẵn, cách nhau bởi dấu phẩy (VD: 'trứng, cà chua, hành lá')."},
+                },
+            },
+        },
+        {
+            "name": "driving_theory_600",
+            "description": "Ôn thi 600 câu hỏi lý thuyết sát hạch giấy phép lái xe Việt Nam (hạng A1, A2, A, B1, B2, B, C1, C, D, E): thi thử trắc nghiệm, luyện đủ 60 câu điểm liệt, tra cứu quy tắc tốc độ/nồng độ cồn/biển báo/sa hình.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "description": "Chế độ: 'quiz' (hỏi trắc nghiệm, mặc định), 'critical' (ôn câu điểm liệt), 'search' (tìm câu hỏi/quy tắc), hoặc 'category' (xem cấu trúc đề & chuyên đề)."},
+                    "query": {"type": "string", "description": "Từ khóa, số câu hoặc chuyên đề (VD: 'sa hình', 'biển báo', 'tốc độ', 'nồng độ cồn', 'câu 32')."},
+                    "license_class": {"type": "string", "description": "Hạng bằng lái: 'A1', 'A2', 'A', 'B1', 'B2' (mặc định), 'B', 'C1', 'C', 'D', 'E'."},
+                },
+            },
+        },
     ]
 
 
 async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> str:
     args = arguments or {}
-    # Canonical 21 tools + backward-compatible aliases
+    # Canonical 27 tools + backward-compatible aliases
     if name == "air_quality_aqi":
         return await tool_air_quality_aqi(args.get("location", "Hà Nội"))
     if name == "bank_interest_rates":
@@ -1616,4 +3701,24 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -
         return await tool_weather(args.get("location", "Hà Nội"))
     if name == "read_vietnamese_poem":
         return await tool_read_vietnamese_poem(args.get("poem_name", ""))
+    if name in ("traffic_fine_lookup", "check_traffic_fine", "phat_nguoi"):
+        return await tool_traffic_fine_lookup(args.get("plate", ""), args.get("vehicle_type", "car"))
+    if name in ("google_wiki_search", "web_search", "google_search", "wiki_search"):
+        return await tool_google_wiki_search(args.get("query", ""))
+    if name in ("english_speaking_practice", "english_tutor"):
+        return await tool_english_speaking_practice(
+            args.get("topic", "daily"),
+            args.get("level", "beginner"),
+            args.get("user_sentence", ""),
+        )
+    if name in ("kids_storytelling", "storytelling"):
+        return await tool_kids_storytelling(args.get("topic", ""), args.get("age_group", "4-8"))
+    if name in ("cooking_instructor", "cooking_recipe"):
+        return await tool_cooking_instructor(args.get("dish", ""), args.get("ingredients", ""))
+    if name in ("driving_theory_600", "driving_exam"):
+        return await tool_driving_theory_600(
+            args.get("mode", "quiz"),
+            args.get("query", ""),
+            args.get("license_class", "B2"),
+        )
     raise ValueError(f"Unknown tool: {name}")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XiaoZhi MCP Hub — Quản Trị Riêng Tư (21 Công Cụ)</title>
+  <title>XiaoZhi MCP Hub — Quản Trị Riêng Tư</title>
   <style>
     :root {
       --bg: #070b14;
@@ -121,21 +121,22 @@
     <div class="hero">
       <div>
         <h1>🛡️ XiaoZhi MCP Hub — Quản Trị Khách Hàng</h1>
-        <p>Kích hoạt tập trung 21 dịch vụ MCP Việt Nam cho Robot bán ra • Riêng tư 100%</p>
+        <p>Kích hoạt tập trung <span class="js-tool-count">--</span> dịch vụ MCP Việt Nam cho Robot bán ra • Riêng tư 100%</p>
       </div>
       <div class="stats-bar">
         <span class="badge" id="statOnline">0/0 Online</span>
+        <span class="badge" id="statPending" style="display:none; color:#fcd34d; border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.12);">0 chờ duyệt</span>
         <span class="badge" id="statCalls">0 lượt gọi</span>
         <span class="badge" id="statGist">Kiểm tra Backup...</span>
-        <span class="badge">21 Dịch vụ bật</span>
+        <span class="badge" id="statTools">-- Dịch vụ bật</span>
         <button class="secondary" onclick="logout()">Đăng xuất</button>
       </div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('tabDevices', this)">1. Kích Hoạt Khách Hàng</button>
-      <button class="tab-btn" onclick="switchTab('tabCatalog', this)">2. Kho 21 Dịch Vụ MCP</button>
-      <button class="tab-btn" onclick="switchTab('tabTest', this)">3. Test Trực Tiếp 21 Tool</button>
+      <button class="tab-btn" onclick="switchTab('tabCatalog', this)">2. Kho <span class="js-tool-count">--</span> Dịch Vụ MCP</button>
+      <button class="tab-btn" onclick="switchTab('tabTest', this)">3. Test Trực Tiếp <span class="js-tool-count">--</span> Tool</button>
       <button class="tab-btn" onclick="switchTab('tabAdmin', this)">4. Bảo Mật & Prompt Mẫu</button>
     </div>
 
@@ -143,16 +144,16 @@
     <div id="tabDevices" class="panel active">
       <h2>➕ Kích hoạt Điểm Cuối MCP cho Khách Mua Robot</h2>
       <p style="color:var(--muted); font-size:0.88rem; margin-bottom:8px;">
-        Khi khách gửi link <code>wss://api.xiaozhi.me/mcp/?token=...</code> từ mục <b>Điểm cuối MCP</b> trên <b>xiaozhi.me</b>, dán vào đây để kích hoạt toàn bộ 21 công cụ cho robot của khách.
+        Khi khách gửi link <code>wss://api.xiaozhi.me/mcp/?token=...</code> từ mục <b>Điểm cuối MCP</b> trên <b>xiaozhi.me</b>, dán vào đây để kích hoạt toàn bộ <span class="js-tool-count">--</span> công cụ cho robot của khách.
       </p>
       <div class="grid2">
         <div>
           <label>Tên khách hàng / Mã đơn / Biệt danh Robot</label>
-          <input id="devName" placeholder="VD: Anh Trường - Zalo 098xxx (Đơn #108)" />
+          <input id="devName" placeholder="VD: Anh Trường - SĐT 098xxx (Đơn #108)" />
         </div>
         <div>
           <label>Ghi chú đơn hàng (Tùy chọn)</label>
-          <input id="devNote" placeholder="VD: Bản OLED 1.3 + L298N, ngày bán 07/12" />
+          <input id="devNote" placeholder="VD: Bản OLED 1.3 + L298N, ngày bán 15/12" />
         </div>
       </div>
       <label>URL Điểm Cuối MCP của khách (wss://api.xiaozhi.me/mcp/?token=...)</label>
@@ -164,46 +165,31 @@
       </div>
       <div id="connectMsg" class="msg"></div>
 
+      <h2 style="margin-top:26px; display:flex; align-items:center; gap:8px;">
+        <span>⏳ Yêu cầu khách tự gửi chờ duyệt</span>
+        <span class="badge" id="pendingCountBadge">0</span>
+      </h2>
+      <div id="pendingMsg" class="msg"></div>
+      <div id="pendingList" class="device-list"></div>
+
       <h2 style="margin-top:26px;">📡 Danh sách Robot khách hàng đang quản lý</h2>
       <div id="deviceList" class="device-list"></div>
     </div>
 
-    <!-- TAB 2: 21 SERVICES OVERVIEW -->
+    <!-- TAB 2: SERVICES OVERVIEW -->
     <div id="tabCatalog" class="panel">
-      <h2>📦 Kho 21 Dịch Vụ Đã Bật Tự Động Cho Mọi Điểm Cuối</h2>
-      <p style="color:var(--muted); font-size:0.88rem;">Ngay sau khi bạn bấm Kích hoạt, trên màn hình <b>xiaozhi.me → Điểm cuối MCP</b> của khách sẽ hiện xanh <b>Trực tuyến</b> kèm đầy đủ 21 dịch vụ sau:</p>
+      <h2>📦 Kho <span class="js-tool-count">--</span> Dịch Vụ Đã Bật Tự Động Cho Mọi Điểm Cuối</h2>
+      <p style="color:var(--muted); font-size:0.88rem;">Ngay sau khi bạn bấm Kích hoạt, trên màn hình <b>xiaozhi.me → Điểm cuối MCP</b> của khách sẽ hiện xanh <b>Trực tuyến</b> kèm đầy đủ <span class="js-tool-count">--</span> dịch vụ sau:</p>
       <div class="chip-wrap" id="chipList"></div>
       <div id="toolDescList" style="margin-top:18px; display:grid; gap:8px;"></div>
     </div>
 
-    <!-- TAB 3: LIVE 21-TOOL TESTER -->
+    <!-- TAB 3: LIVE TOOL TESTER -->
     <div id="tabTest" class="panel">
-      <h2>🧪 Kiểm Thử Thời Gian Thực Toàn Bộ 21 Công Cụ MCP</h2>
+      <h2>🧪 Kiểm Thử Thời Gian Thực Toàn Bộ <span class="js-tool-count">--</span> Công Cụ MCP</h2>
       <p style="color:var(--muted); font-size:0.88rem;">Bấm vào từng công cụ để xem dữ liệu thực tế trả về cho Robot:</p>
-      <div class="tool-grid">
-        <button class="secondary" onclick="runTest('weather', {location:'Hà Nội'})">☀️ weather (Hà Nội)</button>
-        <button class="secondary" onclick="runTest('air_quality_aqi', {location:'Hà Nội'})">😷 air_quality_aqi</button>
-        <button class="secondary" onclick="runTest('gold_price', {brand:'all'})">🥇 gold_price (SJC/Nhẫn)</button>
-        <button class="secondary" onclick="runTest('gas_price', {})">⛽ gas_price (Petrolimex)</button>
-        <button class="secondary" onclick="runTest('forex_rate', {currency:'ALL'})">💵 forex_rate (VCB)</button>
-        <button class="secondary" onclick="runTest('currency_converter', {amount:100, from_currency:'USD', to_currency:'VND'})">🔄 currency_converter</button>
-        <button class="secondary" onclick="runTest('bank_interest_rates', {bank:'all'})">🏦 bank_interest_rates</button>
-        <button class="secondary" onclick="runTest('crypto_price', {symbol:'ALL'})">🪙 crypto_price</button>
-        <button class="secondary" onclick="runTest('crypto_fear_greed', {})">📊 crypto_fear_greed</button>
-        <button class="secondary" onclick="runTest('global_indices', {market:'all'})">📈 global_indices (VNIndex/US)</button>
-        <button class="secondary" onclick="runTest('commodity_prices', {item:'all'})">☕ commodity_prices (Cà phê/Dầu)</button>
-        <button class="secondary" onclick="runTest('financial_news', {})">💼 financial_news</button>
-        <button class="secondary" onclick="runTest('news_headlines', {topic:'mới nhất'})">📰 news_headlines</button>
-        <button class="secondary" onclick="runTest('sports_score', {query:'bóng đá Việt Nam'})">⚽ sports_score</button>
-        <button class="secondary" onclick="runTest('lottery_result', {region:'miền bắc'})">🎱 lottery_result (XSMB)</button>
-        <button class="secondary" onclick="runTest('lunar_calendar', {})">🏮 lunar_calendar</button>
-        <button class="secondary" onclick="runTest('license_plate', {query:'99'})">🚗 license_plate (Biển 99)</button>
-        <button class="secondary" onclick="runTest('phone_area_code', {query:'024'})">☎️ phone_area_code (024)</button>
-        <button class="secondary" onclick="runTest('phone_lookup', {phone:'098'})">📱 phone_lookup (098)</button>
-        <button class="secondary" onclick="runTest('realtime_info', {query:'Sơn Tùng M-TP'})">🌐 realtime_info</button>
-        <button class="secondary" onclick="runTest('read_vietnamese_poem', {poem_name:'Tây Tiến'})">📜 read_vietnamese_poem</button>
-      </div>
-      <div id="testOut" class="pre-box">Bấm 1 trong 21 công cụ ở trên để kiểm tra ngay...</div>
+      <div id="toolTestGrid" class="tool-grid"></div>
+      <div id="testOut" class="pre-box">Bấm 1 trong <span class="js-tool-count">--</span> công cụ ở trên để kiểm tra ngay...</div>
     </div>
 
     <!-- TAB 4: SECURITY & PROMPT -->
@@ -234,10 +220,44 @@
 
   <script>
     const TOKEN_KEY = 'xz_admin_token';
+    window._pendingMap = {};
+    window._deviceMap = {};
+
+    const SAMPLE_TOOL_PRESETS = {
+      weather: { label: '☀️ weather (Hà Nội)', args: { location: 'Hà Nội' } },
+      air_quality_aqi: { label: '😷 air_quality_aqi', args: { location: 'Hà Nội' } },
+      gold_price: { label: '🥇 gold_price (SJC/Nhẫn)', args: { brand: 'all' } },
+      gas_price: { label: '⛽ gas_price (Petrolimex)', args: {} },
+      forex_rate: { label: '💵 forex_rate (VCB)', args: { currency: 'ALL' } },
+      currency_converter: { label: '🔄 currency_converter', args: { amount: 100, from_currency: 'USD', to_currency: 'VND' } },
+      bank_interest_rates: { label: '🏦 bank_interest_rates', args: { bank: 'all' } },
+      crypto_price: { label: '🪙 crypto_price', args: { symbol: 'ALL' } },
+      crypto_fear_greed: { label: '📊 crypto_fear_greed', args: {} },
+      global_indices: { label: '📈 global_indices (VNIndex/US)', args: { market: 'all' } },
+      commodity_prices: { label: '☕ commodity_prices (Cà phê/Dầu)', args: { item: 'all' } },
+      financial_news: { label: '💼 financial_news', args: {} },
+      news_headlines: { label: '📰 news_headlines', args: { topic: 'mới nhất' } },
+      sports_score: { label: '⚽ sports_score', args: { query: 'bóng đá Việt Nam' } },
+      lottery_result: { label: '🎱 lottery_result (XSMB)', args: { region: 'miền bắc' } },
+      lunar_calendar: { label: '🏮 lunar_calendar', args: {} },
+      license_plate: { label: '🚗 license_plate (Biển 99)', args: { query: '99' } },
+      phone_area_code: { label: '☎️ phone_area_code (024)', args: { query: '024' } },
+      phone_lookup: { label: '📱 phone_lookup (098)', args: { phone: '098' } },
+      realtime_info: { label: '🌐 realtime_info', args: { query: 'Sơn Tùng M-TP' } },
+      read_vietnamese_poem: { label: '📜 read_vietnamese_poem', args: { poem_name: 'Tây Tiến' } },
+      traffic_fine_lookup: { label: '🚨 traffic_fine_lookup (30A-123.45)', args: { plate: '30A-123.45', vehicle_type: 'car' } },
+      google_wiki_search: { label: '🔎 google_wiki_search (ESP32-S3)', args: { query: 'ESP32-S3' } },
+      english_speaking_practice: { label: '🗣️ english_speaking_practice', args: { topic: 'restaurant', level: 'beginner' } },
+      kids_storytelling: { label: '📖 kids_storytelling (Tấm Cám)', args: { topic: 'Tấm Cám', age_group: '4-8' } },
+      cooking_instructor: { label: '🍳 cooking_instructor (Thịt kho)', args: { dish: 'Thịt kho tàu' } },
+      driving_theory_600: { label: '🚦 driving_theory_600 (Hạng B2)', args: { mode: 'quiz', license_class: 'B2' } },
+    };
+
     function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-    function esc(s) { return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function showMsg(id, txt, ok) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.className = 'msg ' + (ok ? 'ok' : 'err');
       el.textContent = txt;
     }
@@ -249,19 +269,33 @@
         logout();
         throw new Error('Phiên đăng nhập hết hạn');
       }
-      return r.json();
+      let data;
+      try {
+        data = await r.json();
+      } catch (_) {
+        throw new Error(`Lỗi máy chủ (HTTP ${r.status})`);
+      }
+      if (!r.ok && (!data || data.ok !== false)) {
+        throw new Error((data && data.error) || `HTTP ${r.status}`);
+      }
+      return data;
     }
 
     async function doLogin() {
       const pwd = document.getElementById('loginPwd').value.trim();
       if (!pwd) return showMsg('loginMsg', 'Vui lòng nhập mật khẩu Admin.', false);
-      const d = await fetch('/api/auth/login', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pwd })
-      }).then(r => r.json());
-      if (!d.ok) return showMsg('loginMsg', d.error || 'Sai mật khẩu', false);
-      localStorage.setItem(TOKEN_KEY, d.token);
-      document.getElementById('loginPwd').value = '';
-      enterApp();
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ password: pwd })
+        });
+        const d = await r.json();
+        if (!d.ok) return showMsg('loginMsg', d.error || 'Sai mật khẩu', false);
+        localStorage.setItem(TOKEN_KEY, d.token);
+        document.getElementById('loginPwd').value = '';
+        enterApp();
+      } catch (e) {
+        showMsg('loginMsg', 'Không thể kết nối máy chủ: ' + (e.message || e), false);
+      }
     }
 
     function logout() {
@@ -277,11 +311,50 @@
       btn.classList.add('active');
     }
 
+    function renderToolTestGrid(tools) {
+      const grid = document.getElementById('toolTestGrid');
+      if (!grid || !tools) return;
+      grid.innerHTML = tools.map(t => {
+        const preset = SAMPLE_TOOL_PRESETS[t.name];
+        const label = preset ? preset.label : ('🔧 ' + t.name);
+        return `<button class="secondary" data-action="test-tool" data-tool="${esc(t.name)}">${esc(label)}</button>`;
+      }).join('');
+    }
+
+    function formatTs(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts * 1000).toLocaleString('vi-VN');
+      } catch (_) {
+        return '';
+      }
+    }
+
     async function refreshStatus() {
       try {
         const d = await api('/api/status');
+        if (!d || d.ok === false) {
+          return showMsg('connectMsg', (d && d.error) || 'Không tải được trạng thái', false);
+        }
         document.getElementById('statOnline').textContent = `${d.online_devices}/${d.total_devices} Robot Online`;
         document.getElementById('statCalls').textContent = `${d.total_tool_calls} lượt gọi MCP`;
+
+        const toolCount = (d.tools && d.tools.length) || d.tools_count || 0;
+        document.title = `XiaoZhi MCP Hub — Quản Trị Riêng Tư (${toolCount} Công Cụ)`;
+        const statTools = document.getElementById('statTools');
+        if (statTools) statTools.textContent = `${toolCount} Dịch vụ bật`;
+        document.querySelectorAll('.js-tool-count').forEach(el => { el.textContent = String(toolCount); });
+
+        const pendingList = d.pending_devices || [];
+        const pendingCount = typeof d.pending_count === 'number' ? d.pending_count : pendingList.length;
+        const statPending = document.getElementById('statPending');
+        if (statPending) {
+          statPending.textContent = `${pendingCount} chờ duyệt`;
+          statPending.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+        }
+        const pendingBadge = document.getElementById('pendingCountBadge');
+        if (pendingBadge) pendingBadge.textContent = String(pendingCount);
+
         const gistEl = document.getElementById('statGist');
         if (gistEl) {
           if (d.gist_backup_enabled && !d.gist_sync_error) {
@@ -304,13 +377,41 @@
           document.getElementById('toolDescList').innerHTML = d.tools.map(t =>
             `<div class="dev-item" style="padding:10px 14px;"><div><b style="color:var(--accent);font-family:monospace;">${esc(t.name)}</b><div style="font-size:0.84rem;color:var(--muted);">${esc(t.description)}</div></div></div>`
           ).join('');
+          renderToolTestGrid(d.tools);
         }
 
+        window._pendingMap = {};
+        const pendingEl = document.getElementById('pendingList');
+        if (pendingEl) {
+          if (!pendingList.length) {
+            pendingEl.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Không có yêu cầu chờ duyệt nào.</div>';
+          } else {
+            pendingList.forEach(p => { window._pendingMap[p.id] = p; });
+            pendingEl.innerHTML = pendingList.map(p => `
+              <div class="dev-item" style="border-color: rgba(245,158,11,0.4);">
+                <div>
+                  <span class="dot off"></span>
+                  <b>${esc(p.name)}</b>
+                  ${p.note ? `<span style="color:var(--muted);font-size:0.83rem;"> • ${esc(p.note)}</span>` : ''}
+                  <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;font-family:monospace;">${esc(p.masked_endpoint)}</div>
+                  <div style="color:var(--muted);font-size:0.75rem;">Gửi lúc: ${esc(formatTs(p.submitted_at))}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button class="primary" style="padding:7px 12px;font-size:0.82rem;" data-action="approve-pending" data-id="${esc(p.id)}">✅ Duyệt & Kích hoạt</button>
+                  <button class="danger" data-action="reject-pending" data-id="${esc(p.id)}">❌ Từ chối</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+        window._deviceMap = {};
         const listEl = document.getElementById('deviceList');
         if (!d.devices || !d.devices.length) {
           listEl.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">Chưa có khách hàng nào được kích hoạt.</div>';
           return;
         }
+        d.devices.forEach(x => { window._deviceMap[x.id] = x; });
         listEl.innerHTML = d.devices.map(x => `
           <div class="dev-item">
             <div>
@@ -325,11 +426,40 @@
                 <div style="color:${x.connected ? 'var(--ok)' : 'var(--warn)'};font-weight:700;">${x.connected ? 'Trực tuyến' : 'Đang nối lại'}</div>
                 <div style="color:var(--muted);">${x.tool_calls} lần gọi${x.last_tool_name ? ' (' + esc(x.last_tool_name) + ')' : ''}</div>
               </div>
-              <button class="danger" onclick="removeDev('${esc(x.id)}', '${esc(x.name)}')">Xóa</button>
+              <button class="danger" data-action="remove-device" data-id="${esc(x.id)}">Xóa</button>
             </div>
           </div>
         `).join('');
-      } catch (e) {}
+      } catch (e) {
+        showMsg('connectMsg', 'Không tải được trạng thái: ' + (e.message || e), false);
+      }
+    }
+
+    async function approvePending(id) {
+      const item = window._pendingMap[id];
+      const label = item ? item.name : id;
+      try {
+        const d = await api('/api/pending/approve', { method: 'POST', body: JSON.stringify({ id }) });
+        if (!d.ok) return showMsg('pendingMsg', d.error || 'Lỗi duyệt yêu cầu', false);
+        showMsg('pendingMsg', `Đã duyệt & kích hoạt "${d.device ? d.device.name : label}" thành công!`, true);
+        await refreshStatus();
+      } catch (e) {
+        showMsg('pendingMsg', 'Lỗi duyệt yêu cầu: ' + (e.message || e), false);
+      }
+    }
+
+    async function rejectPending(id) {
+      const item = window._pendingMap[id];
+      const label = item ? item.name : id;
+      if (!confirm(`Từ chối và xóa yêu cầu chờ duyệt của "${label}"?`)) return;
+      try {
+        const d = await api('/api/pending/reject', { method: 'POST', body: JSON.stringify({ id }) });
+        if (!d.ok) return showMsg('pendingMsg', d.error || 'Lỗi từ chối yêu cầu', false);
+        showMsg('pendingMsg', `Đã từ chối yêu cầu của "${label}".`, true);
+        await refreshStatus();
+      } catch (e) {
+        showMsg('pendingMsg', 'Lỗi từ chối yêu cầu: ' + (e.message || e), false);
+      }
     }
 
     async function registerDevice() {
@@ -337,33 +467,56 @@
       const name = document.getElementById('devName').value.trim();
       const note = document.getElementById('devNote').value.trim();
       if (!ep) return showMsg('connectMsg', 'Vui lòng dán URL wss://api.xiaozhi.me/mcp/?token=...', false);
-      const d = await api('/api/devices', { method: 'POST', body: JSON.stringify({ endpoint: ep, name, note }) });
-      if (!d.ok) return showMsg('connectMsg', d.error || 'Lỗi kích hoạt', false);
-      showMsg('connectMsg', `Đã kích hoạt "${d.device.name}" thành công!`, true);
-      document.getElementById('devEndpoint').value = '';
-      refreshStatus();
+      try {
+        const d = await api('/api/devices', { method: 'POST', body: JSON.stringify({ endpoint: ep, name, note }) });
+        if (!d.ok) return showMsg('connectMsg', d.error || 'Lỗi kích hoạt', false);
+        showMsg('connectMsg', `Đã kích hoạt "${d.device.name}" thành công!`, true);
+        document.getElementById('devEndpoint').value = '';
+        await refreshStatus();
+      } catch (e) {
+        showMsg('connectMsg', 'Lỗi kích hoạt: ' + (e.message || e), false);
+      }
     }
 
-    async function removeDev(id, name) {
+    async function removeDev(id) {
+      const item = window._deviceMap[id];
+      const name = item ? item.name : id;
       if (!confirm(`Ngắt kết nối và xóa thiết bị "${name}"?`)) return;
-      const d = await api('/api/devices/delete', { method: 'POST', body: JSON.stringify({ id }) });
-      if (d.ok) refreshStatus();
+      try {
+        const d = await api('/api/devices/delete', { method: 'POST', body: JSON.stringify({ id }) });
+        if (d.ok) {
+          await refreshStatus();
+        } else {
+          showMsg('connectMsg', d.error || 'Không xóa được thiết bị', false);
+        }
+      } catch (e) {
+        showMsg('connectMsg', 'Lỗi xóa thiết bị: ' + (e.message || e), false);
+      }
     }
 
     async function runTest(tool, args) {
       const out = document.getElementById('testOut');
+      const finalArgs = args !== undefined ? args : ((SAMPLE_TOOL_PRESETS[tool] && SAMPLE_TOOL_PRESETS[tool].args) || {});
       out.textContent = `Đang gọi ${tool}...`;
-      const d = await api('/api/tools/test', { method: 'POST', body: JSON.stringify({ tool, arguments: args }) });
-      out.textContent = d.ok ? d.output : ('Lỗi: ' + d.error);
+      try {
+        const d = await api('/api/tools/test', { method: 'POST', body: JSON.stringify({ tool, arguments: finalArgs }) });
+        out.textContent = d.ok ? d.output : ('Lỗi: ' + d.error);
+      } catch (e) {
+        out.textContent = 'Lỗi: ' + (e.message || e);
+      }
     }
 
     async function changePwd() {
       const p = document.getElementById('newAdminPwd').value.trim();
-      const d = await api('/api/admin/password', { method: 'POST', body: JSON.stringify({ new_password: p }) });
-      if (!d.ok) return showMsg('pwdMsg', d.error, false);
-      localStorage.setItem(TOKEN_KEY, d.token);
-      document.getElementById('newAdminPwd').value = '';
-      showMsg('pwdMsg', 'Đã cập nhật mật khẩu Admin thành công!', true);
+      try {
+        const d = await api('/api/admin/password', { method: 'POST', body: JSON.stringify({ new_password: p }) });
+        if (!d.ok) return showMsg('pwdMsg', d.error, false);
+        localStorage.setItem(TOKEN_KEY, d.token);
+        document.getElementById('newAdminPwd').value = '';
+        showMsg('pwdMsg', 'Đã cập nhật mật khẩu Admin thành công!', true);
+      } catch (e) {
+        showMsg('pwdMsg', 'Lỗi đổi mật khẩu: ' + (e.message || e), false);
+      }
     }
 
     function buildPrompt() {
@@ -376,7 +529,7 @@ QUY TẮC BẮT BUỘC:
 - Khi trò chuyện vui/buồn/ngạc nhiên/nghi ngờ/yêu thương: chủ động gọi self.screen.set_face (happy, laughing, glee, heart, sad, crying, angry, surprised, skeptical, dizzy...) khớp với cảm xúc câu nói.
 - Khi bảo hiện mã QR hoặc hỏi địa chỉ web điều khiển robot: gọi self.web_ui.show_qr(show=true).
 - Khi yêu cầu mở nhạc: gọi self.music.play_song(song_name=...).
-- Khi hỏi giá vàng, xăng, tỷ giá, đổi tiền, lãi suất ngân hàng, chứng khoán, crypto, AQI, biển số xe, mã vùng, đầu số ĐT, xổ số, lịch âm, tin tức, đọc thơ: LUÔN gọi công cụ MCP tương ứng.`;
+- Khi hỏi giá vàng, xăng, tỷ giá, đổi tiền, lãi suất ngân hàng, chứng khoán, crypto, AQI, biển số xe, phạt nguội, mã vùng, đầu số ĐT, xổ số, lịch âm, tin tức, tìm kiếm kiến thức (google_wiki_search), đọc thơ, luyện nói tiếng Anh, kể chuyện cho bé, dạy nấu ăn, ôn thi 600 câu lái xe: LUÔN gọi công cụ MCP tương ứng.`;
     }
 
     async function enterApp() {
@@ -384,6 +537,23 @@ QUY TẮC BẮT BUỘC:
       document.getElementById('appView').style.display = 'block';
       buildPrompt();
       await refreshStatus();
+    }
+
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('click', (ev) => {
+        const target = ev && ev.target;
+        const btn = target && typeof target.closest === 'function' ? target.closest('button[data-action]') : null;
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id') || '';
+        if (action === 'approve-pending' && id) return approvePending(id);
+        if (action === 'reject-pending' && id) return rejectPending(id);
+        if (action === 'remove-device' && id) return removeDev(id);
+        if (action === 'test-tool') {
+          const tool = btn.getAttribute('data-tool') || '';
+          if (tool) return runTest(tool);
+        }
+      });
     }
 
     if (getToken()) { enterApp(); } else { document.getElementById('loginView').style.display = 'block'; }

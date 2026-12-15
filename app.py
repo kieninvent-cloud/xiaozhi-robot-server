@@ -1,7 +1,7 @@
 """
-XiaoZhi Vietnam Private Admin MCP Hub (21 Real-Time Tools - Owner Only)
-- Bảo mật riêng tư tuyệt đối: Toàn bộ trang quản trị & API được khóa bằng mật khẩu Admin (chỉ chủ shop mới đăng nhập và kích hoạt MCP Endpoint cho khách mua robot).
-- Kho 21 công cụ MCP thực tế (Thời tiết, AQI, Vàng, Xăng, Tỷ giá, Quy đổi tiền, Lãi suất NH, Crypto, Fear & Greed, Chứng khoán VN/TG, Hàng hóa, Tài chính, Thời sự, Thể thao, Xổ số, Âm lịch, Biển số xe, Mã vùng, Tra số ĐT, Bách khoa & Thơ Việt Nam).
+XiaoZhi Vietnam Private Admin MCP Hub (27 Real-Time Tools - Owner Only + Self-Service Pending Queue)
+- Bảo mật riêng tư tuyệt đối: Toàn bộ trang quản trị & API kích hoạt được khóa bằng mật khẩu Admin (chỉ chủ shop mới đăng nhập và duyệt/kích hoạt MCP Endpoint cho khách mua robot).
+- Kho 27 công cụ MCP thực tế (Thời tiết, AQI, Vàng, Xăng, Tỷ giá, Quy đổi tiền, Lãi suất NH, Crypto, Fear & Greed, Chứng khoán VN/TG, Hàng hóa, Tài chính, Thời sự, Thể thao, Xổ số, Âm lịch, Biển số xe, Phạt nguội, Mã vùng, Tra số ĐT, Bách khoa, Google/Wiki Search, Thơ Việt Nam, Luyện nói Tiếng Anh, Kể chuyện cho bé, Dạy nấu ăn, 600 câu Lý thuyết Lái xe).
 - Tách biệt hoàn toàn khỏi Web điều khiển QR nội bộ của Robot; đã gỡ bỏ hoàn toàn phần Shop trên Hub.
 """
 
@@ -10,11 +10,13 @@ import hashlib
 import hmac
 import json
 import logging
+import math
 import os
 import secrets
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from aiohttp import web
 import httpx
@@ -33,10 +35,22 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "/data" if os.path.isdir("/data") and
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STORE_PATH = DATA_DIR / "tenants.json"
 ADMIN_PATH = DATA_DIR / "admin.json"
+PENDING_PATH = DATA_DIR / "pending.json"
+
+MAX_PENDING_QUEUE = 200
+PUBLIC_REG_RATE_LIMIT = 10
+PUBLIC_REG_WINDOW_SEC = 60
+MAX_ENDPOINT_LEN = 512
+MAX_NAME_LEN = 120
+MAX_NOTE_LEN = 300
 
 GIST_TOKEN = os.environ.get("GITHUB_GIST_TOKEN", "").strip()
 GIST_ID = os.environ.get("GITHUB_GIST_ID", "").strip()
 DEFAULT_ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin8888").strip() or "admin8888"
+
+
+class QueueFullError(Exception):
+    pass
 
 
 def tenant_id_from_endpoint(endpoint: str) -> str:
@@ -210,7 +224,11 @@ class TenantWorker:
                     self.last_error = ""
                     self.last_connected_at = time.time()
                     backoff = 2
-                    logger.info("[%s] Connected LIVE to xiaozhi.me MCP (21 tools active)!", self.name)
+                    logger.info(
+                        "[%s] Connected LIVE to xiaozhi.me MCP (%d tools active)!",
+                        self.name,
+                        len(build_mcp_tools_schema()),
+                    )
 
                     async for raw in ws:
                         if isinstance(raw, bytes):
@@ -244,6 +262,8 @@ class TenantWorker:
 class McpHubManager:
     def __init__(self):
         self.workers: dict[str, TenantWorker] = {}
+        self.pending: dict[str, dict[str, Any]] = {}
+        self._reg_rate: dict[str, list[float]] = {}
         self.started_at = time.time()
         self._save_lock = asyncio.Lock()
         self.admin_password: str = DEFAULT_ADMIN_PASSWORD
@@ -269,6 +289,7 @@ class McpHubManager:
 
     async def initialize(self):
         records: list[dict[str, Any]] = []
+        pending_records: list[dict[str, Any]] = []
 
         # Load local admin config if saved
         if ADMIN_PATH.exists():
@@ -292,14 +313,31 @@ class McpHubManager:
                     if r.status_code == 200:
                         files = (r.json() or {}).get("files") or {}
                         if "tenants.json" in files and files["tenants.json"].get("content"):
-                            records = json.loads(files["tenants.json"]["content"])
-                            logger.info("Restored %d customer devices from GitHub Gist", len(records))
+                            try:
+                                loaded_t = json.loads(files["tenants.json"]["content"])
+                                if isinstance(loaded_t, list):
+                                    records = loaded_t
+                                    logger.info("Restored %d customer devices from GitHub Gist", len(records))
+                            except Exception as e:
+                                logger.warning("Gist tenants.json parse warning: %s", e)
+                        if "pending.json" in files and files["pending.json"].get("content"):
+                            try:
+                                loaded_p = json.loads(files["pending.json"]["content"])
+                                if isinstance(loaded_p, list):
+                                    pending_records = loaded_p
+                                    logger.info("Restored %d pending requests from GitHub Gist", len(pending_records))
+                            except Exception as e:
+                                logger.warning("Gist pending.json parse warning: %s", e)
                         if "admin.json" in files and files["admin.json"].get("content"):
-                            adm_g = json.loads(files["admin.json"]["content"])
-                            if adm_g.get("admin_password") and not os.environ.get("ADMIN_PASSWORD"):
-                                self.admin_password = adm_g["admin_password"]
-                            if adm_g.get("token_secret"):
-                                self.token_secret = adm_g["token_secret"]
+                            try:
+                                adm_g = json.loads(files["admin.json"]["content"])
+                                if isinstance(adm_g, dict):
+                                    if adm_g.get("admin_password") and not os.environ.get("ADMIN_PASSWORD"):
+                                        self.admin_password = adm_g["admin_password"]
+                                    if adm_g.get("token_secret"):
+                                        self.token_secret = adm_g["token_secret"]
+                            except Exception as e:
+                                logger.warning("Gist admin.json parse warning: %s", e)
                         self.gist_sync_error = ""
                     else:
                         self.gist_sync_error = f"HTTP {r.status_code}"
@@ -311,12 +349,25 @@ class McpHubManager:
         # 2. Fallback to local disk JSON
         if not records and STORE_PATH.exists():
             try:
-                records = json.loads(STORE_PATH.read_text(encoding="utf-8"))
+                loaded_t = json.loads(STORE_PATH.read_text(encoding="utf-8"))
+                if isinstance(loaded_t, list):
+                    records = loaded_t
                 logger.info("Loaded %d customer devices from %s", len(records), STORE_PATH)
             except Exception as e:
                 logger.warning("Local store load error: %s", e)
 
+        if not pending_records and PENDING_PATH.exists():
+            try:
+                loaded_p = json.loads(PENDING_PATH.read_text(encoding="utf-8"))
+                if isinstance(loaded_p, list):
+                    pending_records = loaded_p
+                logger.info("Loaded %d pending requests from %s", len(pending_records), PENDING_PATH)
+            except Exception as e:
+                logger.warning("Local pending load error: %s", e)
+
         for idx, item in enumerate(records):
+            if not isinstance(item, dict):
+                continue
             ep = (item.get("endpoint") or "").strip()
             if ep.startswith("ws://") or ep.startswith("wss://"):
                 w = TenantWorker(self, ep, item)
@@ -324,20 +375,61 @@ class McpHubManager:
                 # Stagger startup slightly when managing many devices (avoid connection spike)
                 w.start(delay_sec=min(idx * 0.05, 10.0))
 
+        # Restore pending queue WITHOUT constructing or starting TenantWorker
+        for item in pending_records:
+            if not isinstance(item, dict):
+                continue
+            try:
+                raw_ep = item.get("endpoint")
+                if not isinstance(raw_ep, str):
+                    continue
+                ep = raw_ep.strip()
+                if not ep or len(ep) > MAX_ENDPOINT_LEN or any(ch.isspace() for ch in ep):
+                    continue
+                parsed = urlparse(ep)
+                if parsed.scheme.lower() not in ("ws", "wss") or not parsed.netloc or not parsed.hostname:
+                    continue
+                tid = tenant_id_from_endpoint(ep)
+                if tid in self.workers:
+                    continue
+                raw_name = item.get("name")
+                name_val = str(raw_name).strip() if raw_name is not None else ""
+                if not name_val:
+                    name_val = f"Khách-{tid[:6]}"
+                raw_note = item.get("note")
+                note_val = str(raw_note).strip() if raw_note is not None else ""
+                raw_ts = item.get("submitted_at")
+                try:
+                    submitted_at = float(raw_ts) if raw_ts is not None and not isinstance(raw_ts, bool) else time.time()
+                    if not math.isfinite(submitted_at):
+                        submitted_at = time.time()
+                except (TypeError, ValueError):
+                    submitted_at = time.time()
+                self.pending[tid] = {
+                    "id": tid,
+                    "endpoint": ep,
+                    "name": name_val,
+                    "note": note_val,
+                    "submitted_at": submitted_at,
+                }
+            except Exception as e:
+                logger.warning("Skipping corrupt pending record during initialize: %s", e)
+
         # 3. Auto-register DEFAULT_MCP_ENDPOINTS from environment variable
         env_eps = os.environ.get("DEFAULT_MCP_ENDPOINTS", "") or os.environ.get("MCP_ENDPOINT", "")
         for idx, raw_ep in enumerate(env_eps.split(",")):
             ep = raw_ep.strip()
             if ep.startswith("ws://") or ep.startswith("wss://"):
                 tid = tenant_id_from_endpoint(ep)
+                self.pending.pop(tid, None)
                 if tid not in self.workers:
                     w = TenantWorker(self, ep, {"name": f"Robot-Mặc-Định-{idx + 1}"})
                     self.workers[tid] = w
                     w.start()
 
         await self.save_admin()
-        if self.workers:
-            await self.save()
+        if self.workers or self.pending:
+            await self._persist_state(save_tenants=bool(self.workers), save_pending=bool(self.pending))
 
     async def save_admin(self):
         txt = json.dumps({"admin_password": self.admin_password, "token_secret": self.token_secret}, ensure_ascii=False, indent=2)
@@ -345,13 +437,27 @@ class McpHubManager:
         if GIST_TOKEN and GIST_ID:
             asyncio.create_task(self._sync_to_gist({"admin.json": {"content": txt}}))
 
-    async def save(self):
+    async def _persist_state(self, save_tenants: bool = False, save_pending: bool = False):
         async with self._save_lock:
-            payload = [w.to_storage_dict() for w in self.workers.values()]
-            txt = json.dumps(payload, ensure_ascii=False, indent=2)
-            STORE_PATH.write_text(txt, encoding="utf-8")
-            if GIST_TOKEN and GIST_ID:
-                await self._sync_to_gist({"tenants.json": {"content": txt}})
+            files_dict: dict[str, Any] = {}
+            if save_tenants:
+                t_payload = [w.to_storage_dict() for w in self.workers.values()]
+                t_txt = json.dumps(t_payload, ensure_ascii=False, indent=2)
+                STORE_PATH.write_text(t_txt, encoding="utf-8")
+                files_dict["tenants.json"] = {"content": t_txt}
+            if save_pending:
+                p_payload = list(self.pending.values())
+                p_txt = json.dumps(p_payload, ensure_ascii=False, indent=2)
+                PENDING_PATH.write_text(p_txt, encoding="utf-8")
+                files_dict["pending.json"] = {"content": p_txt}
+            if files_dict and GIST_TOKEN and GIST_ID:
+                await self._sync_to_gist(files_dict)
+
+    async def save(self):
+        await self._persist_state(save_tenants=True)
+
+    async def save_pending(self):
+        await self._persist_state(save_pending=True)
 
     async def _sync_to_gist(self, files_dict: dict[str, Any]):
         try:
@@ -370,7 +476,7 @@ class McpHubManager:
             self.gist_sync_error = str(e)[:80]
             logger.warning("GitHub Gist sync warning: %s", e)
 
-    async def upsert_device(self, endpoint: str, name: str, note: str = "") -> TenantWorker:
+    def _activate_worker_no_save(self, endpoint: str, name: str, note: str = "") -> TenantWorker:
         ep = endpoint.strip()
         if not (ep.startswith("wss://") or ep.startswith("ws://")):
             raise ValueError("MCP Endpoint phải bắt đầu bằng wss:// hoặc ws:// (copy từ xiaozhi.me)")
@@ -382,7 +488,6 @@ class McpHubManager:
             if note.strip():
                 existing.note = note.strip()
             existing.start()
-            await self.save()
             return existing
 
         w = TenantWorker(
@@ -392,7 +497,12 @@ class McpHubManager:
         )
         self.workers[tid] = w
         w.start()
-        await self.save()
+        return w
+
+    async def upsert_device(self, endpoint: str, name: str, note: str = "") -> TenantWorker:
+        w = self._activate_worker_no_save(endpoint, name, note)
+        was_pending = self.pending.pop(w.tid, None) is not None
+        await self._persist_state(save_tenants=True, save_pending=was_pending)
         return w
 
     async def remove_device_by_id_or_ep(self, target: str) -> bool:
@@ -403,6 +513,58 @@ class McpHubManager:
             return False
         await w.stop()
         await self.save()
+        return True
+
+    def check_public_rate_limit(self, client_ip: str) -> bool:
+        now = time.time()
+        cutoff = now - PUBLIC_REG_WINDOW_SEC
+        if len(self._reg_rate) > 2000:
+            stale = [ip for ip, ts_list in self._reg_rate.items() if not ts_list or ts_list[-1] < cutoff]
+            for ip in stale:
+                self._reg_rate.pop(ip, None)
+        hist = [ts for ts in self._reg_rate.get(client_ip, []) if ts >= cutoff]
+        if len(hist) >= PUBLIC_REG_RATE_LIMIT:
+            self._reg_rate[client_ip] = hist
+            return False
+        hist.append(now)
+        self._reg_rate[client_ip] = hist
+        return True
+
+    async def submit_pending(self, endpoint: str, name: str, note: str = "") -> tuple[str, str]:
+        ep = endpoint.strip()
+        tid = tenant_id_from_endpoint(ep)
+        if tid in self.workers:
+            return "already_active", tid
+        if tid not in self.pending:
+            if len(self.pending) >= MAX_PENDING_QUEUE:
+                raise QueueFullError("Hàng đợi chờ duyệt hiện đã đầy, vui lòng liên hệ trực tiếp chủ shop.")
+            self.pending[tid] = {
+                "id": tid,
+                "endpoint": ep,
+                "name": name.strip(),
+                "note": note.strip(),
+                "submitted_at": time.time(),
+            }
+            await self.save_pending()
+        return "pending", tid
+
+    async def approve_pending(
+        self, tid: str, name_override: str | None = None, note_override: str | None = None
+    ) -> TenantWorker | None:
+        item = self.pending.pop(tid, None)
+        if not item:
+            return None
+        final_name = name_override.strip() if (name_override and name_override.strip()) else item["name"]
+        final_note = note_override.strip() if (note_override is not None and note_override.strip()) else item.get("note", "")
+        w = self._activate_worker_no_save(item["endpoint"], final_name, final_note)
+        await self._persist_state(save_tenants=True, save_pending=True)
+        return w
+
+    async def reject_pending(self, tid: str) -> bool:
+        item = self.pending.pop(tid, None)
+        if not item:
+            return False
+        await self.save_pending()
         return True
 
 
@@ -420,6 +582,50 @@ def _require_admin(request: web.Request) -> None:
         )
 
 
+def _get_client_ip(request: web.Request) -> str:
+    xff = (request.headers.get("X-Forwarded-For") or "").strip()
+    if xff:
+        first = xff.split(",")[0].strip()
+        if first:
+            return first
+    return request.remote or "unknown"
+
+
+def _validate_public_registration(body: Any) -> tuple[str, str, str]:
+    if not isinstance(body, dict):
+        raise ValueError("Dữ liệu JSON không hợp lệ.")
+    endpoint = str(body.get("endpoint") or "").strip()
+    name = str(body.get("name") or "").strip()
+    note = str(body.get("note") or "").strip()
+
+    if not endpoint:
+        raise ValueError("Vui lòng nhập URL Điểm cuối MCP (wss://api.xiaozhi.me/mcp/?token=...).")
+    if len(endpoint) > MAX_ENDPOINT_LEN:
+        raise ValueError(f"URL Điểm cuối MCP quá dài (tối đa {MAX_ENDPOINT_LEN} ký tự).")
+    if any(ch.isspace() for ch in endpoint):
+        raise ValueError("URL Điểm cuối MCP không được chứa khoảng trắng.")
+
+    parsed = urlparse(endpoint)
+    if parsed.scheme.lower() not in ("ws", "wss") or not parsed.netloc or not parsed.hostname:
+        raise ValueError("URL Điểm cuối MCP phải bắt đầu bằng wss:// hoặc ws:// và có tên miền hợp lệ.")
+
+    host_low = parsed.hostname.lower()
+    if host_low == "xiaozhi.me" or host_low.endswith(".xiaozhi.me"):
+        qs = parse_qs(parsed.query)
+        tokens = [t.strip() for t in qs.get("token", []) if t and t.strip()]
+        if not tokens:
+            raise ValueError("Link MCP của xiaozhi.me bắt buộc phải có tham số token= hợp lệ.")
+
+    if not name:
+        raise ValueError("Vui lòng nhập Tên khách hàng hoặc Tên Robot.")
+    if len(name) > MAX_NAME_LEN:
+        raise ValueError(f"Tên thiết bị / khách hàng quá dài (tối đa {MAX_NAME_LEN} ký tự).")
+    if len(note) > MAX_NOTE_LEN:
+        raise ValueError(f"Ghi chú quá dài (tối đa {MAX_NOTE_LEN} ký tự).")
+
+    return endpoint, name, note
+
+
 async def handle_index(request: web.Request) -> web.Response:
     html_file = STATIC_DIR / "index.html"
     if not html_file.exists():
@@ -430,6 +636,63 @@ async def handle_index(request: web.Request) -> web.Response:
 async def handle_health(request: web.Request) -> web.Response:
     # Public keep-alive endpoint — exposes NO device or tenant information
     return web.json_response({"ok": True, "service": "XiaoZhi Private MCP Hub", "tools_count": len(build_mcp_tools_schema())})
+
+
+async def handle_public_status(request: web.Request) -> web.Response:
+    # Public safe aggregate status — strictly NO devices, pending_devices, endpoint, name, note, or last_error
+    tools = [{"name": t["name"], "description": t["description"]} for t in build_mcp_tools_schema()]
+    return web.json_response(
+        {
+            "ok": True,
+            "status": "online",
+            "service": "XiaoZhi VN MCP Hub",
+            "online_devices": sum(1 for w in hub.workers.values() if w.connected),
+            "total_devices": len(hub.workers),
+            "tools_count": len(tools),
+            "uptime_sec": int(time.time() - hub.started_at),
+            "tools": tools,
+        }
+    )
+
+
+async def handle_public_register(request: web.Request) -> web.Response:
+    client_ip = _get_client_ip(request)
+    if not hub.check_public_rate_limit(client_ip):
+        return web.json_response(
+            {"ok": False, "error": "Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau 1 phút."},
+            status=429,
+        )
+
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+
+    try:
+        endpoint, name, note = _validate_public_registration(body)
+        status_str, tid = await hub.submit_pending(endpoint, name, note)
+    except ValueError as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=400)
+    except QueueFullError as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=429)
+
+    if status_str == "already_active":
+        return web.json_response(
+            {
+                "ok": True,
+                "status": "already_active",
+                "message": "Thiết bị này đã được kích hoạt trước đó.",
+            }
+        )
+
+    return web.json_response(
+        {
+            "ok": True,
+            "status": "pending",
+            "request_id": tid,
+            "message": "Đã gửi yêu cầu kích hoạt. Vui lòng chờ chủ shop xác nhận duyệt.",
+        }
+    )
 
 
 async def handle_login(request: web.Request) -> web.Response:
@@ -445,7 +708,10 @@ async def handle_login(request: web.Request) -> web.Response:
 
 async def handle_change_password(request: web.Request) -> web.Response:
     _require_admin(request)
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
     new_pwd = (body.get("new_password") or "").strip()
     if len(new_pwd) < 4:
         return web.json_response({"ok": False, "error": "Mật khẩu mới phải từ 4 ký tự trở lên."}, status=400)
@@ -458,6 +724,18 @@ async def handle_status(request: web.Request) -> web.Response:
     _require_admin(request)
     devices = [w.to_admin_dict() for w in hub.workers.values()]
     devices.sort(key=lambda d: d["created_at"], reverse=True)
+    pending_devices = [
+        {
+            "id": p["id"],
+            "name": p["name"],
+            "note": p.get("note", ""),
+            "masked_endpoint": mask_endpoint(p["endpoint"]),
+            "endpoint": p["endpoint"],
+            "submitted_at": p["submitted_at"],
+        }
+        for p in hub.pending.values()
+    ]
+    pending_devices.sort(key=lambda d: d["submitted_at"], reverse=True)
     online_count = sum(1 for d in devices if d["connected"])
     total_calls = sum(d["tool_calls"] for d in devices)
     tools = [{"name": t["name"], "description": t["description"]} for t in build_mcp_tools_schema()]
@@ -469,6 +747,9 @@ async def handle_status(request: web.Request) -> web.Response:
             "total_devices": len(devices),
             "online_devices": online_count,
             "total_tool_calls": total_calls,
+            "tools_count": len(tools),
+            "pending_count": len(pending_devices),
+            "pending_devices": pending_devices,
             "gist_backup_enabled": bool(GIST_TOKEN and GIST_ID),
             "gist_sync_error": hub.gist_sync_error,
             "tools": tools,
@@ -491,9 +772,45 @@ async def handle_register_device(request: web.Request) -> web.Response:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
 
+async def handle_approve_pending(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    if not tid:
+        return web.json_response({"ok": False, "error": "Thiếu mã yêu cầu chờ duyệt (id)."}, status=400)
+    name_ov = str(body.get("name")) if body.get("name") is not None else None
+    note_ov = str(body.get("note")) if body.get("note") is not None else None
+    w = await hub.approve_pending(tid, name_ov, note_ov)
+    if not w:
+        return web.json_response({"ok": False, "error": "Không tìm thấy yêu cầu chờ duyệt."}, status=404)
+    await asyncio.sleep(0.9)
+    return web.json_response({"ok": True, "device": w.to_admin_dict()})
+
+
+async def handle_reject_pending(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    if not tid:
+        return web.json_response({"ok": False, "error": "Thiếu mã yêu cầu chờ duyệt (id)."}, status=400)
+    removed = await hub.reject_pending(tid)
+    if not removed:
+        return web.json_response({"ok": False, "error": "Không tìm thấy yêu cầu chờ duyệt."}, status=404)
+    return web.json_response({"ok": True})
+
+
 async def handle_delete_device(request: web.Request) -> web.Response:
     _require_admin(request)
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
     target = (body.get("id") or body.get("endpoint") or "").strip()
     removed = await hub.remove_device_by_id_or_ep(target)
     if not removed:
@@ -524,17 +841,24 @@ async def on_cleanup(app: web.Application):
 
 @web.middleware
 async def cors_middleware(request: web.Request, handler):
+    cors_headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Access-Control-Max-Age": "86400",
+    }
     if request.method == "OPTIONS":
-        resp = web.Response(status=204)
-    else:
-        try:
-            resp = await handler(request)
-        except web.HTTPException as ex:
-            resp = ex
-    resp.headers["Access-Control-Allow-Origin"] = "*"
-    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    return resp
+        return web.Response(status=204, headers=cors_headers)
+    try:
+        resp = await handler(request)
+        resp.headers.update(cors_headers)
+        return resp
+    except web.HTTPException as ex:
+        ex.headers.update(cors_headers)
+        raise ex
+    except Exception as e:
+        logger.exception("Unhandled error on %s %s: %s", request.method, request.path, e)
+        return web.json_response({"ok": False, "error": "Lỗi máy chủ nội bộ."}, status=500, headers=cors_headers)
 
 
 def create_app() -> web.Application:
@@ -544,11 +868,15 @@ def create_app() -> web.Application:
 
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/api/public/status", handle_public_status)
+    app.router.add_post("/api/public/register", handle_public_register)
     app.router.add_post("/api/auth/login", handle_login)
     app.router.add_post("/api/admin/password", handle_change_password)
     app.router.add_get("/api/status", handle_status)
     app.router.add_post("/api/devices", handle_register_device)
     app.router.add_post("/api/devices/delete", handle_delete_device)
+    app.router.add_post("/api/pending/approve", handle_approve_pending)
+    app.router.add_post("/api/pending/reject", handle_reject_pending)
     app.router.add_post("/api/tools/test", handle_test_tool)
     return app
 
