@@ -161,7 +161,7 @@ class TenantWorker:
             self.last_tool_name = t_name
             logger.info("[%s | %s] Calling tool '%s' args=%s", self.name, self.tid[:6], t_name, t_args)
             try:
-                output_text = await execute_mcp_tool(t_name, t_args)
+                output_text = await execute_mcp_tool(t_name, t_args, session_id=self.tid)
                 return json.dumps(
                     {
                         "jsonrpc": "2.0",

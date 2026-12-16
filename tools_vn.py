@@ -3214,36 +3214,53 @@ async def tool_driving_theory_600(mode: Any = "quiz", query: Any = "", license_c
 # ---------------------------------------------------------------------------
 # 27. VN GAMES & QUIZ (NỐI TỪ TIẾNG VIỆT, ĐỐ VUI DÂN GIAN, ĐỐ TÍNH NHẨM)
 # ---------------------------------------------------------------------------
-_VN_WORD_CHAIN_DICT: tuple[str, ...] = (
-    "học sinh", "sinh viên", "viên bi", "bi ve", "ve sầu", "sầu riêng", "riêng tư", "tư duy",
-    "duy trì", "trì hoãn", "hoãn lại", "lại gần", "gần gũi", "gũi nhau", "nhau thai",
-    "mùa xuân", "xuân xanh", "xanh lá", "lá cờ", "cờ vua", "vua chúa", "chúa tể",
-    "bánh chưng", "chưng cất", "cất giữ", "giữ gìn", "gìn giữ", "bánh mì", "mì tôm", "tôm hùm",
-    "cà phê", "phê bình", "bình an", "an toàn", "toàn cầu", "cầu vồng", "vồng lên",
-    "hoa hồng", "hồng hào", "hào hứng", "hứng khởi", "khởi đầu", "đầu tiên", "tiên tiến", "tiến bộ", "bộ đội", "đội ngũ",
-    "hoa sen", "sen hồng", "hoa mai", "mai sau", "sau này", "này nọ", "hoa đào", "đào tạo", "tạo hình", "hình ảnh", "ảnh hưởng",
-    "mặt trời", "bầu trời", "trời xanh", "trời đất", "trời trong", "trong sáng", "sáng sớm", "sớm mai", "xanh biếc", "biếc xanh", "mặt trăng", "trăng rằm", "rằm tháng",
-    "đất nước", "nước mắt", "mắt kính", "kính mát", "mát mẻ", "đất liền", "liền kề", "nước biển", "biển xanh",
-    "con mèo", "mèo mướp", "con chó", "chó mực", "con gà", "gà trống", "trống đồng", "đồng hồ", "hồ nước", "nước ngọt", "ngọt ngào",
-    "ngôi sao", "sao chổi", "chổi quét", "ngôi nhà", "nhà cửa", "cửa sổ", "sổ tay", "tay chân", "chân thành", "thành công", "công việc", "việc làm",
-    "làm việc", "bạn bè", "bè bạn", "bạn thân", "thân thiết", "thiết kế", "kế hoạch", "hoạch định", "định hướng", "hướng dẫn", "dẫn đường", "đường phố", "phố cổ", "cổ tích", "tích cực", "cực kỳ",
-    "gia đình", "đình làng", "làng quê", "quê hương", "hương thơm", "thơm ngon", "ngon miệng", "miệng cười", "cười tươi", "tươi sáng", "sáng tạo", "tạo ra",
-    "trường học", "học tập", "tập thể", "thể thao", "thao tác", "tác phẩm", "phẩm chất", "chất lượng", "lượng mưa", "mưa rào", "rào chắn",
-    "sách vở", "vở bài", "bài hát", "hát hay", "hay ho", "bài học", "học hỏi", "hỏi thăm", "thăm hỏi",
-    "xe đạp", "đạp xe", "xe máy", "máy bay", "bay lượn", "lượn lờ", "máy tính", "tính toán", "toán học",
-    "đồng ruộng", "ruộng bậc", "biển cả", "cả nhà", "núi non", "non sông", "sông ngòi", "sông hồng",
-    "tình yêu", "yêu thương", "thương mến", "mến khách", "khách sạn", "sạn đá", "đá bóng", "bóng bàn", "bàn học", "bàn ghế", "ghế đá",
-    "niềm vui", "vui vẻ", "vẻ đẹp", "đẹp trai", "trai trẻ", "trẻ em", "em bé", "bé bỏng", "bỏng ngô", "ngô khoai", "khoai lang", "lang thang", "thang máy",
-    "thời gian", "gian khó", "khó khăn", "khăn quàng", "quàng cổ", "cổ điển", "điển hình", "hình vuông", "vuông vức",
-    "điện thoại", "thoại kịch", "kịch bản", "bản đồ", "đồ chơi", "chơi đùa", "đùa giỡn", "đồ ăn", "ăn uống", "uống nước",
-    "cây xanh", "xanh tươi", "tươi cười", "cây cầu", "cầu thủ", "thủ đô", "đô thị", "thị trấn", "trấn an",
-    "chăm chỉ", "chỉ dẫn", "dẫn đầu", "đầu bếp", "bếp lửa", "lửa trại", "trại hè", "hè phố",
-    "thông minh", "minh bạch", "bạch mã", "mã số", "số học", "số phận", "phận sự", "sự thật", "thật thà",
-    "dũng cảm", "cảm ơn", "ơn nghĩa", "nghĩa tình", "tình bạn", "tình cảm", "cảm xúc", "xúc động", "động lực", "lực lượng",
-    "ước mơ", "mơ ước", "mơ mộng", "mộng đẹp", "đẹp đẽ", "kỷ niệm", "niệm phật", "niềm tin", "tin tức", "tức thì",
-    "hạnh phúc", "phúc lộc", "lộc non", "bình minh", "minh họa", "họa sĩ", "sĩ tử", "hoàng hôn", "hôn nhân", "nhân hậu", "hậu phương", "phương hướng",
-    "mùa hè", "mùa thu", "thu hoạch", "hoạch toán", "mùa đông", "đông đúc", "đúc kết", "kết quả", "quả cam", "cam kết", "kết bạn", "quả táo", "táo bạo",
+from word_chain_data import VN_WORD_CHAIN_WORDS
+
+# Pre-index word-chain dictionary by exact lowercase first syllable (deduplicated)
+_VN_WORD_CHAIN_DICT: tuple[str, ...] = tuple(dict.fromkeys(
+    w.strip().lower() for w in VN_WORD_CHAIN_WORDS if len(w.strip().split()) == 2
+))
+_WC_BY_FIRST: dict[str, list[str]] = {}
+for _wc_w in _VN_WORD_CHAIN_DICT:
+    _WC_BY_FIRST.setdefault(_wc_w.split()[0], []).append(_wc_w)
+_WC_WORD_SET: set[str] = set(_VN_WORD_CHAIN_DICT)
+
+_WHISPER_NOISE_PHRASES: tuple[str, ...] = (
+    "cam on cac ban da theo doi",
+    "hay dang ky kenh",
+    "dang ky kenh de ung ho",
+    "hen gap lai cac ban",
+    "subcribe",
+    "subscribe",
+    "thank you for watching",
+    "thanks for watching",
 )
+
+
+def _edit_dist_le1(a: str, b: str) -> bool:
+    """Return True iff Levenshtein edit distance between a and b is <= 1."""
+    if a == b:
+        return True
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1:
+        return False
+    if la == lb:
+        return sum(1 for x, y in zip(a, b) if x != y) <= 1
+    if la > lb:
+        a, b = b, a
+        la, lb = lb, la
+    i = j = diffs = 0
+    while i < la and j < lb:
+        if a[i] == b[j]:
+            i += 1
+            j += 1
+        else:
+            diffs += 1
+            if diffs > 1:
+                return False
+            j += 1
+    return True
+
 
 _VN_RIDDLES: tuple[dict[str, str], ...] = (
     {"q": "Con gì đập thì sống, không đập thì chết?", "hint": "Nó nằm ngay trong lồng ngực mỗi người.", "a": "Con tim (trái tim)"},
@@ -3277,28 +3294,53 @@ _VN_RIDDLES: tuple[dict[str, str], ...] = (
 )
 
 
-_WORD_CHAIN_STATE: dict[str, Any] = {
-    "used": set(),
-    "last_word": "",
-    "turns": 0,
-    "updated_at": 0.0,
-}
+_WORD_CHAIN_SESSIONS: dict[str, dict[str, Any]] = {}
+
+
+def _get_wc_session(session_id: str) -> dict[str, Any]:
+    now = time.time()
+    # Prune stale sessions (>30 min) to keep memory tiny
+    if len(_WORD_CHAIN_SESSIONS) > 64:
+        stale = [k for k, v in _WORD_CHAIN_SESSIONS.items() if now - v.get("updated_at", 0.0) > 1800]
+        for k in stale:
+            _WORD_CHAIN_SESSIONS.pop(k, None)
+    sid = (session_id or "default").strip() or "default"
+    st = _WORD_CHAIN_SESSIONS.get(sid)
+    if not st:
+        st = {"used": set(), "last_word": "", "turns": 0, "updated_at": 0.0}
+        _WORD_CHAIN_SESSIONS[sid] = st
+    return st
 
 
 def _wc_has_next(word: str, used: set[str]) -> bool:
     last_syl = word.split()[-1].lower()
-    for w in _VN_WORD_CHAIN_DICT:
-        if w.split()[0].lower() == last_syl and _norm_vi(w) not in used:
+    for w in _WC_BY_FIRST.get(last_syl, ()):
+        if w not in used:
             return True
     return False
 
 
-async def tool_vn_games_quiz(mode: Any = "riddle", user_input: Any = "", difficulty: Any = "medium") -> str:
+def _pick_wc_starter(used: set[str] | None = None) -> str:
+    blocked = used or set()
+    # Prefer rich starter words whose last syllable has >= 3 continuations
+    rich = [
+        w for w in _VN_WORD_CHAIN_DICT
+        if w not in blocked and len(_WC_BY_FIRST.get(w.split()[-1], ())) >= 3
+    ]
+    return random.choice(rich or list(_VN_WORD_CHAIN_DICT))
+
+
+async def tool_vn_games_quiz(
+    mode: Any = "riddle",
+    user_input: Any = "",
+    difficulty: Any = "medium",
+    session_id: str = "default",
+) -> str:
     m_raw = _norm_vi(str(mode) if mode is not None else "riddle")
     u_raw = (str(user_input) if user_input is not None else "").strip()
     d_raw = _norm_vi(str(difficulty) if difficulty is not None else "medium")
 
-    if any(k in m_raw for k in ("noi tu", "nui to", "word", "chain", "tu vung")):
+    if any(k in m_raw for k in ("noi tu", "nui to", "nui tu", "word", "chain", "tu vung")):
         mode_key = "word_chain"
     elif any(k in m_raw for k in ("toan", "math", "nham", "tinh")):
         mode_key = "math"
@@ -3307,103 +3349,137 @@ async def tool_vn_games_quiz(mode: Any = "riddle", user_input: Any = "", difficu
 
     if mode_key == "word_chain":
         now = time.time()
+        st = _get_wc_session(session_id)
         u_norm = _norm_vi(u_raw)
-        is_reset = (
-            not u_raw
-            or u_norm in ("bat dau", "start", "van moi", "choi lai", "reset", "new", "choi noi tu", "noi tu")
-            or (now - _WORD_CHAIN_STATE["updated_at"] > 900)
-        )
 
+        # 1. Filter Whisper silence/ambient hallucinations without breaking the active game
+        if u_norm and any(p in u_norm for p in _WHISPER_NOISE_PHRASES):
+            if st["last_word"]:
+                req_syl = st["last_word"].split()[-1]
+                return (
+                    f"Mic vừa bắt nhầm tiếng ồn rồi! Ván nối từ vẫn tiếp tục nhé: "
+                    f"từ hiện tại là '{st['last_word']}', mời bạn nối từ 2 tiếng bắt đầu bằng '{req_syl}'!"
+                )
+            return "Mic vừa bắt nhầm tiếng ồn, bạn nói lại từ muốn nối nhé!"
+
+        # 2. Start / Reset new game
         if not u_raw or u_norm in ("bat dau", "start", "van moi", "choi lai", "reset", "new", "choi noi tu", "noi tu"):
-            good_starters = [w for w in _VN_WORD_CHAIN_DICT if _wc_has_next(w, {_norm_vi(w)})]
-            starter = random.choice(good_starters or list(_VN_WORD_CHAIN_DICT))
-            _WORD_CHAIN_STATE["used"] = {_norm_vi(starter)}
-            _WORD_CHAIN_STATE["last_word"] = starter
-            _WORD_CHAIN_STATE["turns"] = 0
-            _WORD_CHAIN_STATE["updated_at"] = now
+            starter = _pick_wc_starter()
+            st["used"] = {starter}
+            st["last_word"] = starter
+            st["turns"] = 0
+            st["updated_at"] = now
             last_syl = starter.split()[-1]
             return (
                 f"Bắt đầu ván mới Nối Từ Tiếng Việt nhé! Từ mở màn của mình là: '{starter}'. "
                 f"Tới lượt bạn nối một từ ghép 2 tiếng bắt đầu bằng tiếng '{last_syl}'!"
             )
 
-        if is_reset:
-            _WORD_CHAIN_STATE["used"] = set()
-            _WORD_CHAIN_STATE["last_word"] = ""
-            _WORD_CHAIN_STATE["turns"] = 0
+        # Auto-reset if session was idle > 15 minutes
+        if now - st["updated_at"] > 900:
+            st["used"] = set()
+            st["last_word"] = ""
+            st["turns"] = 0
 
-        if u_norm in ("goi y", "hint", "bi qua", "chiu"):
-            last_w = _WORD_CHAIN_STATE["last_word"]
+        # 3. Skip / Change word without losing the game
+        if u_norm in ("doi tu", "bo qua", "skip", "tu khac", "doi tu khac"):
+            starter = _pick_wc_starter(st["used"])
+            st["used"].add(starter)
+            st["last_word"] = starter
+            st["updated_at"] = now
+            last_syl = starter.split()[-1]
+            return (
+                f"Đổi sang từ mới nhé: '{starter}'. "
+                f"Mời bạn nối một từ ghép 2 tiếng bắt đầu bằng tiếng '{last_syl}'!"
+            )
+
+        # 4. Hint when player is stuck
+        if u_norm in ("goi y", "hint", "bi qua", "chiu", "giup"):
+            last_w = st["last_word"]
             if last_w:
                 req_syl = last_w.split()[-1].lower()
-                hints = [
-                    w for w in _VN_WORD_CHAIN_DICT
-                    if w.split()[0].lower() == req_syl and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
-                ]
+                hints = [w for w in _WC_BY_FIRST.get(req_syl, ()) if w not in st["used"]]
                 if hints:
-                    return f"Gợi ý cho bạn nối tiếp từ '{last_w}' (bắt đầu bằng '{req_syl}'): bạn có thể dùng từ '{random.choice(hints)}' nhé!"
-            return "Hiện chưa có từ gợi ý nào, bạn có thể nói 'chơi lại' để mở ván mới nhé!"
+                    sample = random.choice(hints)
+                    return (
+                        f"Gợi ý cho bạn nối tiếp từ '{last_w}' (bắt đầu bằng '{req_syl}'): "
+                        f"bạn có thể nói '{sample}' nhé!"
+                    )
+            return "Hiện chưa có từ gợi ý nào, bạn nói 'đổi từ' hoặc 'chơi lại' để mở từ mới nhé!"
 
         cleaned = re.sub(r"[^\w\sÀ-ỹà-ỹ]", " ", u_raw).strip()
-        words = [w for w in cleaned.split() if w]
+        words = [w.lower() for w in cleaned.split() if w]
+        prev_word = st["last_word"]
+
+        # 5. Handle STT dropping the first syllable (e.g. user said "sổ tay", STT heard "tay")
+        if len(words) == 1 and prev_word:
+            expected_syl = prev_word.split()[-1].lower()
+            candidate = f"{expected_syl} {words[0]}"
+            if candidate in _WC_WORD_SET or len(words[0]) >= 2:
+                words = [expected_syl, words[0]]
         if len(words) < 2:
             return f"Từ '{u_raw}' mới có 1 tiếng thôi. Luật nối từ cần một từ ghép 2 tiếng nhé!"
 
-        user_phrase = " ".join(words[-2:])
-        first_syl_exact = words[-2].lower()
-        first_syl_norm = _norm_vi(first_syl_exact)
-        last_syl_exact = words[-1].lower()
-        last_syl_norm = _norm_vi(last_syl_exact)
-        user_phrase_norm = _norm_vi(user_phrase)
+        user_first, user_second = words[-2], words[-1]
+        user_phrase = f"{user_first} {user_second}"
+        stt_corrected = False
 
-        prev_word = _WORD_CHAIN_STATE["last_word"]
+        # 6. Validate against previous word (with Fuzzy STT auto-correction ONLY for user input)
         if prev_word:
             expected_syl = prev_word.split()[-1].lower()
-            if first_syl_norm != _norm_vi(expected_syl):
-                return (
-                    f"Chưa đúng luật nối từ rồi! Từ trước là '{prev_word}' kết thúc bằng tiếng '{expected_syl}', "
-                    f"bạn cần nói từ 2 tiếng bắt đầu bằng tiếng '{expected_syl}' nhé!"
-                )
-            if user_phrase_norm in _WORD_CHAIN_STATE["used"]:
+            expected_norm = _norm_vi(expected_syl)
+            first_norm = _norm_vi(user_first)
+            if user_first != expected_syl:
+                # Accept if STT misheard tone mark OR 1-letter phonetic glitch (e.g., "hẹn phố" -> "hè phố")
+                fuzzy_phrase = f"{expected_syl} {user_second}"
+                if first_norm == expected_norm or (
+                    _edit_dist_le1(first_norm, expected_norm)
+                    and (fuzzy_phrase in _WC_WORD_SET or len(expected_norm) >= 2)
+                ):
+                    user_first = expected_syl
+                    user_phrase = fuzzy_phrase
+                    stt_corrected = True
+                else:
+                    return (
+                        f"Chưa khớp tiếng cuối rồi! Từ trước là '{prev_word}' kết thúc bằng tiếng '{expected_syl}', "
+                        f"bạn cần nối từ 2 tiếng bắt đầu bằng '{expected_syl}' nhé (hoặc nói 'gợi ý' / 'đổi từ')!"
+                    )
+
+            if user_phrase in st["used"]:
                 return (
                     f"Từ '{user_phrase}' đã dùng trong ván này rồi! "
-                    f"Hãy chọn một từ 2 tiếng khác bắt đầu bằng tiếng '{expected_syl}' nhé!"
+                    f"Hãy chọn từ 2 tiếng khác bắt đầu bằng tiếng '{expected_syl}' nhé!"
                 )
 
-        _WORD_CHAIN_STATE["used"].add(user_phrase_norm)
-        _WORD_CHAIN_STATE["turns"] += 1
-        _WORD_CHAIN_STATE["updated_at"] = now
+        st["used"].add(user_phrase)
+        st["turns"] += 1
+        st["updated_at"] = now
 
-        exact_hits = [
-            w for w in _VN_WORD_CHAIN_DICT
-            if w.split()[0].lower() == last_syl_exact and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
-        ]
-        if not exact_hits:
-            exact_hits = [
-                w for w in _VN_WORD_CHAIN_DICT
-                if _norm_vi(w.split()[0]) == last_syl_norm and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
-            ]
+        # 7. STRICT EXACT-TONE BOT REPLY ONLY (NEVER strip tones! "hóa" != "hoa", "trái" != "trại")
+        last_syl_exact = user_second.lower()
+        exact_hits = [w for w in _WC_BY_FIRST.get(last_syl_exact, ()) if w not in st["used"]]
 
         if exact_hits:
-            continuable = [w for w in exact_hits if _wc_has_next(w, _WORD_CHAIN_STATE["used"] | {_norm_vi(w)})]
+            continuable = [w for w in exact_hits if _wc_has_next(w, st["used"] | {w})]
             reply_word = random.choice(continuable or exact_hits)
-            _WORD_CHAIN_STATE["used"].add(_norm_vi(reply_word))
-            _WORD_CHAIN_STATE["last_word"] = reply_word
+            st["used"].add(reply_word)
+            st["last_word"] = reply_word
             next_syl = reply_word.split()[-1]
+            prefix = f"Chuẩn luôn (lượt {st['turns']})!" if not stt_corrected else f"Chuẩn luôn '{user_phrase}' (lượt {st['turns']})!"
             return (
-                f"Chuẩn luôn (lượt {_WORD_CHAIN_STATE['turns']})! Bạn nói '{user_phrase}', mình nối tiếp bằng từ: '{reply_word}'. "
-                f"Mời bạn nối tiếp từ 2 tiếng bắt đầu bằng tiếng '{next_syl}'!"
+                f"{prefix} Mình nối tiếp bằng từ: '{reply_word}'. "
+                f"Mời bạn nối từ 2 tiếng bắt đầu bằng tiếng '{next_syl}'!"
             )
 
-        total_turns = _WORD_CHAIN_STATE["turns"]
-        good_starters = [w for w in _VN_WORD_CHAIN_DICT if _wc_has_next(w, {_norm_vi(w)})]
-        new_starter = random.choice(good_starters or list(_VN_WORD_CHAIN_DICT))
-        _WORD_CHAIN_STATE["used"] = {_norm_vi(new_starter)}
-        _WORD_CHAIN_STATE["last_word"] = new_starter
-        _WORD_CHAIN_STATE["turns"] = 0
+        total_turns = st["turns"]
+        new_starter = _pick_wc_starter()
+        st["used"] = {new_starter}
+        st["last_word"] = new_starter
+        st["turns"] = 0
         return (
-            f"Oa, từ '{user_phrase}' khó quá, mình hết từ nối rồi! Bạn đã thắng ván này sau {total_turns} lượt! "
-            f"Chơi ván mới nhé? Từ mở màn là '{new_starter}' (nối bằng tiếng '{new_starter.split()[-1]}')."
+            f"Oa, từ '{user_phrase}' khó quá, trong kho của mình hết từ bắt đầu bằng '{last_syl_exact}' rồi! "
+            f"Bạn đã thắng ván này sau {total_turns} lượt! "
+            f"Chơi ván mới nhé: từ mở màn là '{new_starter}' (nối bằng tiếng '{new_starter.split()[-1]}')."
         )
 
     if mode_key == "math":
@@ -3679,12 +3755,12 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
         },
         {
             "name": "vn_games_quiz",
-            "description": "BẮT BUỘC gọi công cụ này mỗi khi người dùng muốn chơi Nối từ tiếng Việt (word_chain, kể cả khi mic nghe nhầm 'núi tờ'/'nói từ') hoặc đang nói một từ 2 tiếng để nối tiếp trong ván chơi, chơi Đố vui dân gian / đố mẹo (riddle), hoặc Đố nhanh tính nhẩm (math). Công cụ tự chấm luật nối tiếng cuối, nhớ từ đã dùng chống lặp và chọn từ đáp chuẩn.",
+            "description": "BẮT BUỘC gọi công cụ này mỗi khi người dùng muốn chơi Nối từ tiếng Việt (word_chain, kể cả khi mic nghe nhầm 'núi tờ'/'núi tử'/'nói từ') hoặc đang nói bất kỳ từ nào trong ván nối từ — kể cả khi mic nghe hơi lệch 1 chữ/dấu (VD cần 'hè' mà mic ghi 'hẹn phố') vẫn PHẢI gọi công cụ với user_input đó để công cụ tự sửa lỗi mic và nối chuẩn dấu thanh; cũng dùng để chơi Đố vui dân gian (riddle) hoặc Đố nhanh tính nhẩm (math).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "mode": {"type": "string", "description": "Chế độ chơi: 'word_chain' (nối từ tiếng Việt), 'riddle' (đố vui dân gian/đố mẹo, mặc định), hoặc 'math' (đố nhanh tính nhẩm)."},
-                    "user_input": {"type": "string", "description": "Từ 2 tiếng người dùng vừa nói (khi đang nối từ), 'gợi ý' nếu người dùng bí, hoặc để trống/'bắt đầu' để mở ván mới."},
+                    "user_input": {"type": "string", "description": "Từ người dùng vừa nói (khi đang nối từ), 'gợi ý' khi bí, 'đổi từ' khi muốn qua từ khác, hoặc để trống/'bắt đầu' để mở ván mới."},
                     "difficulty": {"type": "string", "description": "Độ khó cho tính nhẩm: 'easy' (dễ, cho bé), 'medium' (trung bình, mặc định), hoặc 'hard' (khó)."},
                 },
             },
@@ -3692,7 +3768,7 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
     ]
 
 
-async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -> str:
+async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, session_id: str = "default") -> str:
     args = arguments or {}
     # Canonical 27 tools + backward-compatible aliases
     if name == "air_quality_aqi":
@@ -3764,5 +3840,6 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None) -
             args.get("mode", "riddle"),
             args.get("user_input", ""),
             args.get("difficulty", "medium"),
+            session_id=session_id,
         )
     raise ValueError(f"Unknown tool: {name}")
