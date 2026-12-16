@@ -3222,7 +3222,8 @@ _VN_WORD_CHAIN_DICT: tuple[str, ...] = (
     "cà phê", "phê bình", "bình an", "an toàn", "toàn cầu", "cầu vồng", "vồng lên",
     "hoa hồng", "hồng hào", "hào hứng", "hứng khởi", "khởi đầu", "đầu tiên", "tiên tiến", "tiến bộ", "bộ đội", "đội ngũ",
     "hoa sen", "sen hồng", "hoa mai", "mai sau", "sau này", "này nọ", "hoa đào", "đào tạo", "tạo hình", "hình ảnh", "ảnh hưởng",
-    "mặt trời", "trời xanh", "xanh biếc", "biếc xanh", "mặt trăng", "trăng rằm", "rằm tháng",
+    "mặt trời", "bầu trời", "trời xanh", "trời đất", "trời trong", "trong sáng", "sáng sớm", "sớm mai", "xanh biếc", "biếc xanh", "mặt trăng", "trăng rằm", "rằm tháng",
+    "đất nước", "nước mắt", "mắt kính", "kính mát", "mát mẻ", "đất liền", "liền kề", "nước biển", "biển xanh",
     "con mèo", "mèo mướp", "con chó", "chó mực", "con gà", "gà trống", "trống đồng", "đồng hồ", "hồ nước", "nước ngọt", "ngọt ngào",
     "ngôi sao", "sao chổi", "chổi quét", "ngôi nhà", "nhà cửa", "cửa sổ", "sổ tay", "tay chân", "chân thành", "thành công", "công việc", "việc làm",
     "làm việc", "bạn bè", "bè bạn", "bạn thân", "thân thiết", "thiết kế", "kế hoạch", "hoạch định", "định hướng", "hướng dẫn", "dẫn đường", "đường phố", "phố cổ", "cổ tích", "tích cực", "cực kỳ",
@@ -3276,12 +3277,28 @@ _VN_RIDDLES: tuple[dict[str, str], ...] = (
 )
 
 
+_WORD_CHAIN_STATE: dict[str, Any] = {
+    "used": set(),
+    "last_word": "",
+    "turns": 0,
+    "updated_at": 0.0,
+}
+
+
+def _wc_has_next(word: str, used: set[str]) -> bool:
+    last_syl = word.split()[-1].lower()
+    for w in _VN_WORD_CHAIN_DICT:
+        if w.split()[0].lower() == last_syl and _norm_vi(w) not in used:
+            return True
+    return False
+
+
 async def tool_vn_games_quiz(mode: Any = "riddle", user_input: Any = "", difficulty: Any = "medium") -> str:
     m_raw = _norm_vi(str(mode) if mode is not None else "riddle")
     u_raw = (str(user_input) if user_input is not None else "").strip()
     d_raw = _norm_vi(str(difficulty) if difficulty is not None else "medium")
 
-    if any(k in m_raw for k in ("noi tu", "word", "chain", "tu vung")):
+    if any(k in m_raw for k in ("noi tu", "nui to", "word", "chain", "tu vung")):
         mode_key = "word_chain"
     elif any(k in m_raw for k in ("toan", "math", "nham", "tinh")):
         mode_key = "math"
@@ -3289,41 +3306,104 @@ async def tool_vn_games_quiz(mode: Any = "riddle", user_input: Any = "", difficu
         mode_key = "riddle"
 
     if mode_key == "word_chain":
-        if not u_raw:
-            starter = random.choice(_VN_WORD_CHAIN_DICT)
+        now = time.time()
+        u_norm = _norm_vi(u_raw)
+        is_reset = (
+            not u_raw
+            or u_norm in ("bat dau", "start", "van moi", "choi lai", "reset", "new", "choi noi tu", "noi tu")
+            or (now - _WORD_CHAIN_STATE["updated_at"] > 900)
+        )
+
+        if not u_raw or u_norm in ("bat dau", "start", "van moi", "choi lai", "reset", "new", "choi noi tu", "noi tu"):
+            good_starters = [w for w in _VN_WORD_CHAIN_DICT if _wc_has_next(w, {_norm_vi(w)})]
+            starter = random.choice(good_starters or list(_VN_WORD_CHAIN_DICT))
+            _WORD_CHAIN_STATE["used"] = {_norm_vi(starter)}
+            _WORD_CHAIN_STATE["last_word"] = starter
+            _WORD_CHAIN_STATE["turns"] = 0
+            _WORD_CHAIN_STATE["updated_at"] = now
             last_syl = starter.split()[-1]
             return (
-                f"Bắt đầu chơi Nối Từ Tiếng Việt nhé! Từ mở màn của mình là: '{starter}'. "
-                f"Tới lượt bạn nối một từ 2 tiếng bắt đầu bằng tiếng '{last_syl}'!"
+                f"Bắt đầu ván mới Nối Từ Tiếng Việt nhé! Từ mở màn của mình là: '{starter}'. "
+                f"Tới lượt bạn nối một từ ghép 2 tiếng bắt đầu bằng tiếng '{last_syl}'!"
             )
+
+        if is_reset:
+            _WORD_CHAIN_STATE["used"] = set()
+            _WORD_CHAIN_STATE["last_word"] = ""
+            _WORD_CHAIN_STATE["turns"] = 0
+
+        if u_norm in ("goi y", "hint", "bi qua", "chiu"):
+            last_w = _WORD_CHAIN_STATE["last_word"]
+            if last_w:
+                req_syl = last_w.split()[-1].lower()
+                hints = [
+                    w for w in _VN_WORD_CHAIN_DICT
+                    if w.split()[0].lower() == req_syl and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
+                ]
+                if hints:
+                    return f"Gợi ý cho bạn nối tiếp từ '{last_w}' (bắt đầu bằng '{req_syl}'): bạn có thể dùng từ '{random.choice(hints)}' nhé!"
+            return "Hiện chưa có từ gợi ý nào, bạn có thể nói 'chơi lại' để mở ván mới nhé!"
+
         cleaned = re.sub(r"[^\w\sÀ-ỹà-ỹ]", " ", u_raw).strip()
         words = [w for w in cleaned.split() if w]
         if len(words) < 2:
-            return f"Từ '{u_raw}' mới có 1 tiếng thôi. Bạn hãy nói một từ ghép 2 tiếng nhé!"
+            return f"Từ '{u_raw}' mới có 1 tiếng thôi. Luật nối từ cần một từ ghép 2 tiếng nhé!"
+
+        user_phrase = " ".join(words[-2:])
+        first_syl_exact = words[-2].lower()
+        first_syl_norm = _norm_vi(first_syl_exact)
         last_syl_exact = words[-1].lower()
         last_syl_norm = _norm_vi(last_syl_exact)
-        user_phrase_norm = _norm_vi(" ".join(words[-2:]))
+        user_phrase_norm = _norm_vi(user_phrase)
+
+        prev_word = _WORD_CHAIN_STATE["last_word"]
+        if prev_word:
+            expected_syl = prev_word.split()[-1].lower()
+            if first_syl_norm != _norm_vi(expected_syl):
+                return (
+                    f"Chưa đúng luật nối từ rồi! Từ trước là '{prev_word}' kết thúc bằng tiếng '{expected_syl}', "
+                    f"bạn cần nói từ 2 tiếng bắt đầu bằng tiếng '{expected_syl}' nhé!"
+                )
+            if user_phrase_norm in _WORD_CHAIN_STATE["used"]:
+                return (
+                    f"Từ '{user_phrase}' đã dùng trong ván này rồi! "
+                    f"Hãy chọn một từ 2 tiếng khác bắt đầu bằng tiếng '{expected_syl}' nhé!"
+                )
+
+        _WORD_CHAIN_STATE["used"].add(user_phrase_norm)
+        _WORD_CHAIN_STATE["turns"] += 1
+        _WORD_CHAIN_STATE["updated_at"] = now
 
         exact_hits = [
             w for w in _VN_WORD_CHAIN_DICT
-            if w.split()[0].lower() == last_syl_exact and _norm_vi(w) != user_phrase_norm
+            if w.split()[0].lower() == last_syl_exact and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
         ]
         if not exact_hits:
             exact_hits = [
                 w for w in _VN_WORD_CHAIN_DICT
-                if _norm_vi(w.split()[0]) == last_syl_norm and _norm_vi(w) != user_phrase_norm
+                if _norm_vi(w.split()[0]) == last_syl_norm and _norm_vi(w) not in _WORD_CHAIN_STATE["used"]
             ]
+
         if exact_hits:
-            reply_word = random.choice(exact_hits)
+            continuable = [w for w in exact_hits if _wc_has_next(w, _WORD_CHAIN_STATE["used"] | {_norm_vi(w)})]
+            reply_word = random.choice(continuable or exact_hits)
+            _WORD_CHAIN_STATE["used"].add(_norm_vi(reply_word))
+            _WORD_CHAIN_STATE["last_word"] = reply_word
             next_syl = reply_word.split()[-1]
             return (
-                f"Hay lắm! Bạn nói '{' '.join(words[-2:])}', mình nối tiếp bằng từ: '{reply_word}'. "
-                f"Mời bạn nối tiếp từ bắt đầu bằng tiếng '{next_syl}'!"
+                f"Chuẩn luôn (lượt {_WORD_CHAIN_STATE['turns']})! Bạn nói '{user_phrase}', mình nối tiếp bằng từ: '{reply_word}'. "
+                f"Mời bạn nối tiếp từ 2 tiếng bắt đầu bằng tiếng '{next_syl}'!"
             )
-        new_starter = random.choice(_VN_WORD_CHAIN_DICT)
+
+        total_turns = _WORD_CHAIN_STATE["turns"]
+        good_starters = [w for w in _VN_WORD_CHAIN_DICT if _wc_has_next(w, {_norm_vi(w)})]
+        new_starter = random.choice(good_starters or list(_VN_WORD_CHAIN_DICT))
+        _WORD_CHAIN_STATE["used"] = {_norm_vi(new_starter)}
+        _WORD_CHAIN_STATE["last_word"] = new_starter
+        _WORD_CHAIN_STATE["turns"] = 0
         return (
-            f"Oa, từ '{' '.join(words[-2:])}' khó quá, mình chịu thua ván này rồi! Bạn thắng nhé! "
-            f"Chơi ván mới không? Từ tiếp theo là '{new_starter}'."
+            f"Oa, từ '{user_phrase}' khó quá, mình hết từ nối rồi! Bạn đã thắng ván này sau {total_turns} lượt! "
+            f"Chơi ván mới nhé? Từ mở màn là '{new_starter}' (nối bằng tiếng '{new_starter.split()[-1]}')."
         )
 
     if mode_key == "math":
@@ -3599,12 +3679,12 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
         },
         {
             "name": "vn_games_quiz",
-            "description": "Chơi trò chơi tương tác bằng giọng nói: Nối từ tiếng Việt (word_chain), Đố vui dân gian / đố mẹo (riddle), và Đố nhanh tính nhẩm theo độ khó (math) cho bé và gia đình.",
+            "description": "BẮT BUỘC gọi công cụ này mỗi khi người dùng muốn chơi Nối từ tiếng Việt (word_chain, kể cả khi mic nghe nhầm 'núi tờ'/'nói từ') hoặc đang nói một từ 2 tiếng để nối tiếp trong ván chơi, chơi Đố vui dân gian / đố mẹo (riddle), hoặc Đố nhanh tính nhẩm (math). Công cụ tự chấm luật nối tiếng cuối, nhớ từ đã dùng chống lặp và chọn từ đáp chuẩn.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "mode": {"type": "string", "description": "Chế độ chơi: 'riddle' (đố vui dân gian/đố mẹo, mặc định), 'word_chain' (nối từ tiếng Việt), hoặc 'math' (đố nhanh tính nhẩm)."},
-                    "user_input": {"type": "string", "description": "Từ người dùng vừa nói (khi chơi nối từ) hoặc để trống để bắt đầu câu hỏi/ván mới."},
+                    "mode": {"type": "string", "description": "Chế độ chơi: 'word_chain' (nối từ tiếng Việt), 'riddle' (đố vui dân gian/đố mẹo, mặc định), hoặc 'math' (đố nhanh tính nhẩm)."},
+                    "user_input": {"type": "string", "description": "Từ 2 tiếng người dùng vừa nói (khi đang nối từ), 'gợi ý' nếu người dùng bí, hoặc để trống/'bắt đầu' để mở ván mới."},
                     "difficulty": {"type": "string", "description": "Độ khó cho tính nhẩm: 'easy' (dễ, cho bé), 'medium' (trung bình, mặc định), hoặc 'hard' (khó)."},
                 },
             },
