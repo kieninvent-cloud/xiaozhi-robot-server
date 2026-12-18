@@ -1,5 +1,5 @@
 """
-Kho 27 Công Cụ MCP Thực Tế Cho Robot AI XiaoZhi Tại Việt Nam:
+Kho 28 Công Cụ MCP Thực Tế Cho Robot AI XiaoZhi Tại Việt Nam:
  1. air_quality_aqi          : Chỉ số chất lượng không khí AQI, bụi mịn PM2.5, PM10, UV
  2. bank_interest_rates      : Lãi suất gửi tiết kiệm các ngân hàng Việt Nam mới nhất
  3. commodity_prices         : Giá hàng hóa & nông sản (Cà phê, Vàng thế giới, Bạc, Dầu thô)
@@ -3520,8 +3520,134 @@ async def tool_vn_games_quiz(
     )
 
 
+def _clean_yt_song_title(raw_title: str) -> str:
+    """Làm sạch tiêu đề video YouTube để giữ lại Tên bài hát & Ca sĩ gọn gàng."""
+    t = re.sub(r"\[[^\]]*\]|\([^)]*(?:lyric|kara|official|mv|audio|remix|cover|video|hd|4k|vietsub|tone)[^)]*\)", "", raw_title, flags=re.IGNORECASE)
+    t = re.sub(r"\|\s*(?:Official|Lyric|Video|Audio|MV|Music).*$", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s{2,}", " ", t).strip(" -–|•🎵✨")
+    return t
+
+
+async def _fetch_yt_suggest(client: httpx.AsyncClient, query: str) -> list[str]:
+    try:
+        r = await client.get(
+            "https://suggestqueries.google.com/complete/search",
+            params={"client": "firefox", "ds": "yt", "q": query},
+        )
+        if r.status_code == 200:
+            data = r.json()
+            if isinstance(data, list) and len(data) > 1 and isinstance(data[1], list):
+                return [str(x).strip() for x in data[1][:4] if str(x).strip()]
+    except Exception:
+        pass
+    return []
+
+
+async def _fetch_yt_song_titles(client: httpx.AsyncClient, query: str) -> list[str]:
+    try:
+        r = await client.get(
+            "https://www.youtube.com/results",
+            params={"search_query": f"{query} lyrics"},
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
+            },
+        )
+        if r.status_code == 200:
+            raw_titles = re.findall(r'"title":\{"runs":\[\{"text":"([^"]+)"\}\]', r.text)
+            seen: set[str] = set()
+            cleaned: list[str] = []
+            for raw in raw_titles[:12]:
+                clean = _clean_yt_song_title(raw)
+                key = _norm_vi(clean)
+                if clean and len(clean) >= 4 and key not in seen:
+                    seen.add(key)
+                    cleaned.append(clean)
+                if len(cleaned) >= 5:
+                    break
+            return cleaned
+    except Exception:
+        pass
+    return []
+
+
+async def _fetch_lrclib_candidates(client: httpx.AsyncClient, query: str) -> list[str]:
+    try:
+        r = await client.get("https://lrclib.net/api/search", params={"q": query})
+        if r.status_code == 200:
+            items = r.json()
+            if isinstance(items, list):
+                out: list[str] = []
+                seen: set[str] = set()
+                for it in items[:6]:
+                    track = str(it.get("trackName") or "").strip()
+                    artist = str(it.get("artistName") or "").strip()
+                    label = f"{track} - {artist}" if artist else track
+                    key = _norm_vi(label)
+                    if track and key not in seen:
+                        seen.add(key)
+                        out.append(label)
+                    if len(out) >= 3:
+                        break
+                return out
+    except Exception:
+        pass
+    return []
+
+
+async def tool_find_song_by_lyrics(lyrics: str = "") -> str:
+    """Đoán tên bài hát và ca sĩ từ một câu hát hoặc vài từ trong lời bài hát."""
+    q = str(lyrics or "").strip().strip('"\'“”')
+    if not q or len(q) < 2:
+        return "Bạn hãy đọc hoặc hát lại một câu rõ hơn (ít nhất 2–3 từ trong bài hát) để mình đoán tên bài nhé."
+
+    cache_key = f"lyrics_find:{_norm_vi(q)}"
+    cached = _get_cached(cache_key, ttl_sec=600)
+    if cached:
+        return cached
+
+    async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+        suggests, yt_titles, lrc_items = await asyncio.gather(
+            _fetch_yt_suggest(client, q),
+            _fetch_yt_song_titles(client, q),
+            _fetch_lrclib_candidates(client, q),
+        )
+
+    # Nếu chưa ra kết quả từ câu gốc, thử lại với câu gợi ý đầy đủ từ YouTube Suggest
+    if not yt_titles and suggests:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+            yt_titles = await _fetch_yt_song_titles(client, suggests[0])
+
+    candidates: list[str] = []
+    seen: set[str] = set()
+    for item in yt_titles + lrc_items:
+        key = _norm_vi(item)
+        if key and key not in seen:
+            seen.add(key)
+            candidates.append(item)
+        if len(candidates) >= 3:
+            break
+
+    if not candidates:
+        return (
+            f"Mình chưa tìm thấy bài hát nào khớp rõ với câu \"{q}\". "
+            "Bạn thử đọc thêm 1 câu điệp khúc hoặc vài từ đặc trưng hơn giúp mình nhé."
+        )
+
+    lines = [f"Kết quả tra cứu theo câu hát \"{q}\":"]
+    if suggests:
+        lines.append(f"- Câu đầy đủ gợi ý: {suggests[0]}")
+    for idx, c in enumerate(candidates, 1):
+        lines.append(f"{idx}. {c}")
+    lines.append(
+        "[Hướng dẫn AI: Hãy nói ngắn gọn tên bài hát & ca sĩ khớp nhất ở mục 1 (có thể nêu thêm mục 2 nếu chưa chắc), "
+        "KHÔNG tự động gọi self.music.play_song để phát nhạc, chỉ hỏi lại xem người dùng có muốn mở bài này không.]"
+    )
+    return _set_cached(cache_key, "\n".join(lines))
+
+
 # ---------------------------------------------------------------------------
-# MCP SCHEMA & DISPATCHER (27 TOOLS)
+# MCP SCHEMA & DISPATCHER (28 TOOLS)
 # ---------------------------------------------------------------------------
 def build_mcp_tools_schema() -> list[dict[str, Any]]:
     return [
@@ -3765,12 +3891,23 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "find_song_by_lyrics",
+            "description": "Tra cứu và đoán tên bài hát, ca sĩ khi người dùng hát hoặc đọc một câu, vài từ lời bài hát (nhạc Việt hoặc nhạc ngoại). Chỉ dùng để trả lời tên bài hát và hỏi lại người dùng, KHÔNG tự ý phát nhạc nếu người dùng chưa yêu cầu mở.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "lyrics": {"type": "string", "description": "Câu hát hoặc vài từ trong lời bài hát mà người dùng vừa đọc/hát."},
+                },
+                "required": ["lyrics"],
+            },
+        },
     ]
 
 
 async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, session_id: str = "default") -> str:
     args = arguments or {}
-    # Canonical 27 tools + backward-compatible aliases
+    # Canonical 28 tools + backward-compatible aliases
     if name == "air_quality_aqi":
         return await tool_air_quality_aqi(args.get("location", "Hà Nội"))
     if name == "bank_interest_rates":
@@ -3842,4 +3979,6 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, s
             args.get("difficulty", "medium"),
             session_id=session_id,
         )
+    if name in ("find_song_by_lyrics", "identify_song_by_lyrics", "tim_bai_hat", "doan_ten_bai_hat"):
+        return await tool_find_song_by_lyrics(args.get("lyrics", ""))
     raise ValueError(f"Unknown tool: {name}")
