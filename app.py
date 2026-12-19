@@ -22,7 +22,7 @@ from aiohttp import web
 import httpx
 import websockets
 
-from tools_vn import build_mcp_tools_schema, execute_mcp_tool
+from tools_vn import build_mcp_tools_schema, execute_mcp_tool, register_pc_relay_handler
 
 logging.basicConfig(
     level=logging.INFO,
@@ -830,6 +830,84 @@ async def handle_test_tool(request: web.Request) -> web.Response:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
 
+class PcRelayManager:
+    """Quan ly ket noi WebSocket tu PC Agent (xuyen moi router/Wi-Fi, khong can chung LAN)."""
+
+    def __init__(self) -> None:
+        self._agents: dict[str, web.WebSocketResponse] = {}
+        self._pending: dict[str, asyncio.Future] = {}
+
+    def connected_count(self) -> int:
+        return sum(1 for ws in self._agents.values() if not ws.closed)
+
+    async def handle_ws(self, request: web.Request) -> web.WebSocketResponse:
+        token = (request.query.get("token") or request.headers.get("X-Token") or "").strip()
+        if len(token) < 4 or len(token) > 64:
+            return web.json_response({"ok": False, "error": "Thiếu token hợp lệ."}, status=401)
+
+        ws = web.WebSocketResponse(heartbeat=25.0, max_msg_size=1024 * 1024)
+        await ws.prepare(request)
+
+        old = self._agents.get(token)
+        if old is not None and not old.closed:
+            try:
+                await old.close()
+            except Exception:
+                pass
+        self._agents[token] = ws
+        logger.info("[PC-RELAY] PC Agent connected (token=%s..., total=%d)", token[:4], self.connected_count())
+
+        try:
+            async for msg in ws:
+                if msg.type == web.WSMsgType.TEXT:
+                    try:
+                        data = json.loads(msg.data)
+                    except Exception:
+                        continue
+                    if data.get("type") == "ping":
+                        await ws.send_json({"type": "pong", "ts": time.time()})
+                        continue
+                    req_id = str(data.get("req_id") or "")
+                    fut = self._pending.pop(req_id, None)
+                    if fut is not None and not fut.done():
+                        fut.set_result(str(data.get("result") or "Đã thực thi lệnh trên máy tính."))
+                elif msg.type == web.WSMsgType.ERROR:
+                    break
+        finally:
+            if self._agents.get(token) is ws:
+                self._agents.pop(token, None)
+            logger.info("[PC-RELAY] PC Agent disconnected (token=%s..., total=%d)", token[:4], self.connected_count())
+        return ws
+
+    async def execute_command(self, args: dict[str, Any], token: str = "", timeout: float = 35.0) -> str:
+        target_tok = (token or os.environ.get("PC_RELAY_DEFAULT_TOKEN", "kieninvent")).strip()
+        ws = self._agents.get(target_tok)
+        if ws is None or ws.closed:
+            # Neu chi co dung 1 PC dang online -> dung PC do
+            alive = [w for w in self._agents.values() if not w.closed]
+            ws = alive[0] if len(alive) == 1 else None
+        if ws is None or ws.closed:
+            return "Máy tính hiện chưa kết nối tới Cloud Relay (hãy đảm bảo máy tính đang bật và đã chạy CHAY_DIEU_KHIEN_PC.bat)."
+
+        req_id = secrets.token_hex(8)
+        loop = asyncio.get_running_loop()
+        fut: asyncio.Future = loop.create_future()
+        self._pending[req_id] = fut
+        try:
+            await ws.send_json({"req_id": req_id, "payload": args})
+            return await asyncio.wait_for(fut, timeout=timeout)
+        except asyncio.TimeoutError:
+            self._pending.pop(req_id, None)
+            return "Lệnh gửi tới máy tính quá thời gian chờ (35 giây)."
+        except Exception as e:
+            self._pending.pop(req_id, None)
+            return f"Lỗi gửi lệnh tới máy tính qua Cloud Relay: {e}"
+
+
+pc_relay = PcRelayManager()
+register_pc_relay_handler(pc_relay.execute_command)
+
+
 async def on_startup(app: web.Application):
     await hub.initialize()
 
@@ -841,6 +919,8 @@ async def on_cleanup(app: web.Application):
 
 @web.middleware
 async def cors_middleware(request: web.Request, handler):
+    if request.path.startswith("/ws/"):
+        return await handler(request)
     cors_headers = {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -851,6 +931,8 @@ async def cors_middleware(request: web.Request, handler):
         return web.Response(status=204, headers=cors_headers)
     try:
         resp = await handler(request)
+        if isinstance(resp, web.WebSocketResponse):
+            return resp
         resp.headers.update(cors_headers)
         return resp
     except web.HTTPException as ex:
@@ -868,6 +950,7 @@ def create_app() -> web.Application:
 
     app.router.add_get("/", handle_index)
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/ws/pc-agent", pc_relay.handle_ws)
     app.router.add_get("/api/public/status", handle_public_status)
     app.router.add_post("/api/public/register", handle_public_register)
     app.router.add_post("/api/auth/login", handle_login)

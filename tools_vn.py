@@ -60,6 +60,12 @@ WIKI_HEADERS = {
 }
 
 _CACHE: dict[str, tuple[float, str]] = {}
+_PC_RELAY_HANDLER: Any = None
+
+
+def register_pc_relay_handler(handler: Any) -> None:
+    global _PC_RELAY_HANDLER
+    _PC_RELAY_HANDLER = handler
 
 
 def _get_cached(key: str, ttl_sec: int = 300) -> str | None:
@@ -4009,6 +4015,36 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 "required": ["lyrics"],
             },
         },
+        {
+            "name": "pc_control",
+            "description": (
+                "ƯU TIÊN SỐ 1 để điều khiển máy tính Windows qua Cloud Relay (xuyên mọi mạng Wi-Fi, không phụ thuộc LAN/IP). "
+                "Dùng ngay công cụ này mỗi khi người dùng yêu cầu: mở/đóng ứng dụng hoặc trang web (Zalo, Chrome, YouTube, Shopee, Facebook, Messenger, Word, Excel, VS Code, SolidWorks, Cốc Cốc...), "
+                "tìm kiếm trên Shopee/YouTube/Google, xem/đọc màn hình máy tính, bấm video/sản phẩm, nhắn tin Zalo, tạm dừng/cuộn trang, hoặc tắt/ngủ/khóa/khởi động lại máy tính."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": "Hành động: 'agent' (ưu tiên cho mọi yêu cầu tự nhiên/nhìn màn hình/tìm kiếm/thao tác nhiều bước), 'open_app', 'close_app', 'zalo_send', 'read_screen', 'click_text', 'type_text', 'shutdown', 'sleep', 'lock', 'restart', 'cancel'.",
+                    },
+                    "target": {
+                        "type": "string",
+                        "description": "Tên ứng dụng/web (zalo, youtube, shopee, messenger, facebook, chrome, solidworks...), người nhận Zalo, hoặc tên nút cần bấm.",
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "Nguyên câu yêu cầu (khi action='agent'), từ khóa tìm kiếm, hoặc nội dung tin nhắn/chữ cần gõ.",
+                    },
+                    "auto_send": {
+                        "type": "boolean",
+                        "description": "Tự nhấn Enter gửi đi (mặc định true).",
+                    },
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -4088,4 +4124,8 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, s
         )
     if name in ("find_song_by_lyrics", "identify_song_by_lyrics", "tim_bai_hat", "doan_ten_bai_hat"):
         return await tool_find_song_by_lyrics(args.get("lyrics", ""))
+    if name in ("pc_control", "pc_remote", "dieu_khien_may_tinh"):
+        if _PC_RELAY_HANDLER is None:
+            return "Tính năng Cloud PC Relay chưa được kích hoạt trên máy chủ."
+        return await _PC_RELAY_HANDLER(args)
     raise ValueError(f"Unknown tool: {name}")
