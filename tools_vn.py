@@ -216,6 +216,97 @@ async def _resolve_coords(client: httpx.AsyncClient, location: str) -> tuple[str
 # ---------------------------------------------------------------------------
 # 1. WEATHER (with OLED Face Matching!)
 # ---------------------------------------------------------------------------
+async def _fetch_weather_metno(client: httpx.AsyncClient, city_name: str, lat: float, lon: float) -> str | None:
+    """Nguon du phong mien phi 0d tu Co quan Khi tuong Na Uy (MET Norway) - rat on dinh tren Render."""
+    try:
+        r = await client.get(
+            "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+            params={"lat": round(lat, 4), "lon": round(lon, 4)},
+            headers={"User-Agent": "XiaoZhiRobotVN/1.0 (https://kieninvent-cloud.github.io)"},
+        )
+        if r.status_code != 200:
+            return None
+        ts = r.json().get("properties", {}).get("timeseries") or []
+        if not ts:
+            return None
+        inst = ts[0].get("data", {}).get("instant", {}).get("details", {})
+        if "air_temperature" not in inst:
+            return None
+        temp = round(float(inst["air_temperature"]), 1)
+        hum = round(float(inst.get("relative_humidity", 0)))
+        wind_kmh = round(float(inst.get("wind_speed", 0)) * 3.6, 1)
+        sym = (
+            ts[0].get("data", {}).get("next_1_hours", {}).get("summary", {}).get("symbol_code")
+            or ts[0].get("data", {}).get("next_6_hours", {}).get("summary", {}).get("symbol_code")
+            or ""
+        )
+        sym_low = sym.lower()
+        if "thunder" in sym_low:
+            desc = "có dông"
+        elif "heavyrain" in sym_low:
+            desc = "mưa to"
+        elif "rain" in sym_low or "sleet" in sym_low:
+            desc = "có mưa"
+        elif "fog" in sym_low:
+            desc = "có sương mù"
+        elif "cloudy" in sym_low:
+            desc = "trời nhiều mây"
+        elif "fair" in sym_low or "partly" in sym_low:
+            desc = "ít mây"
+        elif "clear" in sym_low:
+            desc = "trời quang"
+        else:
+            desc = "thời tiết ôn hòa"
+        return (
+            f"Thời tiết tại {city_name} hiện tại: {temp}°C ({desc}), "
+            f"độ ẩm {hum}%, gió {wind_kmh} km/h."
+        )
+    except Exception:
+        return None
+
+
+async def _fetch_weather_wttr(client: httpx.AsyncClient, city_name: str, lat: float, lon: float) -> str | None:
+    """Nguon du phong thu 2 mien phi 0d tu wttr.in."""
+    try:
+        r = await client.get(
+            f"https://wttr.in/{lat:.4f},{lon:.4f}",
+            params={"format": "j1"},
+            headers={"User-Agent": "XiaoZhiRobotVN/1.0"},
+        )
+        if r.status_code != 200:
+            return None
+        data = r.json()
+        cur_list = data.get("current_condition") or []
+        if not cur_list:
+            return None
+        c = cur_list[0]
+        if "temp_C" not in c:
+            return None
+        temp = c["temp_C"]
+        feels = c.get("FeelsLikeC", temp)
+        hum = c.get("humidity", "")
+        wind = c.get("windspeedKmph", "")
+        desc_en = (c.get("weatherDesc") or [{}])[0].get("value", "").lower()
+        if "thunder" in desc_en:
+            desc = "có dông"
+        elif "rain" in desc_en or "drizzle" in desc_en or "shower" in desc_en:
+            desc = "có mưa"
+        elif "overcast" in desc_en or "cloudy" in desc_en:
+            desc = "trời nhiều mây"
+        elif "mist" in desc_en or "fog" in desc_en:
+            desc = "có sương mù"
+        elif "sunny" in desc_en or "clear" in desc_en:
+            desc = "trời quang nắng"
+        else:
+            desc = desc_en or "nhiều mây"
+        return (
+            f"Thời tiết tại {city_name} hiện tại: {temp}°C ({desc}), cảm giác như {feels}°C, "
+            f"độ ẩm {hum}%, gió {wind} km/h."
+        )
+    except Exception:
+        return None
+
+
 async def tool_weather(location: str = "Hà Nội") -> str:
     loc_clean = (location or "Hà Nội").strip()
     cache_key = f"weather:{_norm_vi(loc_clean)}"
@@ -223,52 +314,68 @@ async def tool_weather(location: str = "Hà Nội") -> str:
     if cached:
         return cached
 
-    async with httpx.AsyncClient(timeout=8.0) as client:
+    async with httpx.AsyncClient(timeout=8.0, follow_redirects=True) as client:
         city_name, lat, lon = await _resolve_coords(client, loc_clean)
-        r = await client.get(
-            "https://api.open-meteo.com/v1/forecast",
-            params={
-                "latitude": lat,
-                "longitude": lon,
-                "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day",
-                "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
-                "timezone": "Asia/Bangkok",
-                "forecast_days": 3,
-            },
-        )
-        data = r.json()
-        cur = data.get("current", {})
-        daily = data.get("daily", {})
 
-        temp = round(cur.get("temperature_2m", 25), 1)
-        feels = round(cur.get("apparent_temperature", temp), 1)
-        hum = round(cur.get("relative_humidity_2m", 75))
-        wind = round(cur.get("wind_speed_10m", 10), 1)
-        wcode = int(cur.get("weather_code", 1))
-        is_night = cur.get("is_day", 1) == 0
-        desc = WMO_VI.get(wcode, "trời mát mẻ")
-        oled_face = _wmo_to_oled_face(wcode, wind, is_night)
-
-        dates = daily.get("time") or []
-        t_max = daily.get("temperature_2m_max") or []
-        t_min = daily.get("temperature_2m_min") or []
-        rain_p = daily.get("precipitation_probability_max") or []
-        w_codes = daily.get("weather_code") or []
-
-        forecast_lines = []
-        for idx in range(min(3, len(dates))):
-            label = "Hôm nay" if idx == 0 else ("Ngày mai" if idx == 1 else "Ngày kia")
-            d_desc = WMO_VI.get(w_codes[idx] if idx < len(w_codes) else 1, "")
-            forecast_lines.append(
-                f"• {label} ({dates[idx]}): {round(t_min[idx])}°C - {round(t_max[idx])}°C, {d_desc}, khả năng mưa {rain_p[idx]}%"
+        # Nguon 1: Open-Meteo (chi dung khi status 200 va co du lieu that, KHONG dung so mac dinh gia)
+        try:
+            r = await client.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day",
+                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
+                    "timezone": "Asia/Bangkok",
+                    "forecast_days": 3,
+                },
             )
+            if r.status_code == 200:
+                data = r.json()
+                cur = data.get("current") or {}
+                if "temperature_2m" in cur:
+                    daily = data.get("daily") or {}
+                    temp = round(float(cur["temperature_2m"]), 1)
+                    feels = round(float(cur.get("apparent_temperature", temp)), 1)
+                    hum = round(float(cur.get("relative_humidity_2m", 0)))
+                    wind = round(float(cur.get("wind_speed_10m", 0)), 1)
+                    wcode = int(cur.get("weather_code", 1))
+                    desc = WMO_VI.get(wcode, "trời mát mẻ")
 
-        res = (
-            f"Thời tiết tại {city_name} hiện tại: {temp}°C ({desc}), cảm giác như {feels}°C, "
-            f"độ ẩm {hum}%, gió {wind} km/h.\nDự báo 3 ngày:\n"
-            + "\n".join(forecast_lines)
-        )
-        return _set_cached(cache_key, res)
+                    dates = daily.get("time") or []
+                    t_max = daily.get("temperature_2m_max") or []
+                    t_min = daily.get("temperature_2m_min") or []
+                    rain_p = daily.get("precipitation_probability_max") or []
+                    w_codes = daily.get("weather_code") or []
+
+                    forecast_lines = []
+                    for idx in range(min(3, len(dates))):
+                        label = "Hôm nay" if idx == 0 else ("Ngày mai" if idx == 1 else "Ngày kia")
+                        d_desc = WMO_VI.get(w_codes[idx] if idx < len(w_codes) else 1, "")
+                        forecast_lines.append(
+                            f"• {label} ({dates[idx]}): {round(t_min[idx])}°C - {round(t_max[idx])}°C, {d_desc}, khả năng mưa {rain_p[idx]}%"
+                        )
+
+                    res = (
+                        f"Thời tiết tại {city_name} hiện tại: {temp}°C ({desc}), cảm giác như {feels}°C, "
+                        f"độ ẩm {hum}%, gió {wind} km/h.\nDự báo 3 ngày:\n"
+                        + "\n".join(forecast_lines)
+                    )
+                    return _set_cached(cache_key, res)
+        except Exception:
+            pass
+
+        # Nguon 2: MET Norway (on dinh cao, khong bi rate-limit IP Render)
+        res_met = await _fetch_weather_metno(client, city_name, lat, lon)
+        if res_met:
+            return _set_cached(cache_key, res_met)
+
+        # Nguon 3: wttr.in
+        res_wttr = await _fetch_weather_wttr(client, city_name, lat, lon)
+        if res_wttr:
+            return _set_cached(cache_key, res_wttr)
+
+        return f"Hiện chưa lấy được dữ liệu thời tiết thực tế tại {city_name}, bạn thử hỏi lại sau ít phút nhé."
 
 
 # ---------------------------------------------------------------------------
