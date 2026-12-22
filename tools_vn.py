@@ -4127,5 +4127,5 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, s
     if name in ("pc_control", "pc_remote", "dieu_khien_may_tinh"):
         if _PC_RELAY_HANDLER is None:
             return "Tính năng Cloud PC Relay chưa được kích hoạt trên máy chủ."
-        return await _PC_RELAY_HANDLER(args)
+        return await _PC_RELAY_HANDLER(args, session_id=session_id)
     raise ValueError(f"Unknown tool: {name}")

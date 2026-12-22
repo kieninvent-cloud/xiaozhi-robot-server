@@ -419,6 +419,12 @@
               <b>${esc(x.name)}</b>
               ${x.note ? `<span style="color:var(--muted);font-size:0.83rem;"> • ${esc(x.note)}</span>` : ''}
               <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;font-family:monospace;">${esc(x.masked_endpoint)}</div>
+              <div style="margin-top:4px;font-size:0.78rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="color:${x.pc_online ? 'var(--ok)' : 'var(--muted)'};font-weight:700;">${x.pc_online ? '💻 PC Online' : '💻 PC Offline'}</span>
+                <span style="background:#0f172a;border:1px solid #334155;padding:1px 6px;border-radius:6px;font-family:monospace;color:#7dd3fc;">token: ${esc(x.pc_token || '')}</span>
+                <button style="padding:2px 7px;font-size:0.74rem;" data-action="copy-pc-token" data-id="${esc(x.id)}">📋 Copy mã PC</button>
+                <button style="padding:2px 7px;font-size:0.74rem;" data-action="regen-pc-token" data-id="${esc(x.id)}">🔄 Đổi mã PC</button>
+              </div>
               ${x.last_error && !x.connected ? `<div style="color:#fca5a5;font-size:0.76rem;">Lỗi: ${esc(x.last_error)}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:12px;">
@@ -550,6 +556,31 @@ QUY TẮC BẮT BUỘC:
         if (action === 'approve-pending' && id) return approvePending(id);
         if (action === 'reject-pending' && id) return rejectPending(id);
         if (action === 'remove-device' && id) return removeDev(id);
+        if (action === 'copy-pc-token' && id) {
+          const dev = window._deviceMap && window._deviceMap[id];
+          if (dev && dev.pc_token) {
+            navigator.clipboard.writeText(dev.pc_token).then(() => {
+              showMsg('connectMsg', `Đã copy mã PC riêng của "${dev.name}": ${dev.pc_token}`, true);
+            }).catch(() => {
+              prompt('Copy mã PC bảo mật này gửi cho khách:', dev.pc_token);
+            });
+          }
+          return;
+        }
+        if (action === 'regen-pc-token' && id) {
+          const dev = window._deviceMap && window._deviceMap[id];
+          const cur = dev ? (dev.pc_token || '') : '';
+          const inp = prompt(`Nhập mã PC bảo mật mới cho "${dev ? dev.name : id}" (để trống để tự tạo ngẫu nhiên):`, '');
+          if (inp === null) return;
+          api('/api/devices/pc_token', { method: 'POST', body: JSON.stringify({ id, pc_token: inp.trim() }) })
+            .then(d => {
+              if (!d.ok) return showMsg('connectMsg', d.error || 'Lỗi đổi mã PC', false);
+              showMsg('connectMsg', `Đã đổi mã PC của "${d.device.name}" sang: ${d.device.pc_token}`, true);
+              refreshStatus();
+            })
+            .catch(e => showMsg('connectMsg', 'Lỗi đổi mã PC: ' + (e.message || e), false));
+          return;
+        }
         if (action === 'test-tool') {
           const tool = btn.getAttribute('data-tool') || '';
           if (tool) return runTest(tool);

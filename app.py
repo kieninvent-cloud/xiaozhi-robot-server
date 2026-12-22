@@ -73,6 +73,14 @@ class TenantWorker:
         self.name: str = meta.get("name") or f"Khách-{self.tid[:6]}"
         self.note: str = meta.get("note") or ""
         self.created_at: float = meta.get("created_at") or time.time()
+        raw_pc_tok = str(meta.get("pc_token") or "").strip()
+        if raw_pc_tok:
+            self.pc_token: str = raw_pc_tok
+        elif len(hub.workers) == 0 and not meta.get("_is_new_tenant"):
+            # Giu tuong thich cho robot chu shop da kich hoat truoc do
+            self.pc_token = os.environ.get("PC_RELAY_DEFAULT_TOKEN", "kieninvent")
+        else:
+            self.pc_token = "pc_" + secrets.token_hex(6)
 
         self.connected: bool = False
         self.last_error: str = ""
@@ -88,6 +96,7 @@ class TenantWorker:
             "endpoint": self.endpoint,
             "name": self.name,
             "note": self.note,
+            "pc_token": self.pc_token,
             "created_at": self.created_at,
             "tool_calls": self.tool_calls,
         }
@@ -97,6 +106,8 @@ class TenantWorker:
             "id": self.tid,
             "name": self.name,
             "note": self.note,
+            "pc_token": self.pc_token,
+            "pc_online": pc_relay.is_online(self.pc_token),
             "endpoint": self.endpoint,
             "masked_endpoint": mask_endpoint(self.endpoint),
             "connected": self.connected,
@@ -493,7 +504,7 @@ class McpHubManager:
         w = TenantWorker(
             self,
             ep,
-            {"name": name.strip() or f"Khách-{tid[:6]}", "note": note.strip()},
+            {"name": name.strip() or f"Khách-{tid[:6]}", "note": note.strip(), "_is_new_tenant": True},
         )
         self.workers[tid] = w
         w.start()
@@ -831,7 +842,7 @@ async def handle_test_tool(request: web.Request) -> web.Response:
 
 
 class PcRelayManager:
-    """Quan ly ket noi WebSocket tu PC Agent (xuyen moi router/Wi-Fi, khong can chung LAN)."""
+    """Quan ly ket noi WebSocket tu PC Agent voi cach ly ma bao mat rieng (pc_token) cho tung khach hang."""
 
     def __init__(self) -> None:
         self._agents: dict[str, web.WebSocketResponse] = {}
@@ -840,10 +851,33 @@ class PcRelayManager:
     def connected_count(self) -> int:
         return sum(1 for ws in self._agents.values() if not ws.closed)
 
+    def is_online(self, pc_token: str) -> bool:
+        ws = self._agents.get(pc_token)
+        return ws is not None and not ws.closed
+
+    def _find_owner_by_token(self, token: str) -> "TenantWorker | None":
+        for w in hub.workers.values():
+            if w.pc_token == token:
+                return w
+        return None
+
+    async def disconnect_token(self, token: str) -> None:
+        ws = self._agents.pop(token, None)
+        if ws is not None and not ws.closed:
+            try:
+                await ws.close()
+            except Exception:
+                pass
+
     async def handle_ws(self, request: web.Request) -> web.WebSocketResponse:
         token = (request.query.get("token") or request.headers.get("X-Token") or "").strip()
         if len(token) < 4 or len(token) > 64:
             return web.json_response({"ok": False, "error": "Thiếu token hợp lệ."}, status=401)
+
+        # Chi cho phep PC co pc_token khop voi 1 robot da duoc duyet (hoac trong moi truong unit test chua co worker)
+        if hub.workers and self._find_owner_by_token(token) is None:
+            logger.warning("[PC-RELAY] Tu choi ket noi PC voi token khong hop le (%s...)", token[:4])
+            return web.json_response({"ok": False, "error": "Mã bảo mật pc_token không hợp lệ hoặc chưa được duyệt."}, status=403)
 
         ws = web.WebSocketResponse(heartbeat=25.0, max_msg_size=1024 * 1024)
         await ws.prepare(request)
@@ -855,7 +889,9 @@ class PcRelayManager:
             except Exception:
                 pass
         self._agents[token] = ws
-        logger.info("[PC-RELAY] PC Agent connected (token=%s..., total=%d)", token[:4], self.connected_count())
+        owner = self._find_owner_by_token(token)
+        owner_label = owner.name if owner else "test"
+        logger.info("[PC-RELAY] PC Agent connected (owner=%s, token=%s..., total=%d)", owner_label, token[:4], self.connected_count())
 
         try:
             async for msg in ws:
@@ -876,18 +912,26 @@ class PcRelayManager:
         finally:
             if self._agents.get(token) is ws:
                 self._agents.pop(token, None)
-            logger.info("[PC-RELAY] PC Agent disconnected (token=%s..., total=%d)", token[:4], self.connected_count())
+            logger.info("[PC-RELAY] PC Agent disconnected (owner=%s, token=%s..., total=%d)", owner_label, token[:4], self.connected_count())
         return ws
 
-    async def execute_command(self, args: dict[str, Any], token: str = "", timeout: float = 35.0) -> str:
-        target_tok = (token or os.environ.get("PC_RELAY_DEFAULT_TOKEN", "kieninvent")).strip()
+    async def execute_command(self, args: dict[str, Any], session_id: str = "default", timeout: float = 35.0) -> str:
+        worker = hub.workers.get(session_id)
+        if worker is not None:
+            target_tok = worker.pc_token
+        elif not hub.workers:
+            # Chi dung cho unit test khi hub.workers rong
+            target_tok = os.environ.get("PC_RELAY_DEFAULT_TOKEN", "kieninvent")
+        else:
+            return "Không xác định được thiết bị robot hợp lệ để định tuyến tới máy tính."
+
+        # CACH LY TUYET DOI: Chi gui dung toi PC dang dung pc_token cua chinh robot nay, KHONG fallback sang may khach khac!
         ws = self._agents.get(target_tok)
         if ws is None or ws.closed:
-            # Neu chi co dung 1 PC dang online -> dung PC do
-            alive = [w for w in self._agents.values() if not w.closed]
-            ws = alive[0] if len(alive) == 1 else None
-        if ws is None or ws.closed:
-            return "Máy tính hiện chưa kết nối tới Cloud Relay (hãy đảm bảo máy tính đang bật và đã chạy CHAY_DIEU_KHIEN_PC.bat)."
+            return (
+                "Máy tính của bạn hiện chưa kết nối tới Cloud Relay. "
+                "Hãy đảm bảo máy tính đang bật, đã điền đúng mã bảo mật (token) riêng của bạn vào pc_agent_config.json và đang chạy CHAY_DIEU_KHIEN_PC.bat."
+            )
 
         req_id = secrets.token_hex(8)
         loop = asyncio.get_running_loop()
@@ -906,6 +950,32 @@ class PcRelayManager:
 
 pc_relay = PcRelayManager()
 register_pc_relay_handler(pc_relay.execute_command)
+
+
+async def handle_set_pc_token(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    w = hub.workers.get(tid)
+    if not w:
+        return web.json_response({"ok": False, "error": "Không tìm thấy thiết bị."}, status=404)
+    new_tok = str((body.get("pc_token") or "") if isinstance(body, dict) else "").strip()
+    if not new_tok:
+        new_tok = "pc_" + secrets.token_hex(6)
+    if len(new_tok) < 4 or len(new_tok) > 64 or " " in new_tok:
+        return web.json_response({"ok": False, "error": "Mã pc_token phải từ 4-64 ký tự và không chứa dấu cách."}, status=400)
+    for other in hub.workers.values():
+        if other.tid != w.tid and other.pc_token == new_tok:
+            return web.json_response({"ok": False, "error": "Mã pc_token này đã được cấp cho khách khác, hãy chọn mã khác."}, status=409)
+    old_tok = w.pc_token
+    w.pc_token = new_tok
+    if old_tok != new_tok:
+        await pc_relay.disconnect_token(old_tok)
+    await hub._persist_state(save_tenants=True, save_pending=False)
+    return web.json_response({"ok": True, "device": w.to_admin_dict()})
 
 
 async def on_startup(app: web.Application):
@@ -958,6 +1028,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/status", handle_status)
     app.router.add_post("/api/devices", handle_register_device)
     app.router.add_post("/api/devices/delete", handle_delete_device)
+    app.router.add_post("/api/devices/pc_token", handle_set_pc_token)
     app.router.add_post("/api/pending/approve", handle_approve_pending)
     app.router.add_post("/api/pending/reject", handle_reject_pending)
     app.router.add_post("/api/tools/test", handle_test_tool)
