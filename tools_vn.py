@@ -4018,16 +4018,25 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
         {
             "name": "pc_control",
             "description": (
-                "ƯU TIÊN SỐ 1 để điều khiển máy tính Windows qua Cloud Relay (xuyên mọi mạng Wi-Fi, không phụ thuộc LAN/IP). "
-                "Dùng ngay công cụ này mỗi khi người dùng yêu cầu: mở/đóng ứng dụng hoặc trang web (Zalo, Chrome, YouTube, Shopee, Facebook, Messenger, Word, Excel, VS Code, SolidWorks, Cốc Cốc...), "
-                "tìm kiếm trên Shopee/YouTube/Google, xem/đọc màn hình máy tính, bấm video/sản phẩm, nhắn tin Zalo, tạm dừng/cuộn trang, hoặc tắt/ngủ/khóa/khởi động lại máy tính."
+                "ƯU TIÊN SỐ 1 để điều khiển máy tính Windows như một AI Agent tự hành thực thụ qua Cloud Relay. "
+                "QUAN TRỌNG: Với mọi tác vụ từ 2 bước trở lên (tìm thư mục/file, đọc tài liệu .md/.docx/.pdf, tóm tắt & tạo file Word chuyên nghiệp, "
+                "vào Shopee tìm sản phẩm + lọc giá rẻ nhất/hỏa tốc, lấy file ảnh/video đăng bài Facebook/TikTok), "
+                "BẮT BUỘC gom toàn bộ yêu cầu của người dùng vào ĐÚNG 1 LỆNH `action='agent'` để PC Agent tự làm trọn vẹn từ đầu tới cuối "
+                "(KHÔNG tự chia nhỏ gọi `read_screen`/`click_text` rời rạc!). "
+                "Cũng hỗ trợ mở/đóng app, nhắn tin Zalo, hỏi tiến độ/xác nhận/hủy tác vụ, và tắt/ngủ/khóa máy tính."
             ),
             "inputSchema": {
                 "type": "object",
                 "properties": {
                     "action": {
                         "type": "string",
-                        "description": "Hành động: 'agent' (ưu tiên cho mọi yêu cầu tự nhiên/nhìn màn hình/tìm kiếm/thao tác nhiều bước), 'open_app', 'close_app', 'zalo_send', 'read_screen', 'click_text', 'type_text', 'shutdown', 'sleep', 'lock', 'restart', 'cancel'.",
+                        "description": (
+                            "Hành động: 'agent' (ưu tiên cho mọi tác vụ tự nhiên/nhiều bước: Shopee lọc giá+hỏa tốc, lấy file đăng bài, đọc màn hình...), "
+                            "'agent_status' (hỏi tiến độ/kết quả tác vụ đang chạy), "
+                            "'agent_confirm' (xác nhận bấm đăng bài/đặt hàng hoặc tiếp tục sau khi người dùng kéo CAPTCHA/đăng nhập), "
+                            "'agent_cancel' (dừng/hủy tác vụ đang chạy), 'find_files' (tìm file trong máy), "
+                            "'open_app', 'close_app', 'zalo_send', 'read_screen', 'click_text', 'type_text', 'shutdown', 'sleep', 'lock', 'restart', 'cancel'."
+                        ),
                     },
                     "target": {
                         "type": "string",
