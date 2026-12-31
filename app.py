@@ -960,9 +960,18 @@ class PcRelayManager:
                     break
 
         if ws is None or ws.closed:
+            w_name = worker.name if worker is not None else session_id[:6]
+            tok_hint = (target_tok[:4] + "***") if len(target_tok) > 4 else target_tok
+            logger.warning(
+                "[PC-RELAY] MISS worker=%s tid=%s target_tok=%s online_count=%d",
+                w_name,
+                session_id[:6],
+                tok_hint,
+                self.connected_count(),
+            )
             return (
-                "Máy tính của bạn hiện chưa kết nối tới Cloud Relay. "
-                "Hãy đảm bảo máy tính đang bật, đã điền đúng mã bảo mật (token) riêng của bạn vào pc_agent_config.json và đang chạy CHAY_DIEU_KHIEN_PC.bat."
+                f"Máy tính của thiết bị '{w_name}' (mã {tok_hint}) hiện chưa kết nối tới Cloud Relay. "
+                "Hãy kiểm tra trên trang Admin Render xem thiết bị này có bị trùng kết nối hoặc khác mã pc_token với pc_agent_config.json không."
             )
 
         req_id = secrets.token_hex(8)
@@ -999,13 +1008,13 @@ async def handle_set_pc_token(request: web.Request) -> web.Response:
         new_tok = "pc_" + secrets.token_hex(6)
     if len(new_tok) < 4 or len(new_tok) > 64 or " " in new_tok:
         return web.json_response({"ok": False, "error": "Mã pc_token phải từ 4-64 ký tự và không chứa dấu cách."}, status=400)
-    for other in hub.workers.values():
-        if other.tid != w.tid and other.pc_token == new_tok:
-            return web.json_response({"ok": False, "error": "Mã pc_token này đã được cấp cho khách khác, hãy chọn mã khác."}, status=409)
+    # Cho phep Admin chu dong gan chung 1 ma pc_token (vd: 'kieninvent') cho nhieu robot cua cung 1 chu so huu
     old_tok = w.pc_token
     w.pc_token = new_tok
     if old_tok != new_tok:
-        await pc_relay.disconnect_token(old_tok)
+        # Chi ngat ket noi cu neu khong con robot nao khac dang dung old_tok
+        if not any(other.tid != w.tid and other.pc_token == old_tok for other in hub.workers.values()):
+            await pc_relay.disconnect_token(old_tok)
     await hub._persist_state(save_tenants=True, save_pending=False)
     return web.json_response({"ok": True, "device": w.to_admin_dict()})
 
