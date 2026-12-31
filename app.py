@@ -495,16 +495,21 @@ class McpHubManager:
     async def _sync_to_gist(self, files_dict: dict[str, Any]):
         try:
             async with httpx.AsyncClient(timeout=8.0) as client:
-                r = await client.patch(
-                    f"https://api.github.com/gists/{GIST_ID}",
-                    headers={"Authorization": f"Bearer {GIST_TOKEN}", "Accept": "application/vnd.github+json"},
-                    json={"files": files_dict},
-                )
-                if r.status_code == 200:
-                    self.gist_sync_error = ""
-                else:
+                for attempt in range(3):
+                    r = await client.patch(
+                        f"https://api.github.com/gists/{GIST_ID}",
+                        headers={"Authorization": f"Bearer {GIST_TOKEN}", "Accept": "application/vnd.github+json"},
+                        json={"files": files_dict},
+                    )
+                    if r.status_code == 200:
+                        self.gist_sync_error = ""
+                        return
+                    if r.status_code == 409 and attempt < 2:
+                        await asyncio.sleep(0.8 * (attempt + 1))
+                        continue
                     self.gist_sync_error = f"HTTP {r.status_code}"
                     logger.warning("GitHub Gist sync HTTP %d: %s", r.status_code, r.text[:160])
+                    return
         except Exception as e:
             self.gist_sync_error = str(e)[:80]
             logger.warning("GitHub Gist sync warning: %s", e)
