@@ -645,8 +645,13 @@ async def handle_index(request: web.Request) -> web.Response:
 
 
 async def handle_health(request: web.Request) -> web.Response:
-    # Public keep-alive endpoint — exposes NO device or tenant information
-    return web.json_response({"ok": True, "service": "XiaoZhi Private MCP Hub", "tools_count": len(build_mcp_tools_schema())})
+    # Public keep-alive endpoint — exposes NO device or tenant secrets
+    return web.json_response({
+        "ok": True,
+        "service": "XiaoZhi Private MCP Hub",
+        "tools_count": len(build_mcp_tools_schema()),
+        "pc_agents_online": pc_relay.connected_count(),
+    })
 
 
 async def handle_public_status(request: web.Request) -> web.Response:
@@ -879,7 +884,9 @@ class PcRelayManager:
             logger.warning("[PC-RELAY] Tu choi ket noi PC voi token khong hop le (%s...)", token[:4])
             return web.json_response({"ok": False, "error": "Mã bảo mật pc_token không hợp lệ hoặc chưa được duyệt."}, status=403)
 
-        ws = web.WebSocketResponse(heartbeat=25.0, max_msg_size=1024 * 1024)
+        # Tat heartbeat control-frame (hay bi proxy Cloudflare/Render ngat oan sau 40-60s),
+        # dung JSON ping/pong tang ung dung + autoping=True de giu ket noi 24/7!
+        ws = web.WebSocketResponse(heartbeat=None, autoping=True, max_msg_size=4 * 1024 * 1024)
         await ws.prepare(request)
 
         old = self._agents.get(token)
@@ -893,6 +900,17 @@ class PcRelayManager:
         owner_label = owner.name if owner else "test"
         logger.info("[PC-RELAY] PC Agent connected (owner=%s, token=%s..., total=%d)", owner_label, token[:4], self.connected_count())
 
+        async def _server_keepalive() -> None:
+            try:
+                while not ws.closed:
+                    await asyncio.sleep(25.0)
+                    if ws.closed:
+                        break
+                    await ws.send_json({"type": "server_ping", "ts": time.time()})
+            except Exception:
+                pass
+
+        ka_task = asyncio.create_task(_server_keepalive())
         try:
             async for msg in ws:
                 if msg.type == web.WSMsgType.TEXT:
@@ -900,19 +918,24 @@ class PcRelayManager:
                         data = json.loads(msg.data)
                     except Exception:
                         continue
-                    if data.get("type") == "ping":
+                    mtype = data.get("type")
+                    if mtype == "ping":
                         await ws.send_json({"type": "pong", "ts": time.time()})
+                        continue
+                    if mtype == "pong":
                         continue
                     req_id = str(data.get("req_id") or "")
                     fut = self._pending.pop(req_id, None)
                     if fut is not None and not fut.done():
                         fut.set_result(str(data.get("result") or "Đã thực thi lệnh trên máy tính."))
                 elif msg.type == web.WSMsgType.ERROR:
+                    logger.warning("[PC-RELAY] WS error (owner=%s): %s", owner_label, ws.exception())
                     break
         finally:
+            ka_task.cancel()
             if self._agents.get(token) is ws:
                 self._agents.pop(token, None)
-            logger.info("[PC-RELAY] PC Agent disconnected (owner=%s, token=%s..., total=%d)", owner_label, token[:4], self.connected_count())
+            logger.info("[PC-RELAY] PC Agent disconnected (owner=%s, code=%s, total=%d)", owner_label, ws.close_code, self.connected_count())
         return ws
 
     async def execute_command(self, args: dict[str, Any], session_id: str = "default", timeout: float = 35.0) -> str:
@@ -925,8 +948,17 @@ class PcRelayManager:
         else:
             return "Không xác định được thiết bị robot hợp lệ để định tuyến tới máy tính."
 
-        # CACH LY TUYET DOI: Chi gui dung toi PC dang dung pc_token cua chinh robot nay, KHONG fallback sang may khach khac!
+        # CACH LY TUYET DOI: Chi gui dung toi PC dang dung pc_token cua chinh robot nay.
+        # Cho toi da 4.0s phong truong hop PC Agent dang tu noi lai (1.2s) giua 2 lenh!
         ws = self._agents.get(target_tok)
+        if ws is None or ws.closed:
+            grace_end = time.time() + 4.0
+            while time.time() < grace_end:
+                await asyncio.sleep(0.15)
+                ws = self._agents.get(target_tok)
+                if ws is not None and not ws.closed:
+                    break
+
         if ws is None or ws.closed:
             return (
                 "Máy tính của bạn hiện chưa kết nối tới Cloud Relay. "
