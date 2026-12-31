@@ -100,6 +100,26 @@
       margin-top: 14px; background: #050811; border: 1px solid var(--border);
       border-radius: 10px; padding: 14px; white-space: pre-wrap; font-size: 0.9rem; color: #e2e8f0; min-height: 120px;
     }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .qr-box {
+      background: #fff; border-radius: 14px; padding: 14px; display: inline-block; margin: 12px auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .qr-box img { display: block; width: 210px; height: 210px; }
+    .sh-dev {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -218,6 +238,65 @@
     </div>
   </div>
 
+  <!-- MODAL: TUYA / SMART LIFE SMART HOME -->
+  <div id="tuyaModal" class="modal-backdrop" onclick="if(event.target===this)closeTuyaModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="tuyaModalTitle" style="margin:0;">🏠 Nhà Thông Minh (Smart Life / Tuya)</h2>
+        <button class="secondary" style="padding:5px 11px;" onclick="closeTuyaModal()">✕ Đóng</button>
+      </div>
+      <div id="tuyaModalMsg" class="msg" style="margin-top:0;margin-bottom:10px;"></div>
+
+      <div id="tuyaLinkSection">
+        <div style="background:#0b1220;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:0.85rem;color:#cbd5e1;">
+          <b>📱 Cách lấy Mã người dùng (User Code) trong app Smart Life / Tuya Smart:</b><br/>
+          1. Mở app <b>Smart Life</b> hoặc <b>Tuya Smart</b> trên điện thoại.<br/>
+          2. Bấm tab <b>Tôi (Me)</b> → biểu tượng cài đặt <b>⚙️</b> góc trên phải.<br/>
+          3. Chọn <b>Tài khoản và Bảo mật (Account and Security)</b> → bấm vào <b>Mã người dùng (User Code)</b> để copy (VD: <code>az17...</code>).<br/>
+          4. Dán vào ô bên dưới → bấm <b>Tạo mã QR</b> → mở app Smart Life bấm nút <b>+</b> góc phải chọn <b>Quét mã</b> là xong (0đ vĩnh viễn!).
+        </div>
+
+        <label>Mã người dùng (User Code) trong Smart Life / Tuya Smart</label>
+        <div style="display:flex;gap:8px;">
+          <input id="tuyaUserCodeIn" placeholder="VD: az1709382..." style="flex:1;" />
+          <button class="primary" style="white-space:nowrap;" onclick="startTuyaQr()">📱 Tạo mã QR</button>
+        </div>
+
+        <div id="tuyaCopyWrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;">Hoặc dùng chung nhà thông minh từ robot đã liên kết sẵn (không cần quét lại QR):</div>
+          <div style="display:flex;gap:8px;">
+            <select id="tuyaCopySrc" style="flex:1;"></select>
+            <button class="secondary" style="white-space:nowrap;" onclick="copyTuyaFromRobot()">📋 Dùng chung</button>
+          </div>
+        </div>
+
+        <div id="tuyaQrArea" style="display:none;text-align:center;margin-top:12px;">
+          <div class="qr-box"><img id="tuyaQrImg" alt="Smart Life QR" /></div>
+          <div id="tuyaQrStatus" style="font-size:0.86rem;color:var(--accent);font-weight:600;">Đang chờ bạn quét & bấm Xác nhận trên app Smart Life...</div>
+        </div>
+      </div>
+
+      <div id="tuyaConnectedSection" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="font-size:0.85rem;color:#86efac;font-weight:700;">✅ Đã liên kết Smart Life (<code id="tuyaLinkedUc"></code>)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="secondary" style="padding:6px 10px;font-size:0.8rem;" onclick="loadTuyaDevices(true)">🔄 Làm mới</button>
+            <button class="secondary" style="padding:6px 10px;font-size:0.8rem;" onclick="showTuyaRelink()">📱 Quét QR lại</button>
+            <button class="danger" style="padding:6px 10px;font-size:0.8rem;" onclick="unlinkTuya()">🔌 Ngắt kết nối</button>
+          </div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">
+          Mẹo: Với thiết bị tên tiếng Trung/khó đọc (như <code>T34-MINI通断器</code>), bấm <b>✏️ Biệt danh</b> đặt tên tiếng Việt dễ gọi (VD: <i>công tắc mini</i>, <i>quạt phòng ngủ</i>) để nói lệnh siêu chuẩn!
+        </div>
+        <div id="tuyaDevList" style="display:grid;gap:8px;"></div>
+        <div id="tuyaSceneWrap" style="margin-top:14px;display:none;">
+          <div style="font-size:0.84rem;font-weight:700;color:var(--accent);margin-bottom:6px;">⚡ Kịch bản tự động (Smart / Tap-to-Run)</div>
+          <div id="tuyaSceneList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const TOKEN_KEY = 'xz_admin_token';
     window._pendingMap = {};
@@ -251,6 +330,7 @@
       cooking_instructor: { label: '🍳 cooking_instructor (Thịt kho)', args: { dish: 'Thịt kho tàu' } },
       driving_theory_600: { label: '🚦 driving_theory_600 (Hạng B2)', args: { mode: 'quiz', license_class: 'B2' } },
       vn_games_quiz: { label: '🎮 vn_games_quiz (Nối từ / Đố vui)', args: { mode: 'word_chain', user_input: 'học sinh' } },
+      smart_home: { label: '🏠 smart_home (Xem thiết bị Tuya)', args: { action: 'list' } },
     };
 
     function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -425,6 +505,10 @@
                 <button style="padding:2px 7px;font-size:0.74rem;" data-action="copy-pc-token" data-id="${esc(x.id)}">📋 Copy mã PC</button>
                 <button style="padding:2px 7px;font-size:0.74rem;" data-action="regen-pc-token" data-id="${esc(x.id)}">🔄 Đổi mã PC</button>
               </div>
+              <div style="margin-top:4px;font-size:0.78rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="color:${x.tuya_linked ? 'var(--ok)' : 'var(--muted)'};font-weight:700;">${x.tuya_linked ? ('🏠 Tuya: ' + ((x.tuya_devices && x.tuya_devices.length) || 0) + ' thiết bị') : '🏠 Nhà thông minh: Chưa nối'}</span>
+                <button style="padding:2px 8px;font-size:0.74rem;${x.tuya_linked ? 'border-color:rgba(34,197,94,.45);color:#86efac;' : ''}" class="secondary" data-action="open-tuya" data-id="${esc(x.id)}">${x.tuya_linked ? '⚙️ Quản lý thiết bị' : '🔗 Kết nối Smart Life QR'}</button>
+              </div>
               ${x.last_error && !x.connected ? `<div style="color:#fca5a5;font-size:0.76rem;">Lỗi: ${esc(x.last_error)}</div>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:12px;">
@@ -536,7 +620,199 @@ QUY TẮC BẮT BUỘC:
 - Khi bảo hiện mã QR hoặc hỏi địa chỉ web điều khiển robot: gọi self.web_ui.show_qr(show=true).
 - Khi yêu cầu mở nhạc: gọi self.music.play_song(song_name=...). Khi yêu cầu mở đài radio FM (Hà Nội 90/96, RFI) hoặc nhạc lofi học bài: gọi self.music.play_radio(channel=...).
 - Khi yêu cầu bật chế độ học bài / làm việc tập trung Pomodoro: gọi self.timer.start_pomodoro(focus_minutes=..., break_minutes=..., rounds=...).
+- Khi yêu cầu bật/tắt đèn trong phòng/nhà, bật/tắt công tắc/ổ cắm/quạt/thiết bị thông minh hoặc chạy kịch bản Smart Life: LUÔN gọi công cụ smart_home (chỉ dùng self.lamp.* cho đèn LED nhỏ gắn trên thân robot).
 - Khi hỏi giá vàng, xăng, tỷ giá, đổi tiền, lãi suất ngân hàng, chứng khoán, crypto, AQI, biển số xe, mã vùng, đầu số ĐT, xổ số, lịch âm, tin tức, tìm kiếm kiến thức (google_wiki_search), đọc thơ, luyện nói tiếng Anh, kể chuyện cho bé, dạy nấu ăn, ôn thi 600 câu lái xe, hoặc chơi nối từ/đố vui/đố tính nhẩm (vn_games_quiz): LUÔN gọi công cụ MCP tương ứng.`;
+    }
+
+    let _tuyaTid = '';
+    let _tuyaPollTimer = null;
+
+    function stopTuyaPolling() {
+      if (_tuyaPollTimer) { clearInterval(_tuyaPollTimer); _tuyaPollTimer = null; }
+    }
+
+    function closeTuyaModal() {
+      stopTuyaPolling();
+      document.getElementById('tuyaModal').classList.remove('open');
+    }
+
+    function showTuyaRelink() {
+      stopTuyaPolling();
+      document.getElementById('tuyaConnectedSection').style.display = 'none';
+      document.getElementById('tuyaLinkSection').style.display = 'block';
+      document.getElementById('tuyaQrArea').style.display = 'none';
+    }
+
+    async function openTuyaModal(tid) {
+      stopTuyaPolling();
+      _tuyaTid = tid;
+      const dev = window._deviceMap && window._deviceMap[tid];
+      document.getElementById('tuyaModalTitle').textContent = `🏠 Nhà Thông Minh — ${dev ? dev.name : tid}`;
+      const msgEl = document.getElementById('tuyaModalMsg');
+      msgEl.className = 'msg';
+      msgEl.textContent = '';
+      document.getElementById('tuyaQrArea').style.display = 'none';
+      document.getElementById('tuyaUserCodeIn').value = (dev && dev.tuya_user_code) ? dev.tuya_user_code : '';
+
+      // Dien danh sach robot khac da lien ket Tuya de co the "Dung chung" 1 bam
+      const others = Object.values(window._deviceMap || {}).filter(x => x.id !== tid && x.tuya_linked);
+      const copyWrap = document.getElementById('tuyaCopyWrap');
+      const copySel = document.getElementById('tuyaCopySrc');
+      if (others.length) {
+        copySel.innerHTML = others.map(o => `<option value="${esc(o.id)}">${esc(o.name)} (${(o.tuya_devices||[]).length} thiết bị)</option>`).join('');
+        copyWrap.style.display = 'block';
+      } else {
+        copyWrap.style.display = 'none';
+      }
+
+      document.getElementById('tuyaModal').classList.add('open');
+
+      if (dev && dev.tuya_linked) {
+        document.getElementById('tuyaLinkSection').style.display = 'none';
+        document.getElementById('tuyaConnectedSection').style.display = 'block';
+        document.getElementById('tuyaLinkedUc').textContent = dev.tuya_user_code || 'Smart Life';
+        await loadTuyaDevices(true);
+      } else {
+        document.getElementById('tuyaConnectedSection').style.display = 'none';
+        document.getElementById('tuyaLinkSection').style.display = 'block';
+      }
+    }
+
+    async function startTuyaQr() {
+      stopTuyaPolling();
+      const uc = document.getElementById('tuyaUserCodeIn').value.trim();
+      if (!uc) return showMsg('tuyaModalMsg', 'Vui lòng nhập Mã người dùng (User Code) lấy trong app Smart Life trước!', false);
+      showMsg('tuyaModalMsg', 'Đang tạo mã QR từ máy chủ Tuya...', true);
+      try {
+        const d = await api('/api/tuya/qr/start', { method: 'POST', body: JSON.stringify({ id: _tuyaTid, user_code: uc }) });
+        if (!d.ok) return showMsg('tuyaModalMsg', d.error || 'Không tạo được mã QR', false);
+        document.getElementById('tuyaModalMsg').className = 'msg';
+        document.getElementById('tuyaQrImg').src = d.qr_svg || '';
+        document.getElementById('tuyaQrStatus').textContent = 'Mở app Smart Life / Tuya Smart → bấm + → Quét mã QR này và chọn Xác nhận...';
+        document.getElementById('tuyaQrArea').style.display = 'block';
+
+        const qrToken = d.qr_token;
+        let ticks = 0;
+        _tuyaPollTimer = setInterval(async () => {
+          ticks++;
+          if (ticks > 60) {
+            stopTuyaPolling();
+            document.getElementById('tuyaQrStatus').textContent = 'Mã QR đã hết thời gian chờ. Hãy bấm Tạo mã QR lại.';
+            return;
+          }
+          try {
+            const p = await api('/api/tuya/qr/poll', { method: 'POST', body: JSON.stringify({ id: _tuyaTid, user_code: uc, qr_token: qrToken }) });
+            if (p.status === 'linked') {
+              stopTuyaPolling();
+              showMsg('tuyaModalMsg', `🎉 Liên kết Smart Life thành công! Tìm thấy ${(p.devices||[]).length} thiết bị.`, true);
+              document.getElementById('tuyaLinkSection').style.display = 'none';
+              document.getElementById('tuyaConnectedSection').style.display = 'block';
+              document.getElementById('tuyaLinkedUc').textContent = uc;
+              renderTuyaDevices(p.devices || [], []);
+              refreshStatus();
+            } else if (p.status === 'expired' || p.ok === false) {
+              stopTuyaPolling();
+              showMsg('tuyaModalMsg', p.error || 'Mã QR hết hạn, vui lòng tạo lại.', false);
+            }
+          } catch (_) {}
+        }, 2500);
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi tạo QR: ' + (e.message || e), false);
+      }
+    }
+
+    async function copyTuyaFromRobot() {
+      const srcId = document.getElementById('tuyaCopySrc').value;
+      if (!srcId) return;
+      try {
+        const d = await api('/api/tuya/copy', { method: 'POST', body: JSON.stringify({ source_id: srcId, target_id: _tuyaTid }) });
+        if (!d.ok) return showMsg('tuyaModalMsg', d.error || 'Không sao chép được', false);
+        showMsg('tuyaModalMsg', '✅ Đã dùng chung nhà thông minh Smart Life cho robot này!', true);
+        await refreshStatus();
+        await openTuyaModal(_tuyaTid);
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi: ' + (e.message || e), false);
+      }
+    }
+
+    function renderTuyaDevices(devices, scenes) {
+      const list = document.getElementById('tuyaDevList');
+      if (!devices.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;">Chưa thấy thiết bị nào trong tài khoản Smart Life này.</div>';
+      } else {
+        window._tuyaDevList = devices;
+        list.innerHTML = devices.map((d, idx) => `
+          <div class="sh-dev">
+            <div>
+              <b>${esc(d.name)}</b>
+              ${d.alias ? `<span style="color:#7dd3fc;font-size:0.8rem;"> • biệt danh: "${esc(d.alias)}"</span>` : ''}
+              <div style="font-size:0.78rem;color:${d.online ? 'var(--muted)' : '#fca5a5'};margin-top:2px;">${esc(d.state_text)}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="secondary" style="padding:4px 9px;font-size:0.78rem;color:#86efac;" data-action="tuya-cmd" data-cmd="turn_on" data-idx="${idx}">💡 Bật</button>
+              <button class="secondary" style="padding:4px 9px;font-size:0.78rem;color:#fca5a5;" data-action="tuya-cmd" data-cmd="turn_off" data-idx="${idx}">🌙 Tắt</button>
+              <button class="secondary" style="padding:4px 8px;font-size:0.78rem;" data-action="tuya-alias" data-idx="${idx}">✏️ Biệt danh</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      const sw = document.getElementById('tuyaSceneWrap');
+      const sl = document.getElementById('tuyaSceneList');
+      if (scenes && scenes.length) {
+        window._tuyaSceneList = scenes;
+        sw.style.display = 'block';
+        sl.innerHTML = scenes.map((s, idx) => `<button class="secondary" style="padding:5px 10px;font-size:0.8rem;" data-action="tuya-scene" data-idx="${idx}">▶ ${esc(s.name)}</button>`).join('');
+      } else {
+        sw.style.display = 'none';
+      }
+    }
+
+    async function loadTuyaDevices(refresh = true) {
+      document.getElementById('tuyaDevList').innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">Đang tải danh sách thiết bị từ Smart Life...</div>';
+      try {
+        const d = await api(`/api/tuya/devices?id=${encodeURIComponent(_tuyaTid)}&refresh=${refresh ? '1' : '0'}`);
+        if (!d.ok) return showMsg('tuyaModalMsg', d.error || 'Lỗi tải thiết bị', false);
+        renderTuyaDevices(d.devices || [], d.scenes || []);
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi tải thiết bị: ' + (e.message || e), false);
+      }
+    }
+
+    async function tuyaQuickCmd(action, deviceName) {
+      showMsg('tuyaModalMsg', `Đang gửi lệnh ${action} tới "${deviceName}"...`, true);
+      try {
+        const d = await api('/api/tuya/control', { method: 'POST', body: JSON.stringify({ id: _tuyaTid, action, device: deviceName }) });
+        showMsg('tuyaModalMsg', d.output || d.error || 'Xong', !!d.ok);
+        await loadTuyaDevices(false);
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi điều khiển: ' + (e.message || e), false);
+      }
+    }
+
+    async function editTuyaAlias(devId, devName, curAlias) {
+      const inp = prompt(`Đặt biệt danh tiếng Việt dễ gọi cho "${devName}" (để trống để xóa):`, curAlias || '');
+      if (inp === null) return;
+      try {
+        const d = await api('/api/tuya/alias', { method: 'POST', body: JSON.stringify({ id: _tuyaTid, device_id: devId, alias: inp.trim() }) });
+        if (!d.ok) return showMsg('tuyaModalMsg', d.error || 'Lỗi lưu biệt danh', false);
+        showMsg('tuyaModalMsg', `Đã lưu biệt danh cho "${devName}"!`, true);
+        await loadTuyaDevices(false);
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi lưu biệt danh: ' + (e.message || e), false);
+      }
+    }
+
+    async function unlinkTuya() {
+      if (!confirm('Ngắt kết nối nhà thông minh Smart Life khỏi robot này?')) return;
+      try {
+        const d = await api('/api/tuya/unlink', { method: 'POST', body: JSON.stringify({ id: _tuyaTid }) });
+        if (!d.ok) return showMsg('tuyaModalMsg', d.error || 'Lỗi ngắt kết nối', false);
+        showMsg('tuyaModalMsg', 'Đã ngắt kết nối Smart Life khỏi robot này.', true);
+        showTuyaRelink();
+        refreshStatus();
+      } catch (e) {
+        showMsg('tuyaModalMsg', 'Lỗi: ' + (e.message || e), false);
+      }
     }
 
     async function enterApp() {
@@ -556,6 +832,23 @@ QUY TẮC BẮT BUỘC:
         if (action === 'approve-pending' && id) return approvePending(id);
         if (action === 'reject-pending' && id) return rejectPending(id);
         if (action === 'remove-device' && id) return removeDev(id);
+        if (action === 'open-tuya' && id) return openTuyaModal(id);
+        if (action === 'tuya-cmd') {
+          const idx = parseInt(btn.getAttribute('data-idx') || '-1', 10);
+          const cmd = btn.getAttribute('data-cmd') || 'toggle';
+          const item = (window._tuyaDevList || [])[idx];
+          if (item) return tuyaQuickCmd(cmd, item.name);
+        }
+        if (action === 'tuya-alias') {
+          const idx = parseInt(btn.getAttribute('data-idx') || '-1', 10);
+          const item = (window._tuyaDevList || [])[idx];
+          if (item) return editTuyaAlias(item.id, item.name, item.alias || '');
+        }
+        if (action === 'tuya-scene') {
+          const idx = parseInt(btn.getAttribute('data-idx') || '-1', 10);
+          const sc = (window._tuyaSceneList || [])[idx];
+          if (sc) return tuyaQuickCmd('run_scene', sc.name);
+        }
         if (action === 'copy-pc-token' && id) {
           const dev = window._deviceMap && window._deviceMap[id];
           if (dev && dev.pc_token) {

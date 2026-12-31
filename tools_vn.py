@@ -61,11 +61,17 @@ WIKI_HEADERS = {
 
 _CACHE: dict[str, tuple[float, str]] = {}
 _PC_RELAY_HANDLER: Any = None
+_SMART_HOME_HANDLER: Any = None
 
 
 def register_pc_relay_handler(handler: Any) -> None:
     global _PC_RELAY_HANDLER
     _PC_RELAY_HANDLER = handler
+
+
+def register_smart_home_handler(handler: Any) -> None:
+    global _SMART_HOME_HANDLER
+    _SMART_HOME_HANDLER = handler
 
 
 def _get_cached(key: str, ttl_sec: int = 300) -> str | None:
@@ -4054,6 +4060,38 @@ def build_mcp_tools_schema() -> list[dict[str, Any]]:
                 "required": ["action"],
             },
         },
+        {
+            "name": "smart_home",
+            "description": (
+                "Điều khiển các thiết bị nhà thông minh Tuya / Smart Life trong nhà người dùng "
+                "(đèn phòng ngủ, đèn phòng khách, công tắc Wi-Fi, T34-MINI, ổ cắm, quạt, điều hòa, kịch bản Smart). "
+                "LUÔN gọi công cụ này khi người dùng bảo bật/tắt đèn trong phòng/nhà, bật/tắt công tắc/ổ cắm/quạt/thiết bị thông minh, "
+                "tắt hết đèn, kiểm tra thiết bị đang bật hay tắt, chỉnh độ sáng/nhiệt độ, hoặc chạy kịch bản Smart Life. "
+                "(Lưu ý: chỉ gọi self.lamp.* cho đèn LED nhỏ gắn trên thân robot; đèn/thiết bị trong nhà LUÔN gọi smart_home)."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": (
+                            "Hành động: 'turn_on' (bật), 'turn_off' (tắt), 'toggle' (đảo trạng thái), "
+                            "'list' (liệt kê tất cả thiết bị & kịch bản trong nhà), 'status' (kiểm tra đang bật hay tắt), "
+                            "'set_brightness' (chỉnh độ sáng đèn 1-100%), 'set_temp' (chỉnh nhiệt độ °C), 'run_scene' (chạy kịch bản Smart)."
+                        ),
+                    },
+                    "device": {
+                        "type": "string",
+                        "description": "Tên thiết bị hoặc kịch bản (VD: 'đèn phòng ngủ', 'T34', 'công tắc phòng khách', 'tất cả đèn', 'tất cả').",
+                    },
+                    "value": {
+                        "type": "number",
+                        "description": "Giá trị số (tùy chọn): % độ sáng (1-100) khi set_brightness, hoặc nhiệt độ °C khi set_temp.",
+                    },
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -4137,4 +4175,8 @@ async def execute_mcp_tool(name: str, arguments: dict[str, Any] | None = None, s
         if _PC_RELAY_HANDLER is None:
             return "Tính năng Cloud PC Relay chưa được kích hoạt trên máy chủ."
         return await _PC_RELAY_HANDLER(args, session_id=session_id)
+    if name in ("smart_home", "tuya_control", "nha_thong_minh", "dieu_khien_nha"):
+        if _SMART_HOME_HANDLER is None:
+            return "Tính năng điều khiển nhà thông minh Tuya / Smart Life chưa được bật trên máy chủ."
+        return await _SMART_HOME_HANDLER(args, session_id=session_id)
     raise ValueError(f"Unknown tool: {name}")

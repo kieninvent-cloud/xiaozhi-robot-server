@@ -22,7 +22,13 @@ from aiohttp import web
 import httpx
 import websockets
 
-from tools_vn import build_mcp_tools_schema, execute_mcp_tool, register_pc_relay_handler
+from tools_vn import (
+    build_mcp_tools_schema,
+    execute_mcp_tool,
+    register_pc_relay_handler,
+    register_smart_home_handler,
+)
+from tuya_smart_home import TuyaSmartHomeHub
 
 logging.basicConfig(
     level=logging.INFO,
@@ -87,12 +93,19 @@ class TenantWorker:
         self.last_connected_at: float = 0.0
         self.tool_calls: int = int(meta.get("tool_calls") or 0)
         self.last_tool_name: str = ""
+        raw_tuya = meta.get("tuya_auth")
+        self.tuya_auth: dict[str, Any] | None = dict(raw_tuya) if isinstance(raw_tuya, dict) else None
         self._ws: Any = None
         self._task: asyncio.Task | None = None
         self._stop_event = asyncio.Event()
 
+    def is_tuya_linked(self) -> bool:
+        return isinstance(self.tuya_auth, dict) and bool(
+            (self.tuya_auth.get("token_info") or {}).get("access_token")
+        )
+
     def to_storage_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "endpoint": self.endpoint,
             "name": self.name,
             "note": self.note,
@@ -100,14 +113,23 @@ class TenantWorker:
             "created_at": self.created_at,
             "tool_calls": self.tool_calls,
         }
+        if self.is_tuya_linked():
+            data["tuya_auth"] = self.tuya_auth
+        return data
 
     def to_admin_dict(self) -> dict[str, Any]:
+        tuya_ok = self.is_tuya_linked()
+        tuya_devices = list((self.tuya_auth or {}).get("device_names") or []) if tuya_ok else []
+        tuya_uc = str((self.tuya_auth or {}).get("user_code") or "") if tuya_ok else ""
         return {
             "id": self.tid,
             "name": self.name,
             "note": self.note,
             "pc_token": self.pc_token,
             "pc_online": pc_relay.is_online(self.pc_token),
+            "tuya_linked": tuya_ok,
+            "tuya_user_code": tuya_uc,
+            "tuya_devices": tuya_devices,
             "endpoint": self.endpoint,
             "masked_endpoint": mask_endpoint(self.endpoint),
             "connected": self.connected,
@@ -840,7 +862,13 @@ async def handle_test_tool(request: web.Request) -> web.Response:
         body = await request.json()
         tool_name = body.get("tool") or "gold_price"
         args = body.get("arguments") or {}
-        out = await execute_mcp_tool(tool_name, args)
+        sid = str(body.get("session_id") or "").strip()
+        if not sid and tool_name == "smart_home":
+            for w in hub.workers.values():
+                if w.is_tuya_linked():
+                    sid = w.tid
+                    break
+        out = await execute_mcp_tool(tool_name, args, session_id=sid or "default")
         return web.json_response({"ok": True, "tool": tool_name, "output": out})
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
@@ -993,6 +1021,147 @@ pc_relay = PcRelayManager()
 register_pc_relay_handler(pc_relay.execute_command)
 
 
+async def _persist_tenants_only() -> None:
+    await hub._persist_state(save_tenants=True, save_pending=False)
+
+
+tuya_hub = TuyaSmartHomeHub(
+    get_worker_fn=lambda tid: hub.workers.get(tid),
+    persist_fn=_persist_tenants_only,
+)
+register_smart_home_handler(tuya_hub.execute_tool)
+
+
+async def handle_tuya_qr_start(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    user_code = str((body.get("user_code") or "") if isinstance(body, dict) else "").strip()
+    if tid and tid not in hub.workers:
+        return web.json_response({"ok": False, "error": "Không tìm thấy robot."}, status=404)
+    res = await tuya_hub.start_qr_login(user_code)
+    return web.json_response(res, status=200 if res.get("ok") else 400)
+
+
+async def handle_tuya_qr_poll(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    user_code = str((body.get("user_code") or "") if isinstance(body, dict) else "").strip()
+    qr_token = str((body.get("qr_token") or "") if isinstance(body, dict) else "").strip()
+    res = await tuya_hub.poll_qr_login(tid, user_code, qr_token)
+    if res.get("status") == "linked":
+        w = hub.workers.get(tid)
+        if w:
+            res["device"] = w.to_admin_dict()
+    return web.json_response(res, status=200 if res.get("ok") else 400)
+
+
+async def handle_tuya_devices(request: web.Request) -> web.Response:
+    _require_admin(request)
+    tid = (request.query.get("id") or "").strip()
+    w = hub.workers.get(tid)
+    if not w:
+        return web.json_response({"ok": False, "error": "Không tìm thấy robot."}, status=404)
+    if not w.is_tuya_linked():
+        return web.json_response({"ok": True, "linked": False, "devices": [], "scenes": []})
+    force = request.query.get("refresh", "1") != "0"
+    try:
+        devs = await tuya_hub.list_devices_structured(tid, force_refresh=force)
+        scenes = await tuya_hub.list_scenes_structured(tid)
+        return web.json_response({
+            "ok": True,
+            "linked": True,
+            "user_code": str((w.tuya_auth or {}).get("user_code") or ""),
+            "devices": devs,
+            "scenes": scenes,
+        })
+    except Exception as e:
+        return web.json_response({"ok": False, "linked": True, "error": str(e)}, status=400)
+
+
+async def handle_tuya_control(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    if tid not in hub.workers:
+        return web.json_response({"ok": False, "error": "Không tìm thấy robot."}, status=404)
+    args = {
+        "action": body.get("action") or "toggle",
+        "device": body.get("device") or "",
+        "value": body.get("value"),
+    }
+    out = await tuya_hub.execute_tool(args, session_id=tid)
+    return web.json_response({"ok": True, "output": out})
+
+
+async def handle_tuya_alias(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    dev_id = str((body.get("device_id") or "") if isinstance(body, dict) else "").strip()
+    alias = str((body.get("alias") or "") if isinstance(body, dict) else "").strip()[:80]
+    w = hub.workers.get(tid)
+    if not w or not w.is_tuya_linked():
+        return web.json_response({"ok": False, "error": "Robot chưa liên kết Tuya."}, status=404)
+    aliases = w.tuya_auth.setdefault("aliases", {})
+    if alias:
+        aliases[dev_id] = alias
+    else:
+        aliases.pop(dev_id, None)
+    await hub._persist_state(save_tenants=True, save_pending=False)
+    return web.json_response({"ok": True, "aliases": aliases})
+
+
+async def handle_tuya_copy(request: web.Request) -> web.Response:
+    """Cho phep Admin dung chung 1 tai khoan nha thong minh Tuya giua nhieu robot cua cung chu nha."""
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    src_id = str((body.get("source_id") or "") if isinstance(body, dict) else "").strip()
+    dst_id = str((body.get("target_id") or "") if isinstance(body, dict) else "").strip()
+    src = hub.workers.get(src_id)
+    dst = hub.workers.get(dst_id)
+    if not src or not dst:
+        return web.json_response({"ok": False, "error": "Không tìm thấy robot nguồn/đích."}, status=404)
+    if not src.is_tuya_linked():
+        return web.json_response({"ok": False, "error": "Robot nguồn chưa liên kết Tuya."}, status=400)
+    dst.tuya_auth = json.loads(json.dumps(src.tuya_auth))
+    tuya_hub.invalidate_tenant(dst_id)
+    await hub._persist_state(save_tenants=True, save_pending=False)
+    return web.json_response({"ok": True, "device": dst.to_admin_dict()})
+
+
+async def handle_tuya_unlink(request: web.Request) -> web.Response:
+    _require_admin(request)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Payload JSON không hợp lệ."}, status=400)
+    tid = str((body.get("id") or "") if isinstance(body, dict) else "").strip()
+    w = hub.workers.get(tid)
+    if not w:
+        return web.json_response({"ok": False, "error": "Không tìm thấy robot."}, status=404)
+    w.tuya_auth = None
+    tuya_hub.invalidate_tenant(tid)
+    await hub._persist_state(save_tenants=True, save_pending=False)
+    return web.json_response({"ok": True, "device": w.to_admin_dict()})
+
+
 async def handle_set_pc_token(request: web.Request) -> web.Response:
     _require_admin(request)
     try:
@@ -1070,6 +1239,13 @@ def create_app() -> web.Application:
     app.router.add_post("/api/devices", handle_register_device)
     app.router.add_post("/api/devices/delete", handle_delete_device)
     app.router.add_post("/api/devices/pc_token", handle_set_pc_token)
+    app.router.add_post("/api/tuya/qr/start", handle_tuya_qr_start)
+    app.router.add_post("/api/tuya/qr/poll", handle_tuya_qr_poll)
+    app.router.add_get("/api/tuya/devices", handle_tuya_devices)
+    app.router.add_post("/api/tuya/control", handle_tuya_control)
+    app.router.add_post("/api/tuya/alias", handle_tuya_alias)
+    app.router.add_post("/api/tuya/copy", handle_tuya_copy)
+    app.router.add_post("/api/tuya/unlink", handle_tuya_unlink)
     app.router.add_post("/api/pending/approve", handle_approve_pending)
     app.router.add_post("/api/pending/reject", handle_reject_pending)
     app.router.add_post("/api/tools/test", handle_test_tool)
